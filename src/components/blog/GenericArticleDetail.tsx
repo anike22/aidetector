@@ -333,7 +333,7 @@ function RecommendedTools() {
 
 export default function GenericArticleDetail({ post }: { post: BlogPost }) {
   const [activeId, setActiveId] = useState('');
-  const articleUrl = `https://www.aidetector.cx/${post.hub}/${post.slug || post.id}`;
+  const articleUrl = `https://aidetector.cx/${post.hub}/${post.slug || post.id}`;
   const toc = useMemo(() => buildToc(post), [post]);
   const contentRef = useRef<HTMLDivElement>(null);
   const readTime = post.readTime || `${estimateReadTime(post.contentHtml || post.content)} min read`;
@@ -398,13 +398,13 @@ export default function GenericArticleDetail({ post }: { post: BlogPost }) {
           '@type': 'ListItem',
           position: 1,
           name: 'Home',
-          item: 'https://www.aidetector.cx/',
+          item: 'https://aidetector.cx/',
         },
         {
           '@type': 'ListItem',
           position: 2,
           name: hubLabels[post.hub],
-          item: `https://www.aidetector.cx/${post.hub}`, 
+          item: `https://aidetector.cx/${post.hub}`, 
         },
         {
           '@type': 'ListItem',
