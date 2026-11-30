@@ -72,7 +72,7 @@ describe('AboutPage Component Rendering and Transparency Verification', () => {
     expect(html).toContain('href="/seo-assistant"');
     expect(html).toContain('href="/humanizer"');
     expect(html).toContain('href="/api-docs"');
-    expect(html).toContain('href="/directory"');
+    expect(html).toContain('href="/tools"');
   });
 
   it('5. renders Company Principles section (Transparency, Responsible Interpretation, Continuous Improvement, Privacy)', () => {
@@ -140,7 +140,7 @@ describe('AboutPage Component Rendering and Transparency Verification', () => {
     const html = renderAboutPage();
 
     expect(html).toContain('Trust &amp; Transparency Resources');
-    expect(html).toContain('href="/directory"');
+    expect(html).toContain('href="/tools"');
     expect(html).toContain('href="/api-docs"');
     expect(html).toContain('href="/community"');
     expect(html).toContain('href="/contact"');
