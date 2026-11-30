@@ -21,7 +21,7 @@ export function generateDirectoryItemListSchema(products: DirectoryProduct[]) {
           priceCurrency: 'USD',
           category: product.pricingModel,
         },
-        url: `https://www.aidetector.cx/tools/${product.id}`,
+        url: `https://aidetector.cx/tools/${product.id}`,
       },
     })),
   };
@@ -35,7 +35,7 @@ export function generateProductDetailSchema(product: DirectoryProduct) {
     description: product.description,
     applicationCategory: product.primaryCategory,
     operatingSystem: product.platforms.join(', '),
-    url: `https://www.aidetector.cx/tools/${product.id}`,
+    url: `https://aidetector.cx/tools/${product.id}`,
     offers: {
       '@type': 'Offer',
       price: product.hasFreePlan ? '0' : undefined,
@@ -52,7 +52,7 @@ export function generateProductDetailSchema(product: DirectoryProduct) {
       author: {
         '@type': 'Organization',
         name: 'AIDetector.cx Editorial Staff',
-        url: 'https://www.aidetector.cx',
+        url: 'https://aidetector.cx',
       },
       reviewRating: {
         '@type': 'Rating',
@@ -108,7 +108,7 @@ export function generateProductDetailSchema(product: DirectoryProduct) {
 export function generateProductMeta(product: DirectoryProduct) {
   const title = `${product.name} Review: Features, Pricing, Pros & Cons | AIDetector.cx`;
   const description = `In-depth review of ${product.name} covering verified pricing tiers, core capabilities, real-world benchmarks, pros, cons, and genuine user reviews.`;
-  const canonicalUrl = `https://www.aidetector.cx/tools/${product.id}`;
+  const canonicalUrl = `https://aidetector.cx/tools/${product.id}`;
 
   return {
     title,
