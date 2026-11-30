@@ -263,7 +263,7 @@ describe('Phase 4: Third-Party AI Product Review UX & System Architecture', () =
         const meta = generateProductMeta(tool);
         expect(meta.title).toContain(tool.name);
         expect(meta.title).toContain('Review');
-        expect(meta.canonicalUrl).toBe(`https://www.aidetector.cx/tools/${tool.id}`);
+        expect(meta.canonicalUrl).toBe(`https://aidetector.cx/tools/${tool.id}`);
         expect(meta.description).toContain(tool.name);
         expect(meta.description.length).toBeGreaterThan(60);
       }
