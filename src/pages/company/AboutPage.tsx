@@ -275,7 +275,7 @@ export default function AboutPage() {
                     API Documentation →
                   </Link>
                   <span className="text-muted-foreground/40">•</span>
-                  <Link to="/directory" className="inline-flex items-center text-primary font-medium hover:underline">
+                  <Link to="/tools" className="inline-flex items-center text-primary font-medium hover:underline">
                     AI Tools Directory →
                   </Link>
                   <span className="text-muted-foreground/40">•</span>
@@ -552,7 +552,7 @@ export default function AboutPage() {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
             <Link 
-              to="/directory" 
+              to="/tools" 
               className="p-3.5 rounded-xl border border-border bg-card hover:bg-muted hover:border-primary/30 transition-colors text-xs font-medium text-foreground flex flex-col items-center gap-1.5"
             >
               <BookOpen className="w-4 h-4 text-primary" />
@@ -599,7 +599,7 @@ export default function AboutPage() {
               </Link>
             </Button>
             <Button asChild variant="outline" size="lg" className="border-border">
-              <Link to="/directory">
+              <Link to="/tools">
                 Browse Directory
               </Link>
             </Button>
