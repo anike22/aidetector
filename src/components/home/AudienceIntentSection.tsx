@@ -56,7 +56,7 @@ const AUDIENCES = [
     description:
       'Run AI content analysis at scale through the API or platform. Suitable for content governance, compliance screening, and integration into existing editorial, publishing, or knowledge-management workflows.',
     cta: 'Explore the API',
-    href: '/api-platform',
+    href: '/api',
   },
 ];
 
