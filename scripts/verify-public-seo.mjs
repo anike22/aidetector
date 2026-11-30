@@ -12,7 +12,7 @@ for (const route of ['/detector', '/humanizer', '/plagiarism-checker', '/seo-ass
   assert(llms.includes(`https://aidetector.cx${route}`), `llms.txt missing key public resource: ${route}`);
 }
 const sitemapIndex = await readFile('dist/sitemap-index.xml', 'utf8');
-for (const [, url] of sitemapIndex.matchAll(/<loc>(.*?)<\\/loc>/g)) {
+for (const [, url] of sitemapIndex.matchAll(/<loc>(.*?)<\/loc>/g)) {
   assert.equal(new URL(url).origin, 'https://aidetector.cx', `Non-canonical sitemap-index URL: ${url}`);
 }
 for (const file of ['sitemap.xml', 'sitemap-guides.xml', 'sitemap-research.xml', 'sitemap-comparisons.xml', 'sitemap-blog.xml']) {
@@ -25,7 +25,7 @@ const sitemapFiles = ['sitemap.xml', 'sitemap-guides.xml', 'sitemap-research.xml
 const allSitemapUrls = [];
 for (const file of sitemapFiles) {
   const sitemapXml = await readFile(path.join('dist', file), 'utf8');
-  for (const [, url] of sitemapXml.matchAll(/<loc>(.*?)<\\/loc>/g)) {
+  for (const [, url] of sitemapXml.matchAll(/<loc>(.*?)<\/loc>/g)) {
     const parsed = new URL(url);
     assert.equal(parsed.origin, 'https://aidetector.cx', `Non-canonical sitemap host/protocol in ${file}: ${url}`);
     assert(parsed.pathname === '/' || !parsed.pathname.endsWith('/'), `Non-canonical trailing slash in ${file}: ${url}`);
@@ -44,19 +44,19 @@ async function listTextFiles(directory) {
   for (const entry of entries) {
     const fullPath = path.join(directory, entry.name);
     if (entry.isDirectory()) files.push(...await listTextFiles(fullPath));
-    else if (/\\.(?:tsx?|jsx?|html|json|xml|md|txt|css)$/i.test(entry.name)) files.push(fullPath);
+    else if (/\.(?:tsx?|jsx?|html|json|xml|md|txt|css)$/i.test(entry.name)) files.push(fullPath);
   }
   return files;
 }
 const sourceFiles = ['index.html', ...await listTextFiles('src'), ...await listTextFiles('public')];
 const redirectPaths = [...redirectSources].filter(source => !source.includes(':') && !source.includes('*'));
 const redirectLinkPattern = redirectPaths.length
-  ? new RegExp("(?:to|href)\\s*[:=]\\s*[\"'](?:https?:\\/\\/(?:www\\.)?aidetector\\.cx)?(?:" + redirectPaths.join('|') + ")(?:[?#\"'])")
+  ? new RegExp(String.raw`(?:to|href)\s*[:=]\s*["'](?:https?:\/\/(?:www\.)?aidetector\.cx)?(?:${redirectPaths.join('|')})(?:[?#"'])`)
   : null;
 for (const file of sourceFiles) {
   const source = await readFile(file, 'utf8');
-  assert(!/https?:\\/\\/www\\.aidetector\\.cx/i.test(source), `Non-canonical www host reference in ${file}`);
-  assert(!/http:\\/\\/aidetector\\.cx/i.test(source), `Insecure absolute internal URL in ${file}`);
+  assert(!/https?:\/\/www\.aidetector\.cx/i.test(source), `Non-canonical www host reference in ${file}`);
+  assert(!/http:\/\/aidetector\.cx/i.test(source), `Insecure absolute internal URL in ${file}`);
   assert(!redirectLinkPattern?.test(source), `Internal link points to a redirecting path in ${file}`);
 }
 const embedHtml = await readFile('dist/prerender/embed/index.html', 'utf8');
