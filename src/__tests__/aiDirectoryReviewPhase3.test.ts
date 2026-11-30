@@ -163,15 +163,15 @@ describe('Phase 3: AI Product Review Page Architecture - Research Transparency &
       expect(meta.description).toContain('ChatGPT');
       expect(meta.description).not.toContain('#1');
       expect(meta.description).not.toContain('most accurate');
-      expect(meta.canonicalUrl).toBe('https://www.aidetector.cx/tools/chatgpt');
+      expect(meta.canonicalUrl).toBe('https://aidetector.cx/tools/chatgpt');
       expect(meta.openGraph.siteName).toBe('AIDetector.cx');
     });
 
     it('generates clean BreadcrumbList structured data', () => {
       const breadcrumbs = generateBreadcrumbSchema([
-        { name: 'Home', url: 'https://www.aidetector.cx/' },
-        { name: 'AI Directory', url: 'https://www.aidetector.cx/tools' },
-        { name: 'ChatGPT Review', url: 'https://www.aidetector.cx/tools/chatgpt' },
+        { name: 'Home', url: 'https://aidetector.cx/' },
+        { name: 'AI Directory', url: 'https://aidetector.cx/tools' },
+        { name: 'ChatGPT Review', url: 'https://aidetector.cx/tools/chatgpt' },
       ]);
 
       expect(breadcrumbs['@context']).toBe('https://schema.org');
