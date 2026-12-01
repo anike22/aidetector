@@ -794,7 +794,7 @@
     },
     {
       "source": "/services/ai-consulting",
-      "destination": "/index.html"
+      "destination": "/prerender/services/ai-consulting/index.html"
     },
     {
       "source": "/services/business-website-design",

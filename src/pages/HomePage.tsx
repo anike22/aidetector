@@ -117,12 +117,12 @@ export default function HomePage() {
   return (
     <MainLayout>
       <PageMeta
-        title="AI Detector: Free AI Checker For ChatGPT, Gemini, GPT-6 & Claude"
+        title="AI Detector: Free AI Checker For ChatGPT, Gemini & Claude"
         description="AI detector & Free AI checker for ChatGPT-6, Gemini, and Claude text. Get dual detection modes, 19+ languages, and explainable sentence-level results."
         canonicalUrl="https://aidetector.cx/"
         ogImage="https://aidetector.cx/brand/aidetector-home-og.webp"
         robots="index, follow, max-image-preview:large"
-        ogTitle="AI Detector: ChatGPT-6, Gemini & Claude | Free AI Checker"
+        ogTitle="AI Detector: Free AI Checker For ChatGPT, Gemini & Claude"
         ogDescription="Free AI detector & checker for ChatGPT-6, Gemini, and Claude text. Get dual detection modes, 19+ languages, and explainable sentence-level results."
         schemas={SCHEMAS}
       />
