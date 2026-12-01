@@ -97,7 +97,7 @@ export default function SEOServicesPage() {
         <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:32px_32px]" />
         <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background to-background" />
         <div className="relative max-w-7xl mx-auto px-4 md:px-6">
-          <Breadcrumbs items={[{ label: 'Services', href: '/services/ai-consulting' }, { label: 'SEO Consulting' }]} />
+          <Breadcrumbs items={[{ label: 'Services', href: '/services' }, { label: 'SEO Consulting' }]} />
           <div className="text-center mt-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary mb-6">
             <Search className="w-4 h-4" />
@@ -355,7 +355,7 @@ export default function SEOServicesPage() {
             <div>
               <h2 className="text-3xl md:text-5xl font-bold mb-6 text-foreground text-balance">Ready to dominate search?</h2>
               <p className="text-xl text-muted-foreground mb-8 text-pretty">
-                Schedule a free discovery call. We'll analyze your site, identify your top competitors, and map out a custom strategy for growth. You can also explore our <Link to="/services/ai-consulting" className="text-primary hover:underline">AI Consulting</Link> and <Link to="/services/growth-marketing" className="text-primary hover:underline">Growth Marketing</Link> services to accelerate your digital presence.
+                Schedule a free discovery call. We'll analyze your site, identify your top competitors, and map out a custom strategy for growth. You can also explore our <Link to="/services" className="text-primary hover:underline">Products &amp; Services</Link> and <Link to="/services/growth-marketing" className="text-primary hover:underline">Growth Marketing</Link> services to accelerate your digital presence.
               </p>
               <ul className="space-y-4 mb-8">
                 <li className="flex items-center gap-3"><CheckCircle2 className="w-5 h-5 text-primary" /> <span>Free technical mini-audit</span></li>

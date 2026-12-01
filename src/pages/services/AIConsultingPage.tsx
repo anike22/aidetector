@@ -97,7 +97,7 @@ export default function AIConsultingPage() {
         <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:32px_32px]" />
         <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background to-background" />
         <div className="relative max-w-7xl mx-auto px-4 md:px-6">
-          <Breadcrumbs items={[{ label: 'Services', href: '/services/ai-consulting' }, { label: 'AI Consulting' }]} />
+          <Breadcrumbs items={[{ label: 'Services', href: '/services' }, { label: 'AI Consulting' }]} />
           <div className="text-center mt-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary mb-6">
             <Bot className="w-4 h-4" />
@@ -359,7 +359,7 @@ export default function AIConsultingPage() {
             <div>
               <h2 className="text-3xl md:text-5xl font-bold mb-6 text-foreground text-balance">Ready to build the future?</h2>
               <p className="text-xl text-muted-foreground mb-8 text-pretty">
-                Schedule a confidential consultation. We'll discuss your operational bottlenecks and explore how custom AI can solve them. Interested in optimization? Check out our <Link to="/services/ai-consulting" className="text-primary hover:underline">Conversion Optimization</Link> and <Link to="/seo-assistant" className="text-primary hover:underline">SEO Assistant</Link> solutions.
+                Schedule a confidential consultation. We'll discuss your operational bottlenecks and explore how custom AI can solve them. Interested in optimization? Check out our <Link to="/services" className="text-primary hover:underline">Products &amp; Services</Link> and <Link to="/seo-assistant" className="text-primary hover:underline">SEO Assistant</Link> solutions.
               </p>
               <ul className="space-y-4 mb-8">
                 <li className="flex items-center gap-3"><CheckCircle2 className="w-5 h-5 text-primary" /> <span>Identify high-ROI use cases</span></li>

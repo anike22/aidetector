@@ -139,15 +139,13 @@ export const navStructure: NavGroup[] = [
     id: 'solutions',
     title: 'Solutions',
     icon: Briefcase,
-    viewAllLink: { label: 'Explore all services', href: '/services/ai-consulting' },
+    viewAllLink: { label: 'Explore all services', href: '/services' },
     subcategories: [
       {
         title: 'Agency Services',
         items: [
-          { label: 'All Services', href: '/services/ai-consulting', icon: Briefcase, desc: 'Overview of bespoke agency services' },
+          { label: 'All Services', href: '/services', icon: Briefcase, desc: 'Explore AI detection, writing and SEO tools' },
           { label: 'SEO Consulting', href: '/services/seo-consulting', icon: Search, desc: 'Data-driven enterprise search strategy' },
-          { label: 'AI Consulting', href: '/services/ai-consulting', icon: Bot, desc: 'Enterprise AI implementation & pipelines' },
-          { label: 'Conversion Optimization', href: '/services/ai-consulting', icon: Target, desc: 'Turn visitors into paying customers' },
           { label: 'Growth Marketing', href: '/services/growth-marketing', icon: BarChart2, desc: 'Scalable acquisition & retention' },
           { label: 'Website Development', href: '/services/website-development', icon: Code, desc: 'High-converting custom sites' },
         ],
@@ -160,10 +158,8 @@ export const navStructure: NavGroup[] = [
       },
     ],
     items: [
-      { label: 'All Services', href: '/services/ai-consulting', icon: Briefcase, desc: 'Overview of bespoke agency services' },
+      { label: 'All Services', href: '/services', icon: Briefcase, desc: 'Explore AI detection, writing and SEO tools' },
       { label: 'SEO Consulting', href: '/services/seo-consulting', icon: Search, desc: 'Data-driven rankings strategy' },
-      { label: 'AI Consulting', href: '/services/ai-consulting', icon: Bot, desc: 'Enterprise AI implementation' },
-      { label: 'Conversion Optimization', href: '/services/ai-consulting', icon: Target, desc: 'Turn visitors into paying customers' },
       { label: 'Growth Marketing', href: '/services/growth-marketing', icon: BarChart2, desc: 'Scalable acquisition channels' },
       { label: 'Website Development', href: '/services/website-development', icon: Code, desc: 'High-converting custom sites' },
       { label: 'Hire an Expert', href: '/hire-expert', icon: UserIcon, desc: 'Connect with certified specialists' },

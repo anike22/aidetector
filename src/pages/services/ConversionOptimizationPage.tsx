@@ -97,7 +97,7 @@ export default function ConversionOptimizationPage() {
         <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:32px_32px]" />
         <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background to-background" />
         <div className="relative max-w-7xl mx-auto px-4 md:px-6">
-          <Breadcrumbs items={[{ label: 'Services', href: '/services/ai-consulting' }, { label: 'Growth Marketing' }]} />
+          <Breadcrumbs items={[{ label: 'Services', href: '/services' }, { label: 'Growth Marketing' }]} />
           <div className="text-center mt-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary mb-6">
             <Rocket className="w-4 h-4" />
@@ -356,7 +356,7 @@ export default function ConversionOptimizationPage() {
             <div>
               <h2 className="text-3xl md:text-5xl font-bold mb-6 text-foreground text-balance">Ready to scale faster?</h2>
               <p className="text-xl text-muted-foreground mb-8 text-pretty">
-                Let's find the bottlenecks in your funnel. Request a free conversion audit and we'll show you exactly how to lower your CAC and lift conversion rates. Pair this with our <Link to="/seo-assistant" className="text-primary hover:underline">SEO Assistant</Link> or <Link to="/services/ai-consulting" className="text-primary hover:underline">AI Consulting</Link> for maximum impact.
+                Let's find the bottlenecks in your funnel. Request a free conversion audit and we'll show you exactly how to lower your CAC and lift conversion rates. Pair this with our <Link to="/seo-assistant" className="text-primary hover:underline">SEO Assistant</Link> or <Link to="/services" className="text-primary hover:underline">Products &amp; Services</Link> for maximum impact.
               </p>
               <ul className="space-y-4 mb-8">
                 <li className="flex items-center gap-3"><CheckCircle2 className="w-5 h-5 text-primary" /> <span>Ad account structure review</span></li>

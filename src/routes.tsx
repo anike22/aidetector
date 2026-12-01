@@ -102,7 +102,6 @@ import FeatureGate from '@/components/auth/FeatureGate';
 import RouteErrorBoundary from '@/components/RouteErrorBoundary';
 const ServicesOverviewPage = lazy(() => import('./pages/services/ServicesOverviewPage'));
 const SEOServicesPage = lazy(() => import('./pages/services/SEOServicesPage'));
-const AIConsultingPage = lazy(() => import('./pages/services/AIConsultingPage'));
 const GrowthMarketingPage = lazy(() => import('./pages/services/GrowthMarketingPage'));
 const HireExpertPage = lazy(() => import('./pages/experts/HireExpertPage'));
 const ConversionOptimizationPage = lazy(() => import('./pages/services/ConversionOptimizationPage'));
@@ -1039,7 +1038,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'AI Consulting',
     path: '/services/ai-consulting',
-    element: <FeatureGate featureSlug="ai-consulting"><MainLayout><AIConsultingPage /></MainLayout></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {

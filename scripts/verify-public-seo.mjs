@@ -79,10 +79,12 @@ assert(sitemapHtml.includes('/sitemap-index.xml'), 'HTML sitemap must link to th
 assert(urls.includes('https://aidetector.cx/login'), 'Login page missing from public sitemap');
 assert(config.rewrites.some(r => r.source === '/login' && r.destination === '/prerender/login/index.html'), 'Login page missing dedicated prerender');
 assert(!config.headers.some(h => ['/login', '/login/:path*'].includes(h.source) && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex'))), 'Login page must not receive an HTTP noindex header');
-assert(!allSitemapUrls.includes('https://aidetector.cx/services'), 'Redirecting /services URL must not appear in any sitemap');
-assert(config.redirects?.some(r => r.source === '/services' && r.destination === '/services/ai-consulting' && r.permanent === true), 'Services legacy URL must retain its permanent redirect');
-assert(urls.includes('https://aidetector.cx/services/ai-consulting'), 'Canonical AI Consulting page missing from sitemap');
-assert(config.rewrites.some(r => r.source === '/services/ai-consulting' && r.destination === '/prerender/services/ai-consulting/index.html'), 'AI Consulting must have a dedicated prerender rewrite');
+assert(!allSitemapUrls.includes('https://aidetector.cx/services/ai-consulting'), 'Retired AI Consulting URL must not appear in any sitemap');
+assert(config.redirects?.some(r => r.source === '/services/ai-consulting' && r.destination === '/services' && r.permanent === true), 'Retired AI Consulting URL must permanently redirect to Services');
+assert(!config.redirects?.some(r => r.source === '/services'), 'Canonical Services page must not redirect');
+assert(urls.includes('https://aidetector.cx/services'), 'Canonical Services page missing from sitemap');
+assert(config.rewrites.some(r => r.source === '/services' && r.destination === '/prerender/services/index.html'), 'Services must have a dedicated prerender rewrite');
+assert(!config.rewrites.some(r => r.source === '/services/ai-consulting'), 'Retired AI Consulting must not have a rewrite');
 assert(urls.includes('https://aidetector.cx/reports/shared'), 'Shared reports feature page missing from sitemap');
 assert(config.rewrites.some(r => r.source === '/reports/shared' && r.destination === '/prerender/reports/shared/index.html'), 'Shared reports page missing dedicated prerender');
 assert(config.headers.some(h => h.source === '/reports/:reportId/collaborate' && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex'))), 'Individual collaboration reports must remain noindex');
@@ -171,8 +173,9 @@ for (const url of urls) {
   if (parsed.pathname === '/') {
     assert.equal(title.replaceAll('&amp;', '&'), 'AI Detector: Free AI Checker For ChatGPT, Gemini & Claude', 'Homepage title must match the approved SEO title');
   }
-  if (parsed.pathname === '/services/ai-consulting') {
-    assert.equal(title.replaceAll('&amp;', '&'), 'Enterprise AI Consulting & Implementation | AIDetector.cx', 'AI Consulting must expose its own SEO title');
+  if (parsed.pathname === '/services') {
+    assert.equal(title.replaceAll('&amp;', '&'), 'Products & Services | AI Detection, Writing & SEO Tools | AIDetector.cx', 'Services must expose its own SEO title');
+    assert(html.includes('Tools for writing, originality, and content intelligence'), 'Services must render the product catalogue');
   }
   assert(description && ogDescription === description && twitterDescription === description, `Social description does not match page description: ${url}`);
   assert(/property="og:image"/.test(html) && /name="twitter:image"/.test(html), `Missing social image metadata: ${url}`);
