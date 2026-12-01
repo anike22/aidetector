@@ -21,6 +21,13 @@ for (const file of ['sitemap.xml', 'sitemap-guides.xml', 'sitemap-research.xml',
 }
 const config = JSON.parse(await readFile('vercel.json', 'utf8'));
 const redirectSources = new Set((config.redirects || []).map(({source}) => source));
+assert.equal(config.trailingSlash, false, 'Canonical URLs must remove trailing slashes');
+for (const source of ['/tools/12', '/tools/4', '/tools/2']) {
+  assert(config.redirects.some(r => r.source === source && r.destination === '/tools' && r.permanent === true), `Broken legacy tool redirect: ${source}`);
+}
+const templateRewriteIndex = config.rewrites.findIndex(r => r.source === '/essay-studio/templates');
+const dynamicEssayRewriteIndex = config.rewrites.findIndex(r => r.source === '/essay-studio/:essayId');
+assert(templateRewriteIndex >= 0 && (dynamicEssayRewriteIndex < 0 || templateRewriteIndex < dynamicEssayRewriteIndex), 'Essay Templates rewrite must precede the dynamic essay route');
 const sitemapFiles = ['sitemap.xml', 'sitemap-guides.xml', 'sitemap-research.xml', 'sitemap-comparisons.xml', 'sitemap-blog.xml'];
 const allSitemapUrls = [];
 for (const file of sitemapFiles) {
@@ -142,6 +149,7 @@ for (const pathname of ['/essay-studio', '/essay-studio/templates', '/reports/sh
   assert(/<h1\b/.test(html), `Missing rendered Essay Studio heading: ${pathname}`);
   assert(!/name="robots"[^>]*noindex/.test(html), `Public Essay Studio page is noindex: ${pathname}`);
   if (pathname.startsWith('/essay-studio')) assert(html.includes('Essay Studio') || html.includes('Essay Templates'), `Wrong prerender content for ${pathname}`);
+  if (pathname === '/essay-studio/templates') assert(/<h1\b[^>]*>[\s\S]*?Template Library[\s\S]*?<\/h1>/i.test(html), 'Essay Templates must render its own Template Library heading');
   if (pathname === '/reports/shared') assert(html.includes('Shared AI Detection Reports') && html.includes('Sign in to access your shared reports'), 'Shared reports prerender must expose public feature copy without private report data');
   if (pathname === '/login') assert(html.includes('Sign in to AIDetector.cx') && html.includes('Log In to AIDetector.cx'), 'Login prerender must expose its public heading and specific metadata');
 }
@@ -203,6 +211,7 @@ const flaggedPaths = [
   '/research/gpt-5-vs-gemini-detection',
   '/comparisons/turnitin-vs-aidetector-cx',
   '/comparisons/chatgpt-detector-comparison',
+  '/guides/does-google-penalize-ai-generated-content',
 ];
 const flaggedTitles = new Set();
 const flaggedDescriptions = new Set();
@@ -216,6 +225,10 @@ for (const pathname of flaggedPaths) {
   const description = articleHtml.match(/<meta[^>]*name="description"[^>]*content="([^"]+)"/)?.[1]?.trim()
     || articleHtml.match(/<meta[^>]*content="([^"]+)"[^>]*name="description"/)?.[1]?.trim();
   assert(title && title.length >= 25, 'Missing meaningful title: ' + pathname);
+  if (pathname === '/guides/does-google-penalize-ai-generated-content') {
+    assert(title.includes('Does Google Penalize AI Content?'), 'Google AI-content guide must expose its own SEO title');
+    assert(/<h1\b[^>]*>[\s\S]*?Does Google Penalize AI-Generated Content\?[\s\S]*?<\/h1>/i.test(articleHtml), 'Google AI-content guide must render its own article heading');
+  }
   assert(description && description.length >= 60, 'Missing meaningful description: ' + pathname);
   assert(!description.includes('Explore AIDetector.cx tools, guidance and resources for content integrity.'), 'Generic description: ' + pathname);
   assert(!flaggedTitles.has(title), 'Duplicate article title: ' + pathname);

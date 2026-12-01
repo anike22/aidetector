@@ -7,7 +7,7 @@ for (const name of ['.env.local', '.env']) {
   try { process.loadEnvFile(path.join(root, name)); } catch (error) { if (error.code !== 'ENOENT') throw error; }
 }
 // Explicit editorial inventory: routing's `public` flag also includes account workspaces.
-export const publicPaths = ['/', '/embed', '/detector', '/humanizer', '/word-counter', '/grammar-checker', '/ai-summarizer', '/ai-image-detector', '/ai-video-detector', '/video-detector', '/sell', '/plagiarism-checker', '/ai-checker-for-bloggers', '/seo-assistant', '/aeo-optimizer', '/tools', '/blog', '/guides', '/research', '/comparisons', '/about', '/contact', '/privacy', '/terms', '/cookies', '/pricing', '/chrome-extension', '/wordpress-plugin', '/affiliate-hub', '/affiliate-agreement', '/authorship', '/api', '/api/docs', '/essay-studio', '/essay-studio/templates', '/reports/shared', '/login', '/services', '/sitemap', '/studies/why-tiktok-flagged-my-real-video', '/studies/whatsapp-compression-ai-video', '/studies/authentic-video-false-positives', '/guides/understanding-ai-detection-scores', '/guides/best-practices-for-educators', '/research/dual-engine-detection-methodology', '/research/language-benchmark-overview'];
+export const publicPaths = ['/', '/embed', '/detector', '/humanizer', '/word-counter', '/grammar-checker', '/ai-summarizer', '/ai-image-detector', '/ai-video-detector', '/video-detector', '/sell', '/plagiarism-checker', '/ai-checker-for-bloggers', '/seo-assistant', '/aeo-optimizer', '/tools', '/blog', '/guides', '/research', '/comparisons', '/about', '/contact', '/privacy', '/terms', '/cookies', '/pricing', '/chrome-extension', '/wordpress-plugin', '/affiliate-hub', '/affiliate-agreement', '/authorship', '/api', '/api/docs', '/essay-studio', '/essay-studio/templates', '/reports/shared', '/login', '/services', '/sitemap', '/studies/why-tiktok-flagged-my-real-video', '/studies/whatsapp-compression-ai-video', '/studies/authentic-video-false-positives', '/guides/understanding-ai-detection-scores', '/guides/does-google-penalize-ai-generated-content', '/guides/best-practices-for-educators', '/research/dual-engine-detection-methodology', '/research/language-benchmark-overview'];
 export async function prepare() {
   const maps = ['sitemap-guides.xml', 'sitemap-research.xml', 'sitemap-comparisons.xml', 'sitemap-blog.xml'];
   const configPath = path.join(root, 'vercel.json');
@@ -77,6 +77,18 @@ export async function prepare() {
   function assertCheckedInPublicRewrite(pathname, expected) {
     if (!config.rewrites?.some(route => route.source === pathname && route.destination === expected)) {
       throw new Error(`Checked-in vercel.json missing public prerender rewrite: ${pathname} -> ${expected}`);
+    }
+  }
+  // Validate checked-in routing precedence, not only generated build routes.
+  const templateRewriteIndex = config.rewrites.findIndex(r => r.source === '/essay-studio/templates');
+  const dynamicEssayRewriteIndex = config.rewrites.findIndex(r => r.source === '/essay-studio/:essayId');
+  if (templateRewriteIndex < 0 || (dynamicEssayRewriteIndex >= 0 && templateRewriteIndex > dynamicEssayRewriteIndex)) {
+    throw new Error('Checked-in Essay Templates rewrite must precede the dynamic essay route');
+  }
+  if (config.trailingSlash !== false) throw new Error('Checked-in canonical URLs must remove trailing slashes');
+  for (const source of ['/tools/12', '/tools/4', '/tools/2']) {
+    if (!redirects.some(r => r.source === source && r.destination === '/tools' && r.permanent === true)) {
+      throw new Error(`Legacy tool redirect must target the canonical tools page: ${source}`);
     }
   }
   // Preserve established legacy detector URLs with permanent server redirects for crawlers.
