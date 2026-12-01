@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/guides/ai-detector-bias-non-native-english-writers",
+      "destination": "/prerender/guides/ai-detector-bias-non-native-english-writers/index.html"
+    },
+    {
       "source": "/",
       "destination": "/prerender/home/index.html"
     },
