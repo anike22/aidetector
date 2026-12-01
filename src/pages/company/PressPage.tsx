@@ -101,7 +101,7 @@ export const PRODUCTS_OVERVIEW = [
     title: 'Developer Platform & Integrations',
     category: 'Integrations & API',
     description: 'High-throughput REST API, native WordPress plugin for Gutenberg/Classic editors, and Chrome extension for in-browser analysis.',
-    href: '/api-platform',
+    href: '/api',
     icon: Code2,
     highlights: ['REST API access', 'WordPress plugin', 'Chrome browser extension']
   }

@@ -8,7 +8,7 @@ export default function SEOAssistantPage() {
       <PageMeta
         title="SEO Writing Assistant – Review and Improve Content | AIDetector.cx"
         description="Review keyword usage, readability, headings and content integrity with the AIDetector.cx SEO writing assistant. Understand findings and their limitations."
-        canonicalUrl="https://www.aidetector.cx/seo-assistant"
+        canonicalUrl="https://aidetector.cx/seo-assistant"
       />
       <SEOAssistantWorkspace
         enableBloggerOptimization={true}

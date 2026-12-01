@@ -7,7 +7,7 @@ const EMBED_CODE = `<!-- AIDetector.cx Widget Start -->
 <div class="ai-detector-widget-container" style="width:100%; max-width:800px; margin:0 auto; font-family:sans-serif;">
   <iframe src="https://aidetector.cx/embed/widget?v=3" title="AIDetector.cx AI Text Detector" width="100%" height="450" frameborder="0" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" style="border:1px solid #e2e8f0; border-radius:8px; box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);"></iframe>
   <p style="text-align:center; font-size:12px; color:#64748b; margin-top:8px;">
-    AI scanning technology provided by <a href="https://www.aidetector.cx" target="_blank" rel="noopener noreferrer" style="color:#3b82f6; text-decoration:underline; font-weight:600;">AIDetector.cx</a>
+    AI scanning technology provided by <a href="https://aidetector.cx" target="_blank" rel="noopener noreferrer" style="color:#3b82f6; text-decoration:underline; font-weight:600;">AIDetector.cx</a>
   </p>
 </div>
 <!-- AIDetector.cx Widget End -->`;
@@ -210,7 +210,7 @@ export default function EmbedDistributionPage() {
           <div className="mt-8 rounded-2xl border border-border bg-muted/30 p-6">
             <h2 className="text-lg font-bold">Explore more AIDetector.cx integrations</h2>
             <p className="mt-2 text-sm leading-7 text-muted-foreground">Need a different way to add AI detection to your workflow? Explore the <Link to="/wordpress-plugin" className="font-semibold text-primary underline">WordPress plugin</Link>, the <Link to="/api" className="font-semibold text-primary underline">AI detection API</Link>, or the <Link to="/integrations" className="font-semibold text-primary underline">integrations hub</Link>. You can also <Link to="/detector" className="font-semibold text-primary underline">try the AI detector</Link> directly.</p>
-            <p className="mt-3 text-sm text-muted-foreground">Need help with installation? <a className="font-semibold text-primary underline" href="https://www.aidetector.cx/contact">Contact AIDetector.cx</a>.</p>
+            <p className="mt-3 text-sm text-muted-foreground">Need help with installation? <a className="font-semibold text-primary underline" href="https://aidetector.cx/contact">Contact AIDetector.cx</a>.</p>
           </div>
         </section>
       </main>

@@ -513,7 +513,7 @@ export function WritingCharacteristicsSection() {
       />
       <div className="flex flex-wrap gap-3 pt-4">
         <CTA to="/detector" icon={Zap} label="Test My Writing" />
-        <CTA to="/ai-detection-accuracy-tests" icon={BarChart3} label="See Accuracy Tests" variant="secondary" />
+        <CTA to="/research/ai-detection-accuracy-tests" icon={BarChart3} label="See Accuracy Tests" variant="secondary" />
       </div>
     </Section>
   );
@@ -705,7 +705,7 @@ export function EducatorsSection() {
         ]}
       />
       <div className="flex flex-wrap gap-3 pt-4">
-        <CTA to="/enterprise" icon={Building2} label="Enterprise Solutions" variant="secondary" />
+        <CTA to="/pricing" icon={Building2} label="Enterprise Solutions" variant="secondary" />
       </div>
     </Section>
   );
@@ -882,7 +882,7 @@ export function OriginalResearchSection() {
         ]}
       />
       <div className="flex flex-wrap gap-3 pt-4">
-        <CTA to="/ai-detection-accuracy-tests" icon={Microscope} label="View Full Accuracy Tests" />
+        <CTA to="/research/ai-detection-accuracy-tests" icon={Microscope} label="View Full Accuracy Tests" />
         <CTA to="/best-ai-detector" icon={BarChart3} label="Best AI Detector 2026" variant="secondary" />
       </div>
     </Section>
@@ -1181,7 +1181,7 @@ export function InternalLinksSection() {
     { to: '/plagiarism-checker', label: 'Plagiarism Checker', desc: 'Check originalty before submission.' },
     { to: '/api', label: 'API', desc: 'Integrate detection into your platform.' },
     { to: '/chrome-extension', label: 'Chrome Extension', desc: 'Analyze text anywhere on the web.' },
-    { to: '/enterprise', label: 'Enterprise', desc: 'Scalable solutions for institutions.' },
+    { to: '/pricing', label: 'Enterprise', desc: 'Scalable solutions for institutions.' },
   ];
   return (
     <Section id="related-resources" title="Related Resources">

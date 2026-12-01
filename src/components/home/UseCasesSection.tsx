@@ -43,7 +43,7 @@ const USE_CASES = [
     icon: Building2,
     title: 'Businesses & Enterprises',
     description: 'Scale AI content analysis via the API. Content governance, compliance screening and integration into editorial or knowledge-management workflows.',
-    href: '/api-platform',
+    href: '/api',
     cta: 'Explore the API',
   },
 ];

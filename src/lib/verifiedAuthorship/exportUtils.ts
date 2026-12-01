@@ -3,7 +3,7 @@ import type { AuthorshipPublicCertificate } from './types';
 /**
  * Generates dynamic SVG verification badge with status colors
  */
-export function generateSvgBadge(cert: AuthorshipPublicCertificate, origin = 'https://www.aidetector.cx'): string {
+export function generateSvgBadge(cert: AuthorshipPublicCertificate, origin = 'https://aidetector.cx'): string {
   const authorName = cert.collaborators?.[0]?.name || 'Creator';
   const statusColor = cert.status === 'active' ? '#10b981' : cert.status === 'pending_conflict_review' ? '#f59e0b' : '#ef4444';
   const statusText = cert.status === 'active' ? 'VERIFIED AUTHORSHIP' : cert.status.replace(/_/g, ' ').toUpperCase();
@@ -22,7 +22,7 @@ export function generateSvgBadge(cert: AuthorshipPublicCertificate, origin = 'ht
 /**
  * Generates all export formats for an Authorship Certificate
  */
-export function generateExportSnippets(cert: AuthorshipPublicCertificate, origin = 'https://www.aidetector.cx') {
+export function generateExportSnippets(cert: AuthorshipPublicCertificate, origin = 'https://aidetector.cx') {
   const verificationUrl = `${origin}/verify/${cert.trackingCode}`;
   const authorName = cert.collaborators?.[0]?.name || 'Attested Creator';
 

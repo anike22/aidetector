@@ -131,9 +131,9 @@ describe('Product Review Page Architecture Suite', () => {
     expect(schema.operatingSystem).toBeTruthy();
 
     const breadcrumbs = generateBreadcrumbSchema([
-      { name: 'Home', url: 'https://www.aidetector.cx/' },
-      { name: 'AI Directory', url: 'https://www.aidetector.cx/tools' },
-      { name: 'ChatGPT Review', url: 'https://www.aidetector.cx/tools/chatgpt' },
+      { name: 'Home', url: 'https://aidetector.cx/' },
+      { name: 'AI Directory', url: 'https://aidetector.cx/tools' },
+      { name: 'ChatGPT Review', url: 'https://aidetector.cx/tools/chatgpt' },
     ]);
 
     expect(breadcrumbs['@type']).toBe('BreadcrumbList');

@@ -82,9 +82,9 @@ describe('AI Tools Directory Phase 2 Suite', () => {
     expect(productSchema.review.reviewRating.ratingValue).toBe(4.8);
 
     const breadcrumbs = generateBreadcrumbSchema([
-      { name: 'Home', url: 'https://www.aidetector.cx/' },
-      { name: 'AI Directory', url: 'https://www.aidetector.cx/tools' },
-      { name: 'ChatGPT', url: 'https://www.aidetector.cx/tools/chatgpt' },
+      { name: 'Home', url: 'https://aidetector.cx/' },
+      { name: 'AI Directory', url: 'https://aidetector.cx/tools' },
+      { name: 'ChatGPT', url: 'https://aidetector.cx/tools/chatgpt' },
     ]);
     expect(breadcrumbs['@type']).toBe('BreadcrumbList');
     expect(breadcrumbs.itemListElement.length).toBe(3);

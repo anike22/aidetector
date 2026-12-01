@@ -48,7 +48,7 @@ export default function StandaloneEmbedDetector() {
             <p className="text-xs text-slate-500">AI text checker</p>
           </div>
         </div>
-        <a href="https://www.aidetector.cx/signup" target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white">Start free</a>
+        <a href="https://aidetector.cx/signup" target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white">Start free</a>
       </header>
 
       <section className="rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -91,7 +91,7 @@ export default function StandaloneEmbedDetector() {
 
       {usage && <p className="mt-3 text-right text-xs text-slate-500">{usage.remaining} of {usage.limit} free checks remaining</p>}
       <footer className="mt-4 border-t border-slate-100 pt-3 text-center text-xs text-slate-500">
-        AI scanning technology provided by <a href="https://www.aidetector.cx" target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-600 underline">AIDetector.cx</a>
+        AI scanning technology provided by <a href="https://aidetector.cx" target="_blank" rel="noopener noreferrer" className="font-semibold text-indigo-600 underline">AIDetector.cx</a>
       </footer>
     </main>
   );

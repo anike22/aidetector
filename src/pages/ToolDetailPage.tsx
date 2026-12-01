@@ -127,9 +127,9 @@ export default function ToolDetailPage() {
   const breadcrumbSchema = useMemo(
     () =>
       generateBreadcrumbSchema([
-        { name: 'Home', url: 'https://www.aidetector.cx/' },
-        { name: 'AI Directory', url: 'https://www.aidetector.cx/tools' },
-        { name: `${product.name} Review`, url: `https://www.aidetector.cx/tools/${product.id}` },
+        { name: 'Home', url: 'https://aidetector.cx/' },
+        { name: 'AI Directory', url: 'https://aidetector.cx/tools' },
+        { name: `${product.name} Review`, url: `https://aidetector.cx/tools/${product.id}` },
       ]),
     [product]
   );
@@ -152,7 +152,7 @@ export default function ToolDetailPage() {
       <Helmet>
         <title>{`${product.name} Review: Features, Pricing, Pros & Cons | AIDetector.cx`}</title>
         <meta name="description" content={product.description} />
-        <link rel="canonical" href={`https://www.aidetector.cx/tools/${product.id}`} />
+        <link rel="canonical" href={`https://aidetector.cx/tools/${product.id}`} />
       </Helmet>
       {/* Structured SEO Schema */}
       <script

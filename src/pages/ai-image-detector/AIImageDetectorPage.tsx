@@ -161,14 +161,14 @@ const SCHEMAS = [
     '@type': 'WebPage',
     name: 'AI Image Detector – Free Online AI Image Checker | AIDetector.cx',
     description: 'Check whether an image is AI-generated, manipulated or authentic. Review explainable signals, metadata and confidence with our free online AI image detector.',
-    url: 'https://www.aidetector.cx/ai-image-detector',
+    url: 'https://aidetector.cx/ai-image-detector',
     inLanguage: 'en-US',
     dateModified: '2026-09-06',
     breadcrumb: {
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.aidetector.cx' },
-        { '@type': 'ListItem', position: 2, name: 'AI Image Detector', item: 'https://www.aidetector.cx/ai-image-detector' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://aidetector.cx' },
+        { '@type': 'ListItem', position: 2, name: 'AI Image Detector', item: 'https://aidetector.cx/ai-image-detector' },
       ],
     },
   },
@@ -178,7 +178,7 @@ const SCHEMAS = [
     name: 'AIDetector.cx – AI Image Detector',
     applicationCategory: 'MultimediaApplication',
     operatingSystem: 'Web',
-    url: 'https://www.aidetector.cx/ai-image-detector',
+    url: 'https://aidetector.cx/ai-image-detector',
     description: 'Multi-signal forensic AI image detector with Error Level Analysis (ELA), C2PA Content Credentials verification, and diffusion noise artifact analysis.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
     featureList: [
@@ -413,7 +413,7 @@ export default function AIImageDetectorPage() {
       <PageMeta
         title="AI Image Detector – Free Online AI Image Checker | AIDetector.cx"
         description="Check whether an image is AI-generated, manipulated or authentic. Review explainable signals, metadata and confidence with our free online AI image detector."
-        canonicalUrl="https://www.aidetector.cx/ai-image-detector"
+        canonicalUrl="https://aidetector.cx/ai-image-detector"
         ogTitle="AI Image Detector: Check If an Image Is AI-Generated | AIDetector.cx"
         ogDescription="Free online AI image detector and image authenticity checker with Error Level Analysis (ELA), C2PA verification, and multi-signal forensic breakdown."
         schemas={SCHEMAS}
@@ -1361,7 +1361,7 @@ export default function AIImageDetectorPage() {
             </ul>
 
             <div className="pt-2 flex flex-wrap gap-3">
-              <Link to="/api-platform">
+              <Link to="/api">
                 <Button className="gap-2 text-xs font-semibold">
                   <Code2 className="w-4 h-4" /> Explore the AI Detection API
                 </Button>
@@ -1791,7 +1791,7 @@ export default function AIImageDetectorPage() {
               <div className="font-semibold text-foreground">AI Text Detector</div>
               <div className="text-[11px] text-muted-foreground mt-0.5">ChatGPT & Claude text checker</div>
             </Link>
-            <Link to="/api-platform" className="p-3.5 rounded-xl border border-border bg-card hover:border-primary transition-colors block">
+            <Link to="/api" className="p-3.5 rounded-xl border border-border bg-card hover:border-primary transition-colors block">
               <div className="font-semibold text-foreground">Enterprise REST API</div>
               <div className="text-[11px] text-muted-foreground mt-0.5">High-throughput moderation</div>
             </Link>

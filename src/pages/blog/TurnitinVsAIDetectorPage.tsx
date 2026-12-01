@@ -69,8 +69,8 @@ export default function TurnitinVsAIDetectorPage() {
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://aidetector.cx/" },
-      { "@type": "ListItem", "position": 2, "name": "Comparisons", "item": "https://www.aidetector.cx/comparisons" },
-      { "@type": "ListItem", "position": 3, "name": "Turnitin vs AIDetector.cx", "item": "https://www.aidetector.cx/comparisons/turnitin-vs-aidetector-cx" }
+      { "@type": "ListItem", "position": 2, "name": "Comparisons", "item": "https://aidetector.cx/comparisons" },
+      { "@type": "ListItem", "position": 3, "name": "Turnitin vs AIDetector.cx", "item": "https://aidetector.cx/comparisons/turnitin-vs-aidetector-cx" }
     ]
   };
 
@@ -79,7 +79,7 @@ export default function TurnitinVsAIDetectorPage() {
       <PageMeta
         title="Turnitin vs AIDetector.cx: 2026 Comparison"
         description="Turnitin is built for institutions. AIDetector.cx serves publishers, SEO teams, and writers. See feature, accuracy, and pricing comparisons."
-        canonicalUrl="https://www.aidetector.cx/comparisons/turnitin-vs-aidetector-cx"
+        canonicalUrl="https://aidetector.cx/comparisons/turnitin-vs-aidetector-cx"
         schemas={[articleSchema, faqSchema, breadcrumbSchema]}
       />
 

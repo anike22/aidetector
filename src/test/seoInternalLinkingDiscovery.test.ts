@@ -486,13 +486,13 @@ Let me know if you need more recommendations.`;
 
       const candidates = [
         {
-          url: 'https://www.aidetector.cx/word-counter',
+          url: 'https://aidetector.cx/word-counter',
           title: 'Word Counter',
           anchorText: 'word',
           reason: 'Count words in article'
         },
         {
-          url: 'https://www.aidetector.cx/how-ai-detectors-work',
+          url: 'https://aidetector.cx/how-ai-detectors-work',
           title: 'How AI Detectors Detect ChatGPT Text',
           anchorText: 'how machine learning systems evaluate prose',
           reason: 'Technical guide to AI detection'

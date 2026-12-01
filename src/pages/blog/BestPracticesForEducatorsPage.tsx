@@ -21,7 +21,7 @@ const articleSchema = {
   description: 'A practical guide for teachers and schools on AI detection, fair review, student privacy, classroom policy and responsible use of ChatGPT, GPTZero, Turnitin, Copyleaks and other AI tools.',
   author: { '@type': 'Organization', name: 'AIDetector.cx Editorial Team' },
   publisher: { '@type': 'Organization', name: 'AIDetector.cx' },
-  mainEntityOfPage: 'https://www.aidetector.cx/guides/best-practices-for-educators',
+  mainEntityOfPage: 'https://aidetector.cx/guides/best-practices-for-educators',
   datePublished: '2026-11-05',
   dateModified: '2026-11-05',
 };
@@ -34,9 +34,9 @@ const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.aidetector.cx/' },
-    { '@type': 'ListItem', position: 2, name: 'Guides', item: 'https://www.aidetector.cx/guides' },
-    { '@type': 'ListItem', position: 3, name: 'Best Practices for Educators', item: 'https://www.aidetector.cx/guides/best-practices-for-educators' },
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://aidetector.cx/' },
+    { '@type': 'ListItem', position: 2, name: 'Guides', item: 'https://aidetector.cx/guides' },
+    { '@type': 'ListItem', position: 3, name: 'Best Practices for Educators', item: 'https://aidetector.cx/guides/best-practices-for-educators' },
   ],
 };
 
@@ -46,7 +46,7 @@ export default function BestPracticesForEducatorsPage() {
       <PageMeta
         title="Best Practices for Educators: AI Detection & Academic Integrity"
         description="Learn how educators can use AI detectors fairly, compare Turnitin, GPTZero, Copyleaks and other tools, protect students and teach responsible AI use."
-        canonicalUrl="https://www.aidetector.cx/guides/best-practices-for-educators"
+        canonicalUrl="https://aidetector.cx/guides/best-practices-for-educators"
         schemas={[articleSchema, faqSchema, breadcrumbSchema]}
       />
       <article className="max-w-6xl mx-auto px-4 py-10 md:py-16">

@@ -19,7 +19,7 @@ export interface AuthorshipSeoData {
  */
 export function buildAuthorshipSeo(
   cert: AuthorshipPublicCertificate,
-  origin = 'https://www.aidetector.cx'
+  origin = 'https://aidetector.cx'
 ): AuthorshipSeoData {
   const authorName = cert.collaborators?.[0]?.name || 'Attested Creator';
   const trackingCode = cert.trackingCode;

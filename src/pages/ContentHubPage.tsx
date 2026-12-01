@@ -158,11 +158,11 @@ export default function ContentHubPage({ hub }: { hub: ContentHub }) {
       '@type': 'CollectionPage',
       name: meta.headline,
       description: meta.description,
-      url: `https://www.aidetector.cx/${hub}`, 
+      url: `https://aidetector.cx/${hub}`, 
       hasPart: filtered.map((p) => ({
         '@type': 'Article',
         headline: p.title,
-        url: `https://www.aidetector.cx${getArticlePath(p)}`, 
+        url: `https://aidetector.cx${getArticlePath(p)}`, 
       })),
     }),
     [meta, hub, filtered]
@@ -183,7 +183,7 @@ export default function ContentHubPage({ hub }: { hub: ContentHub }) {
       <PageMeta
         title={meta.title}
         description={meta.description}
-        canonicalUrl={`https://www.aidetector.cx/${hub}`}
+        canonicalUrl={`https://aidetector.cx/${hub}`}
         ogTitle={meta.headline}
         ogDescription={meta.description}
         ogType="website"

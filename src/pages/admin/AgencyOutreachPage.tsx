@@ -31,7 +31,7 @@ const emailHtml = (firstName: string, agency: string) => `
 <div style="font-family:Arial,Helvetica,sans-serif;max-width:640px;margin:auto;color:#334155;line-height:1.65">
  <div style="border-bottom:1px solid #e5e7eb;padding:22px 0 20px">
   <table role="presentation" cellspacing="0" cellpadding="0"><tr>
-   <td><img src="https://www.aidetector.cx/favicon.png" width="64" height="64" style="display:block;width:64px;height:64px;object-fit:contain" alt="AIDetector.cx logo"></td>
+   <td><img src="https://aidetector.cx/favicon.png" width="64" height="64" style="display:block;width:64px;height:64px;object-fit:contain" alt="AIDetector.cx logo"></td>
    <td style="padding-left:14px"><b style="font-size:22px;color:#0f172a">AIDetector<span style="color:#079bd3">.cx</span></b><div style="font-size:11px;color:#64748b;letter-spacing:1.2px;margin-top:3px">AI CONTENT INTEGRITY PLATFORM</div></td>
   </tr></table>
  </div>
@@ -48,7 +48,7 @@ const emailHtml = (firstName: string, agency: string) => `
   </ul>
   <p>We offer flexible <strong>1-month unlimited access</strong> with custom <strong>Naira pricing</strong> tailored to your team size—no USD card limits.</p>
   <p>Would you like me to set up a <strong>free 7-day Agency Trial</strong> so your editors can explore the shared workspace and collaborate on a few live client drafts this week? Tool usage during the trial follows the account’s existing access and credit limits.</p>
-  <p>You can also explore our <a href="https://www.aidetector.cx/seo-assistant" style="color:#079bd3">SEO Assistant</a> to see its content analysis and optimization features.</p>
+  <p>You can also explore our <a href="https://aidetector.cx/seo-assistant" style="color:#079bd3">SEO Assistant</a> to see its content analysis and optimization features.</p>
   <p>Just reply <strong>“Yes”</strong> and I’ll send over your workspace login.</p>
   <p>Best regards,<br><strong>Anike Tobechukwu</strong><br>Founder, AIDetector.cx<br>+234 903 993 3119</p>
   <p style="font-size:12px;color:#94a3b8">P.S. If you’re not the right person for editorial tools, please let me know who heads content QA—or reply “Unsubscribe” if you’d prefer not to hear from me again.</p>

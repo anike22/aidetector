@@ -52,7 +52,7 @@ export default function AIDetectionAccuracyTestsPage() {
       <PageMeta
         title="AI Detection Accuracy Tests: Transparent Benchmark 2026"
         description="Independent benchmark of AIDetector.cx, Turnitin, GPTZero, Originality.ai, Copyleaks, Winston AI, and ZeroGPT. See precision, recall, F1, and error analysis."
-        canonicalUrl="https://www.aidetector.cx/research/ai-detection-accuracy-tests"
+        canonicalUrl="https://aidetector.cx/research/ai-detection-accuracy-tests"
         schemas={[articleSchema, faqSchema, breadcrumbSchema]}
       />
 

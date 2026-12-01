@@ -67,8 +67,8 @@ const breadcrumbSchema = {
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
   itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.aidetector.cx' },
-    { '@type': 'ListItem', position: 2, name: 'Plagiarism Checker', item: 'https://www.aidetector.cx/plagiarism-checker' },
+    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://aidetector.cx' },
+    { '@type': 'ListItem', position: 2, name: 'Plagiarism Checker', item: 'https://aidetector.cx/plagiarism-checker' },
   ],
 };
 

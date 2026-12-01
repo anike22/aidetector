@@ -41,7 +41,7 @@ export const AI_DIRECTORY_PRODUCTS: DirectoryProduct[] = [
     mobileApp: false,
     openSource: false,
     businessAvailability: true,
-    websiteUrl: 'https://www.aidetector.cx',
+    websiteUrl: 'https://aidetector.cx',
     lastVerified: '2026-09-20',
     lastChecked: '2026-09-20',
     lastUpdatedAt: '2026-09-20',
@@ -53,7 +53,7 @@ export const AI_DIRECTORY_PRODUCTS: DirectoryProduct[] = [
     sourceReferences: [
       {
         title: 'AIDetector.cx Technical Documentation & Architecture',
-        url: 'https://www.aidetector.cx/docs',
+        url: 'https://aidetector.cx/docs',
         lastChecked: '2026-09-20',
       },
       {

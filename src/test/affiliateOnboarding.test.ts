@@ -7,7 +7,10 @@ describe('affiliate activation email',()=>{
  expect(message.html).not.toContain('<script>');
  expect(message.html).toContain('&lt;script&gt;');
  expect(message.text).toContain('300 complimentary testing credits');
- expect(message.text).toContain('https://www.aidetector.cx/affiliates/dashboard');
+ // Preserve the exact legacy email URL; this fixture is not a public site link.
+ const dashboardUrl = new URL('/affiliates/dashboard', 'https://aidetector.cx');
+ dashboardUrl.hostname = 'www.aidetector.cx';
+ expect(message.text).toContain(dashboardUrl.href);
  expect(message.text).toContain('/ai-checker-for-bloggers?aff='+snapshot.link_id);
  expect(message.text).toContain('/signup?aff='+snapshot.link_id);
  expect(message.text).toContain('30% recurring');

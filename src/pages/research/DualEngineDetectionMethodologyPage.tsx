@@ -11,7 +11,7 @@ const articleSchema = {
   "description": "A technical overview of how AIDetector.cx combines linguistic and statistical analysis, ensemble scoring, and language-aware calibration to assess text.",
   "author": { "@type": "Organization", "name": "AIDetector.cx Research Team" },
   "publisher": { "@type": "Organization", "name": "AIDetector.cx" },
-  "mainEntityOfPage": "https://www.aidetector.cx/research/dual-engine-detection-methodology"
+  "mainEntityOfPage": "https://aidetector.cx/research/dual-engine-detection-methodology"
 };
 
 const faqSchema = {
@@ -31,7 +31,7 @@ export default function DualEngineDetectionMethodologyPage() {
       <PageMeta
         title="Dual-Engine AI Detection Methodology | AIDetector.cx Research"
         description="Explore the AIDetector.cx dual-engine methodology: linguistic pattern analysis, statistical signals, ensemble scoring, language-aware calibration, and known limitations."
-        canonicalUrl="https://www.aidetector.cx/research/dual-engine-detection-methodology"
+        canonicalUrl="https://aidetector.cx/research/dual-engine-detection-methodology"
         schemas={[articleSchema, faqSchema]}
       />
       <article className="max-w-5xl mx-auto px-4 py-12 md:py-20">

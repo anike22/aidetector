@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 
 // ─── preserved download logic ───────────────────────────────────────────────
-const DOWNLOAD_URL = 'https://www.aidetector.cx/aidetector-chrome.zip?v=1.0.8';
+const DOWNLOAD_URL = 'https://aidetector.cx/aidetector-chrome.zip?v=1.0.8';
 
 // ─── constants ───────────────────────────────────────────────────────────────
 const META_STATS = [
@@ -156,10 +156,10 @@ const CHROME_SCHEMAS = [
     '@type': 'WebPage',
     name: 'AI Detector Chrome Extension',
     description: 'Instantly detect AI-generated content, humanize text, and check plagiarism directly from your Chrome browser.',
-    url: 'https://www.aidetector.cx/chrome-extension',
+    url: 'https://aidetector.cx/chrome-extension',
     breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.aidetector.cx' },
-      { '@type': 'ListItem', position: 2, name: 'Chrome Extension', item: 'https://www.aidetector.cx/chrome-extension' },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://aidetector.cx' },
+      { '@type': 'ListItem', position: 2, name: 'Chrome Extension', item: 'https://aidetector.cx/chrome-extension' },
     ]},
   },
   {
@@ -172,7 +172,7 @@ const CHROME_SCHEMAS = [
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.9', reviewCount: '2400' },
     softwareVersion: '1.0.7',
-    url: 'https://www.aidetector.cx/chrome-extension',
+    url: 'https://aidetector.cx/chrome-extension',
   },
   {
     '@context': 'https://schema.org',
@@ -189,8 +189,8 @@ const CHROME_SCHEMAS = [
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'AIDetector.cx',
-    url: 'https://www.aidetector.cx',
-    logo: 'https://www.aidetector.cx/logo.png',
+    url: 'https://aidetector.cx',
+    logo: 'https://aidetector.cx/logo.png',
   },
 ];
 

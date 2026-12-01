@@ -614,7 +614,7 @@ export default function AITextDetector() {
       <PageMeta
         title="AI Detector – Free AI Content Checker | AIDetector.cx"
         description="Free AI detector for ChatGPT, Claude, Gemini and AI-generated text. Dual Balanced and High-Sensitivity engines, multilingual support across 19+ languages, and sentence-level results."
-        canonicalUrl="https://www.aidetector.cx/detector"
+        canonicalUrl="https://aidetector.cx/detector"
       />
       <UpgradeModal
         open={open}

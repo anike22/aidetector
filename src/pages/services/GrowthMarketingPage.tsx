@@ -97,7 +97,7 @@ export default function GrowthMarketingPage() {
         <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:32px_32px]" />
         <div className="absolute inset-0 bg-gradient-to-b from-primary/10 via-background to-background" />
         <div className="relative max-w-7xl mx-auto px-4 md:px-6">
-          <Breadcrumbs items={[{ label: 'Services', href: '/services' }, { label: 'Growth Marketing' }]} />
+          <Breadcrumbs items={[{ label: 'Services', href: '/services/ai-consulting' }, { label: 'Growth Marketing' }]} />
           <div className="text-center mt-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary mb-6">
             <Rocket className="w-4 h-4" />

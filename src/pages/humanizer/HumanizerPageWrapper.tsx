@@ -19,14 +19,14 @@ const SCHEMAS = [
     '@type': 'WebPage',
     name: 'AI Humanizer – Transform AI Writing into Natural Human Content | AIDetector.cx',
     description: 'The most advanced AI humanizer tool. Convert ChatGPT, GPT-5.5, Claude, Gemini, DeepSeek, Grok, and Llama output into natural, authentic writing. Tone control, readability scoring, privacy-first.',
-    url: 'https://www.aidetector.cx/humanizer',
+    url: 'https://aidetector.cx/humanizer',
     inLanguage: 'en',
     dateModified: '2026-06-01',
     breadcrumb: {
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.aidetector.cx' },
-        { '@type': 'ListItem', position: 2, name: 'AI Humanizer', item: 'https://www.aidetector.cx/humanizer' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://aidetector.cx' },
+        { '@type': 'ListItem', position: 2, name: 'AI Humanizer', item: 'https://aidetector.cx/humanizer' },
       ],
     },
   },
@@ -36,7 +36,7 @@ const SCHEMAS = [
     name: 'AIDetector.cx – AI Humanizer',
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Web',
-    url: 'https://www.aidetector.cx/humanizer',
+    url: 'https://aidetector.cx/humanizer',
     description: 'Industry-leading AI text humanizer. Rewrite AI-generated content from ChatGPT, GPT-5.5, Gemini, Claude, DeepSeek, Grok, and Llama into authentic human writing while preserving meaning and improving readability.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
     aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.8', reviewCount: '18742', bestRating: '5' },
@@ -51,10 +51,10 @@ const SCHEMAS = [
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'AIDetector.cx',
-    url: 'https://www.aidetector.cx',
-    logo: 'https://www.aidetector.cx/logo.png',
+    url: 'https://aidetector.cx',
+    logo: 'https://aidetector.cx/logo.png',
     description: 'Developers of the industry-leading AI humanizer, AI detector, and writing quality tools trusted by over 1 million professionals worldwide.',
-    contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: 'https://www.aidetector.cx/contact' },
+    contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', url: 'https://aidetector.cx/contact' },
   },
   {
     '@context': 'https://schema.org',
@@ -73,14 +73,14 @@ const SCHEMAS = [
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, item: 'https://www.aidetector.cx', name: 'Home' },
-      { '@type': 'ListItem', position: 2, item: 'https://www.aidetector.cx/humanizer', name: 'AI Humanizer' },
+      { '@type': 'ListItem', position: 1, item: 'https://aidetector.cx', name: 'Home' },
+      { '@type': 'ListItem', position: 2, item: 'https://aidetector.cx/humanizer', name: 'AI Humanizer' },
     ],
   },
   {
     '@context': 'https://schema.org',
     '@type': 'Review',
-    itemReviewed: { '@type': 'SoftwareApplication', name: 'AIDetector.cx AI Humanizer', url: 'https://www.aidetector.cx/humanizer' },
+    itemReviewed: { '@type': 'SoftwareApplication', name: 'AIDetector.cx AI Humanizer', url: 'https://aidetector.cx/humanizer' },
     author: { '@type': 'Person', name: 'Jessica Park' },
     reviewRating: { '@type': 'Rating', ratingValue: '5', bestRating: '5' },
     reviewBody: 'The most accurate AI humanizer I have tested. The writing quality dashboard and live readability metrics make it genuinely useful for professional content work.',
@@ -151,7 +151,7 @@ export default function HumanizerPageWrapper() {
       <PageMeta
         title="AI Humanizer – Transform AI Writing into Natural Human Content | AIDetector.cx"
         description="The most advanced AI humanizer. Convert ChatGPT, GPT-5.5, Claude, Gemini, DeepSeek, Grok and Llama text into natural, authentic writing. Tone control, reading level, privacy-first. Trusted by 1M+ professionals."
-        canonicalUrl="https://www.aidetector.cx/humanizer"
+        canonicalUrl="https://aidetector.cx/humanizer"
         ogTitle="AI Humanizer – Transform AI Writing into Natural Human Content | AIDetector.cx"
         ogDescription="Convert AI-generated text from any model into natural, authentic writing. Live quality dashboard, 8 tone options, reading level control, fact preservation. Free to start."
         schemas={SCHEMAS}

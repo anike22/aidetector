@@ -9,7 +9,7 @@ const studySchema = {
   "@type": "ResearchProject",
   "name": "Evaluating AI Detection in Student Writing",
   "description": "A transparent evaluation protocol for assessing AIDetector on human-written, AI-generated and AI-assisted student writing.",
-  "url": "https://www.aidetector.cx/research/education-ai-detection-study",
+  "url": "https://aidetector.cx/research/education-ai-detection-study",
   "funder": { "@type": "Organization", "name": "AIDetector.cx" },
   "keywords": ["AI detection", "student writing", "false positives", "academic integrity", "research methodology"]
 };
@@ -20,7 +20,7 @@ export default function EducationAIDetectionStudyPage() {
       <PageMeta
         title="AI Detection in Student Writing: Research Study | AIDetector.cx"
         description="Read AIDetector.cx's transparent education research protocol for evaluating human-written, AI-generated and AI-assisted student writing, including false-positive safeguards and reporting methods."
-        canonicalUrl="https://www.aidetector.cx/research/education-ai-detection-study"
+        canonicalUrl="https://aidetector.cx/research/education-ai-detection-study"
         ogType="article"
         schemas={[studySchema]}
       />

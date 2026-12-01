@@ -690,7 +690,7 @@ export default function WordCounter() {
       <PageMeta
         title="Free Word Counter & Character Counter | AIDetector.cx"
         description="Count words, characters, sentences, and paragraphs instantly. Estimate reading and speaking time, track writing goals, and optionally check text for AI."
-        canonicalUrl="https://www.aidetector.cx/word-counter"
+        canonicalUrl="https://aidetector.cx/word-counter"
         schemas={[
           {
             '@context': 'https://schema.org',
@@ -698,15 +698,15 @@ export default function WordCounter() {
             name: 'Free Word Counter & Character Counter | AIDetector.cx',
             description:
               'Count words, characters, sentences, and paragraphs instantly. Estimate reading and speaking time, track writing goals, and optionally check text for AI.',
-            url: 'https://www.aidetector.cx/word-counter',
+            url: 'https://aidetector.cx/word-counter',
             inLanguage: 'en',
-            isPartOf: { '@type': 'WebSite', name: 'AIDetector.cx', url: 'https://www.aidetector.cx' },
+            isPartOf: { '@type': 'WebSite', name: 'AIDetector.cx', url: 'https://aidetector.cx' },
             breadcrumb: {
               '@type': 'BreadcrumbList',
               itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.aidetector.cx' },
-                { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://www.aidetector.cx/tools' },
-                { '@type': 'ListItem', position: 3, name: 'Word Counter', item: 'https://www.aidetector.cx/word-counter' },
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://aidetector.cx' },
+                { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://aidetector.cx/tools' },
+                { '@type': 'ListItem', position: 3, name: 'Word Counter', item: 'https://aidetector.cx/word-counter' },
               ],
             },
           },
@@ -716,7 +716,7 @@ export default function WordCounter() {
             name: 'AIDetector.cx Word Counter',
             applicationCategory: 'UtilitiesApplication',
             operatingSystem: 'Web',
-            url: 'https://www.aidetector.cx/word-counter',
+            url: 'https://aidetector.cx/word-counter',
             browserRequirements: 'Requires JavaScript',
             offers: {
               '@type': 'Offer',

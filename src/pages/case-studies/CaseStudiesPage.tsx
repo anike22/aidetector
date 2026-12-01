@@ -10,7 +10,7 @@ export default function CaseStudiesPage() {
       <PageMeta
         title="Research & Case Studies | AIDetector.cx"
         description="Explore AIDetector.cx research protocols, evaluation methods and evidence-backed product studies. Results are published with transparent methods and limitations."
-        canonicalUrl="https://www.aidetector.cx/case-studies"
+        canonicalUrl="https://aidetector.cx/case-studies"
       />
       <div className="max-w-5xl mx-auto px-4 py-14 md:py-20 space-y-10">
         <header className="text-center max-w-3xl mx-auto space-y-4">

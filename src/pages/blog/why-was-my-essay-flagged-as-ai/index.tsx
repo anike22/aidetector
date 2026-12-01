@@ -65,7 +65,7 @@ const SECTIONS = [
   { id: 'related-resources', title: 'Related Resources' },
 ];
 
-const CANONICAL_URL = 'https://www.aidetector.cx/guides/why-was-my-essay-flagged-as-ai';
+const CANONICAL_URL = 'https://aidetector.cx/guides/why-was-my-essay-flagged-as-ai';
 const OG_IMAGE = 'https://miaoda-site-img.s3cdn.medo.dev/images/KLing_dd277352-e1ee-463e-8d0c-ed3988d35393.jpg';
 
 function useActiveSection() {

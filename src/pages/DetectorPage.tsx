@@ -37,14 +37,14 @@ const SCHEMAS = [
     '@type': 'WebPage',
     name: 'AI Detector – Detect AI-Generated Content with Industry-Leading Accuracy',
     description: 'Free AI detector and AI checker tool. Detect ChatGPT, GPT-5.5, Gemini, Claude, DeepSeek, and other AI-generated content instantly with sentence-level analysis.',
-    url: 'https://www.aidetector.cx/detector',
+    url: 'https://aidetector.cx/detector',
     inLanguage: 'en',
     dateModified: '2025-06-01',
     breadcrumb: {
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.aidetector.cx' },
-        { '@type': 'ListItem', position: 2, name: 'AI Detector', item: 'https://www.aidetector.cx/detector' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://aidetector.cx' },
+        { '@type': 'ListItem', position: 2, name: 'AI Detector', item: 'https://aidetector.cx/detector' },
       ],
     },
   },
@@ -54,7 +54,7 @@ const SCHEMAS = [
     name: 'AIDetector.cx – AI Detector',
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Web',
-    url: 'https://www.aidetector.cx/detector',
+    url: 'https://aidetector.cx/detector',
     description: 'Industry-leading AI content detector. Instantly identify AI-generated text from ChatGPT, GPT-5.5, Gemini, Claude, DeepSeek, Grok, Llama, Mistral, and more.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
     featureList: [
@@ -67,8 +67,8 @@ const SCHEMAS = [
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'AIDetector.cx',
-    url: 'https://www.aidetector.cx',
-    logo: 'https://www.aidetector.cx/logo.png',
+    url: 'https://aidetector.cx',
+    logo: 'https://aidetector.cx/logo.png',
     description: 'AIDetector.cx provides industry-leading AI content detection, humanization, plagiarism checking, and SEO tools.',
     sameAs: ['https://twitter.com/aidetectorcx'],
   },
@@ -167,7 +167,7 @@ export default function DetectorPage({ defaultTab }: { defaultTab?: TabId }) {
       <PageMeta
         title="AI Detector for ChatGPT, Gemini & Claude | AIDetector.cx"
         description="Detect AI-generated text from ChatGPT, Gemini, Claude and more. Get sentence-level analysis, dual detection modes and multilingual results."
-        canonicalUrl="https://www.aidetector.cx/detector"
+        canonicalUrl="https://aidetector.cx/detector"
         ogTitle="AI Detector – Industry-Leading AI Content Detection | AIDetector.cx"
         schemas={SCHEMAS}
       />

@@ -4,7 +4,7 @@ import MainLayout from '@/components/layouts/MainLayout';
 import PageMeta from '@/components/common/PageMeta';
 import { Activity, BookOpen, ChevronRight, CircleHelp, Languages, Scale, ShieldCheck } from 'lucide-react';
 
-const canonicalUrl = 'https://www.aidetector.cx/research/language-benchmark-overview';
+const canonicalUrl = 'https://aidetector.cx/research/language-benchmark-overview';
 
 const articleSchema = {
   "@context": "https://schema.org",

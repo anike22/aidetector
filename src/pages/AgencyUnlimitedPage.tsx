@@ -103,7 +103,7 @@ export default function AgencyUnlimitedPage() {
       <PageMeta
         title="Agency Unlimited Access for SEO Teams & Publishers | AIDetector.cx"
         description="One-month unlimited AIDetector.cx access arrangements for SEO agencies, content teams, publishers and newsrooms. Request a negotiable custom offer."
-        canonicalUrl="https://www.aidetector.cx/agency-unlimited"
+        canonicalUrl="https://aidetector.cx/agency-unlimited"
       />
 
       <div className="min-h-screen bg-background text-foreground">

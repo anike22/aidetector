@@ -38,7 +38,7 @@ import {
   Share2,
 } from 'lucide-react';
 
-const CANONICAL_URL = 'https://www.aidetector.cx/studies/whatsapp-compression-ai-video';
+const CANONICAL_URL = 'https://aidetector.cx/studies/whatsapp-compression-ai-video';
 
 interface TocItem {
   id: string;
@@ -91,19 +91,19 @@ export const WhatsAppCompressionAIDetectionPage: React.FC = () => {
     headline: 'Why WhatsApp Compression Can Confuse AI Video Detectors',
     description:
       'Learn how WhatsApp video compression affects AI detector results, compare original and shared files, and investigate possible false positives.',
-    image: 'https://www.aidetector.cx/brand/aidetector-icon.png',
+    image: 'https://aidetector.cx/brand/aidetector-icon.png',
     author: {
       '@type': 'Organization',
       name: 'AIDetector.cx Forensic Research Team',
-      url: 'https://www.aidetector.cx',
+      url: 'https://aidetector.cx',
     },
     publisher: {
       '@type': 'Organization',
       name: 'AIDetector.cx',
-      url: 'https://www.aidetector.cx',
+      url: 'https://aidetector.cx',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://www.aidetector.cx/brand/aidetector-icon.png',
+        url: 'https://aidetector.cx/brand/aidetector-icon.png',
       },
     },
     datePublished: '2025-01-14T08:00:00Z',
@@ -122,13 +122,13 @@ export const WhatsAppCompressionAIDetectionPage: React.FC = () => {
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://www.aidetector.cx/',
+        item: 'https://aidetector.cx/',
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Research & Studies',
-        item: 'https://www.aidetector.cx/content-hub',
+        item: 'https://aidetector.cx/content-hub',
       },
       {
         '@type': 'ListItem',
@@ -926,7 +926,7 @@ export const WhatsAppCompressionAIDetectionPage: React.FC = () => {
                     Integrate high-throughput video forensic screening directly into your moderation, trust-and-safety, or KYC workflows via our REST API.
                   </p>
                 </div>
-                <Link to="/api-platform" className="shrink-0">
+                <Link to="/api" className="shrink-0">
                   <Button variant="secondary" size="sm" className="w-full sm:w-auto text-xs font-medium gap-1.5">
                     Explore API Platform <ArrowRight className="w-3.5 h-3.5" />
                   </Button>

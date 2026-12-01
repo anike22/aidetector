@@ -56,7 +56,7 @@ export const SAMPLE_ANIKE_AUTHOR_PROFILE: AuthorshipProfile = {
   professionalTitle: 'Lead AI Forensics Researcher & Author',
   organization: 'AIDetector.cx Trust & Integrity Labs',
   portfolioUrl: 'https://anike-tc.research.ai',
-  personalWebsite: 'https://www.aidetector.cx/authorship',
+  personalWebsite: 'https://aidetector.cx/authorship',
   publicContactEmail: 'anikeaidetector@gmail.com',
   orcid: '0000-0002-9841-7721',
   visualSignatureType: 'typed',

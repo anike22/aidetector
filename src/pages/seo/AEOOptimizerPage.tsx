@@ -32,7 +32,7 @@ export default function AEOOptimizerPage() {
 
   return (
     <div className="flex-1 w-full min-h-screen bg-background">\n      <div className="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-10 md:py-16 space-y-10">
-      <PageMeta title="AEO Optimizer & Answer Engine Optimization Audit | AIDetector.cx" description="Audit your website for answer engine optimization (AEO). Check headings, FAQ schema, metadata, canonical tags, author signals, and content readiness for AI search." canonicalUrl="https://www.aidetector.cx/aeo-optimizer" />
+      <PageMeta title="AEO Optimizer & Answer Engine Optimization Audit | AIDetector.cx" description="Audit your website for answer engine optimization (AEO). Check headings, FAQ schema, metadata, canonical tags, author signals, and content readiness for AI search." canonicalUrl="https://aidetector.cx/aeo-optimizer" />
       <div>
         <h1 className="text-3xl font-bold tracking-tight">AEO Optimizer</h1>
         <p className="text-muted-foreground mt-1">Assess HTML content readiness for AI answer engines.</p>

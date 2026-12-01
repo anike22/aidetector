@@ -274,14 +274,14 @@ const SCHEMAS = [
     '@type': 'WebPage',
     name: 'AI Video Detector – Free Online AI Video Checker | AIDetector.cx',
     description: 'Upload a video to check for AI generation, deepfakes and manipulation. Review visual, temporal, audio, metadata and provenance signals online.',
-    url: 'https://www.aidetector.cx/ai-video-detector',
+    url: 'https://aidetector.cx/ai-video-detector',
     inLanguage: 'en-US',
     dateModified: '2026-09-06',
     breadcrumb: {
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.aidetector.cx' },
-        { '@type': 'ListItem', position: 2, name: 'AI Video Detector', item: 'https://www.aidetector.cx/ai-video-detector' },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://aidetector.cx' },
+        { '@type': 'ListItem', position: 2, name: 'AI Video Detector', item: 'https://aidetector.cx/ai-video-detector' },
       ],
     },
   },
@@ -291,7 +291,7 @@ const SCHEMAS = [
     name: 'AIDetector.cx – AI Video Detector',
     applicationCategory: 'MultimediaApplication',
     operatingSystem: 'Web',
-    url: 'https://www.aidetector.cx/ai-video-detector',
+    url: 'https://aidetector.cx/ai-video-detector',
     description: 'Multimodal AI video and deepfake detector evaluating optical flow, phoneme-viseme alignment, C2PA Content Credentials, and diffusion temporal consistency.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
     featureList: [
@@ -366,7 +366,7 @@ export default function AIVideoDetectorPage() {
       <PageMeta
         title="AI Video Detector: Check Videos for Deepfakes | AIDetector.cx"
         description="Upload a video to check for AI generation, deepfakes and manipulation. Review visual, temporal, audio, metadata and provenance signals online."
-        canonicalUrl="https://www.aidetector.cx/ai-video-detector"
+        canonicalUrl="https://aidetector.cx/ai-video-detector"
         ogTitle="AI Video Detector: Check If a Video Is AI-Generated | AIDetector.cx"
         ogDescription="Free online AI video detector and deepfake authenticity checker with optical flow, lip-sync alignment, and C2PA Content Credentials verification."
         schemas={SCHEMAS}
@@ -1327,12 +1327,12 @@ export default function AIVideoDetectorPage() {
                 <li><strong>Organization Keys & Quotas:</strong> Unified credit allocation, retention policies, and audit logs.</li>
               </ul>
               <div className="pt-2 flex items-center gap-3">
-                <Link to="/api-platform">
+                <Link to="/api">
                   <Button size="sm" className="gap-1.5 text-xs">
                     <Code2 className="w-3.5 h-3.5" /> Explore API Platform
                   </Button>
                 </Link>
-                <Link to="/api-platform?tab=docs">
+                <Link to="/api?tab=docs">
                   <Button variant="outline" size="sm" className="gap-1.5 text-xs">
                     View API Docs <ExternalLink className="w-3.5 h-3.5" />
                   </Button>
@@ -1575,7 +1575,7 @@ export default function AIVideoDetectorPage() {
               <div className="font-semibold text-foreground">AI Text Detector</div>
               <div className="text-[11px] text-muted-foreground mt-0.5">ChatGPT, Claude, & Gemini checker</div>
             </Link>
-            <Link to="/api-platform" className="p-3.5 rounded-xl border border-border bg-muted/40 hover:border-primary transition-colors block">
+            <Link to="/api" className="p-3.5 rounded-xl border border-border bg-muted/40 hover:border-primary transition-colors block">
               <div className="font-semibold text-foreground">Enterprise REST API</div>
               <div className="text-[11px] text-muted-foreground mt-0.5">Automated video moderation</div>
             </Link>

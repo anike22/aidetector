@@ -43,12 +43,12 @@ export default function HowAIDetectionWorksPage() {
       "name": "AIDetector.cx",
       "logo": {
         "@type": "ImageObject",
-        "url": "https://www.aidetector.cx/brand/aidetector-icon.png"
+        "url": "https://aidetector.cx/brand/aidetector-icon.png"
       }
     },
     "datePublished": "2026-06-01",
     "dateModified": "2026-06-01",
-    "mainEntityOfPage": "https://www.aidetector.cx/guides/how-ai-detection-works"
+    "mainEntityOfPage": "https://aidetector.cx/guides/how-ai-detection-works"
   };
 
   const faqSchema = {
@@ -102,9 +102,9 @@ export default function HowAIDetectionWorksPage() {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     "itemListElement": [
-      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.aidetector.cx/" },
-      { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://www.aidetector.cx/guides" },
-      { "@type": "ListItem", "position": 3, "name": "How AI Detection Works", "item": "https://www.aidetector.cx/guides/how-ai-detection-works" }
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://aidetector.cx/" },
+      { "@type": "ListItem", "position": 2, "name": "Guides", "item": "https://aidetector.cx/guides" },
+      { "@type": "ListItem", "position": 3, "name": "How AI Detection Works", "item": "https://aidetector.cx/guides/how-ai-detection-works" }
     ]
   };
 
@@ -113,7 +113,7 @@ export default function HowAIDetectionWorksPage() {
       <PageMeta
         title="How AI Detection Works: Methods, Metrics & Limits"
         description="Learn how AI text detectors use classifiers and statistical signals, how detection scores are evaluated, and why false positives and false negatives occur."
-        canonicalUrl="https://www.aidetector.cx/guides/how-ai-detection-works"
+        canonicalUrl="https://aidetector.cx/guides/how-ai-detection-works"
         ogTitle="How AI Detection Works: Methods, Metrics & Limits"
         ogDescription="Learn how AI text detectors use classifiers and statistical signals, how detection scores are evaluated, and why false positives and false negatives occur."
         ogType="article"

@@ -163,7 +163,7 @@ export default function AffiliateHubPage() {
                 <li className="flex items-start"><CheckCircle2 className="w-4 h-4 text-success mt-0.5 mr-2 shrink-0" /> <span className="text-sm">Growth Marketing Packages</span></li>
               </ul>
               <Button variant="link" className="px-0 mt-4 h-auto" asChild>
-                <Link to="/services">View Services <ArrowRight className="w-4 h-4 ml-1" /></Link>
+                <Link to="/services/ai-consulting">View Services <ArrowRight className="w-4 h-4 ml-1" /></Link>
               </Button>
             </CardContent>
           </Card>

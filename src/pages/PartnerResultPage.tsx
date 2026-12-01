@@ -158,7 +158,7 @@ export default function PartnerResultPage() {
       </section>}
     </section>}
     <footer className="border-t border-slate-200 pt-4 text-center text-xs text-slate-500 dark:border-slate-700">
-      Powered by <a href="https://www.aidetector.cx/" className="font-semibold text-sky-600 hover:underline">AIDetector.cx</a> · AI Content Integrity Platform
+      Powered by <a href="https://aidetector.cx/" className="font-semibold text-sky-600 hover:underline">AIDetector.cx</a> · AI Content Integrity Platform
     </footer>
   </main>;
 }

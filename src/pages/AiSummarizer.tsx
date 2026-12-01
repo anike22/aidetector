@@ -375,7 +375,7 @@ export default function AiSummarizer() {
       <PageMeta
         title="AI Summarizer — Summarize Text & Documents | AIDetector.cx"
         description="Summarize articles, reports, papers, and notes into short, medium, or detailed summaries. Source-grounded output with verifiable references, three formats, and 20 languages."
-        canonicalUrl="https://www.aidetector.cx/ai-summarizer"
+        canonicalUrl="https://aidetector.cx/ai-summarizer"
         schemas={[
           {
             '@context': 'https://schema.org',
@@ -383,15 +383,15 @@ export default function AiSummarizer() {
             name: 'AI Summarizer — Summarize Text & Documents | AIDetector.cx',
             description:
               'Summarize articles, reports, papers, and notes into short, medium, or detailed summaries. Source-grounded output with verifiable references, three formats, and 20 languages.',
-            url: 'https://www.aidetector.cx/ai-summarizer',
+            url: 'https://aidetector.cx/ai-summarizer',
             inLanguage: 'en',
-            isPartOf: { '@type': 'WebSite', name: 'AIDetector.cx', url: 'https://www.aidetector.cx' },
+            isPartOf: { '@type': 'WebSite', name: 'AIDetector.cx', url: 'https://aidetector.cx' },
             breadcrumb: {
               '@type': 'BreadcrumbList',
               itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.aidetector.cx' },
-                { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://www.aidetector.cx/tools' },
-                { '@type': 'ListItem', position: 3, name: 'AI Summarizer', item: 'https://www.aidetector.cx/ai-summarizer' },
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://aidetector.cx' },
+                { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://aidetector.cx/tools' },
+                { '@type': 'ListItem', position: 3, name: 'AI Summarizer', item: 'https://aidetector.cx/ai-summarizer' },
               ],
             },
           },
@@ -401,7 +401,7 @@ export default function AiSummarizer() {
             name: 'AIDetector.cx AI Summarizer',
             applicationCategory: 'UtilitiesApplication',
             operatingSystem: 'Web',
-            url: 'https://www.aidetector.cx/ai-summarizer',
+            url: 'https://aidetector.cx/ai-summarizer',
             browserRequirements: 'Requires JavaScript',
             offers: {
               '@type': 'Offer',

@@ -46,7 +46,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 
-const CANONICAL_URL = 'https://www.aidetector.cx/studies/why-tiktok-flagged-my-real-video';
+const CANONICAL_URL = 'https://aidetector.cx/studies/why-tiktok-flagged-my-real-video';
 
 interface TocItem {
   id: string;
@@ -224,19 +224,19 @@ Note: This checklist is an evidentiary preparation aid for creators, not an offi
     headline: 'Why Did TikTok Flag My Real Video as AI?',
     description:
       'TikTok labeled your real video as AI? Understand possible triggers, compare original files, and prepare evidence to request a review.',
-    image: 'https://www.aidetector.cx/brand/aidetector-icon.png',
+    image: 'https://aidetector.cx/brand/aidetector-icon.png',
     author: {
       '@type': 'Organization',
       name: 'AIDetector.cx Forensic Research Team',
-      url: 'https://www.aidetector.cx',
+      url: 'https://aidetector.cx',
     },
     publisher: {
       '@type': 'Organization',
       name: 'AIDetector.cx',
-      url: 'https://www.aidetector.cx',
+      url: 'https://aidetector.cx',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://www.aidetector.cx/brand/aidetector-icon.png',
+        url: 'https://aidetector.cx/brand/aidetector-icon.png',
       },
     },
     datePublished: '2025-02-10T08:00:00Z',
@@ -255,13 +255,13 @@ Note: This checklist is an evidentiary preparation aid for creators, not an offi
         '@type': 'ListItem',
         position: 1,
         name: 'Home',
-        item: 'https://www.aidetector.cx/',
+        item: 'https://aidetector.cx/',
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: 'Research & Studies',
-        item: 'https://www.aidetector.cx/content-hub',
+        item: 'https://aidetector.cx/content-hub',
       },
       {
         '@type': 'ListItem',
@@ -1115,7 +1115,7 @@ Note: This checklist is an evidentiary preparation aid for creators, not an offi
                     Automate high-throughput synthetic media screening across trust-and-safety and content moderation workflows with our REST API.
                   </p>
                 </div>
-                <Link to="/api-platform" className="shrink-0">
+                <Link to="/api" className="shrink-0">
                   <Button variant="secondary" size="sm" className="w-full sm:w-auto text-xs font-medium gap-1.5">
                     Explore API Platform <ArrowRight className="w-3.5 h-3.5" />
                   </Button>

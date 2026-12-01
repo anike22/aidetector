@@ -237,12 +237,12 @@ export default function ToolsPage() {
       <PageMeta
         title="AI Tools Directory: Compare AI Software, Features & Pricing | AIDetector.cx"
         description="Explore and compare AI tools for writing, coding, research, design, marketing and productivity. Review features, pricing, platforms and alternatives in one directory."
-        canonicalUrl="https://www.aidetector.cx/tools"
+        canonicalUrl="https://aidetector.cx/tools"
         schemas={[
           itemListSchema,
           generateBreadcrumbSchema([
-            { name: 'Home', url: 'https://www.aidetector.cx/' },
-            { name: 'AI Tools Directory', url: 'https://www.aidetector.cx/tools' },
+            { name: 'Home', url: 'https://aidetector.cx/' },
+            { name: 'AI Tools Directory', url: 'https://aidetector.cx/tools' },
           ]),
         ]}
       />

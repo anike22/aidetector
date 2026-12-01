@@ -251,7 +251,7 @@ export default function GrammarCheckerPage() {
       applicationCategory: 'UtilitiesApplication',
       operatingSystem: 'Any',
       browserRequirements: 'Requires JavaScript',
-      url: 'https://www.aidetector.cx/grammar-checker',
+      url: 'https://aidetector.cx/grammar-checker',
       description: 'Check grammar, punctuation, spacing, agreement, word choice, and writing style with a free browser-based grammar checker.',
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     },
@@ -271,7 +271,7 @@ export default function GrammarCheckerPage() {
       <PageMeta
         title="Free Grammar Checker | Check Grammar, Punctuation & Writing"
         description="Check grammar online for free. Find selected grammar, agreement, punctuation, spacing, word-choice and style issues, then apply corrections in your browser."
-        canonicalUrl="https://www.aidetector.cx/grammar-checker"
+        canonicalUrl="https://aidetector.cx/grammar-checker"
         schemas={schema}
       />
       <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">

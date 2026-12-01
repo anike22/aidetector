@@ -33,7 +33,7 @@ export default function GPT5VsGeminiPage() {
       <PageMeta 
         title="GPT-5.5 vs Gemini Detection | Analysis & Evasion"
         description="We analyze the detection rates of GPT-5.5 versus Google Gemini. See side-by-side examples, accuracy reports, and how detectors analyze writing rhythms."
-        canonicalUrl="https://www.aidetector.cx/research/gpt-5-vs-gemini-detection"
+        canonicalUrl="https://aidetector.cx/research/gpt-5-vs-gemini-detection"
         schemas={[schema]}
       />
       

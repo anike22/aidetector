@@ -157,7 +157,7 @@ describe('Verified Authorship Cryptographic & Extractor Suite', () => {
     const seo = buildAuthorshipSeo(mockCert);
     expect(seo.title).toBe('Authorship Verification: Neural Language Patterns in 21st Century Scholarly Works by Dr. Evelyn Vance | AIDetector.cx');
     expect(seo.isIndexable).toBe(true);
-    expect(seo.canonicalUrl).toBe('https://www.aidetector.cx/verify/ADC-AUTH-7M4K-92QX-P8TR-6DWN');
+    expect(seo.canonicalUrl).toBe('https://aidetector.cx/verify/ADC-AUTH-7M4K-92QX-P8TR-6DWN');
     expect(seo.jsonLd.length).toBe(2);
     expect(seo.jsonLd[0]['@type']).toBe('CreativeWork');
     expect(seo.jsonLd[0].name).toBe('Neural Language Patterns in 21st Century Scholarly Works');
@@ -194,7 +194,7 @@ describe('Verified Authorship Cryptographic & Extractor Suite', () => {
     };
 
     const snippets = generateExportSnippets(mockCert);
-    expect(snippets.markdownLink).toBe('[Authorship registered with AIDetector.cx — ADC-AUTH-7M4K-92QX-P8TR-6DWN](https://www.aidetector.cx/verify/ADC-AUTH-7M4K-92QX-P8TR-6DWN)');
+    expect(snippets.markdownLink).toBe('[Authorship registered with AIDetector.cx — ADC-AUTH-7M4K-92QX-P8TR-6DWN](https://aidetector.cx/verify/ADC-AUTH-7M4K-92QX-P8TR-6DWN)');
     expect(snippets.wordpressShortcode).toBe('[aidetector_authorship code="ADC-AUTH-7M4K-92QX-P8TR-6DWN" style="compact"]');
     expect(snippets.htmlEmbed).toContain('data-tracking-code');
 
@@ -612,7 +612,7 @@ describe('Verified Authorship Cryptographic & Extractor Suite', () => {
       };
 
       const snippets = generateExportSnippets(mockCert);
-      expect(snippets.verificationUrl).toBe(`https://www.aidetector.cx/verify/${code}`);
+      expect(snippets.verificationUrl).toBe(`https://aidetector.cx/verify/${code}`);
       expect(snippets.jsonManifest.trackingCode).toBe(code);
     });
 

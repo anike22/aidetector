@@ -66,7 +66,7 @@ const productCatalogSchema = {
     '@type': 'ListItem',
     position: index + 1,
     name: product.title,
-    url: `https://www.aidetector.cx${product.href}`,
+    url: `https://aidetector.cx${product.href}`,
   })),
 };
 
@@ -76,7 +76,7 @@ export default function ServicesOverviewPage() {
       <PageMeta
         title="Products & Services | AI Detection, Writing & SEO Tools | AIDetector.cx"
         description="Explore AIDetector.cx products: AI Detector, Essay Studio, AI Humanizer, Plagiarism Checker, SEO Assistant, and API integrations."
-        canonicalUrl="https://www.aidetector.cx/services"
+        canonicalUrl="https://aidetector.cx/services"
         ogTitle="AIDetector.cx Products & Services"
         ogDescription="A connected toolkit for AI detection, academic writing, content originality, SEO, and developer integrations."
         schemas={[productCatalogSchema]}

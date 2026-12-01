@@ -83,7 +83,7 @@ export const affiliateAgreementSections = [
 export default function AffiliateAgreementPage() {
   return (
     <MainLayout>
-      <Helmet><title>Affiliate Program Agreement | AIDetector.cx</title><meta name="description" content="Full AIDetector.cx affiliate agreement: 30% recurring commission, attribution, USD payouts, testing credits, editorial independence and partner responsibilities." /><link rel="canonical" href="https://www.aidetector.cx/affiliate-agreement" /></Helmet>
+      <Helmet><title>Affiliate Program Agreement | AIDetector.cx</title><meta name="description" content="Full AIDetector.cx affiliate agreement: 30% recurring commission, attribution, USD payouts, testing credits, editorial independence and partner responsibilities." /><link rel="canonical" href="https://aidetector.cx/affiliate-agreement" /></Helmet>
       <div className="max-w-5xl mx-auto px-4 py-12 md:py-16">
         <Link to="/affiliate-hub" className="text-primary underline">Back to Affiliate Hub</Link>
         <h1 className="text-3xl md:text-4xl font-bold mt-6 mb-3">Affiliate Program Agreement</h1>

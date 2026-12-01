@@ -27,9 +27,9 @@ export default function AICheckerForBloggersPage() {
         'applicationCategory': 'BusinessApplication, EducationalApplication',
         'operatingSystem': 'Web',
         'description': 'Comprehensive AI detector, multilingual plagiarism checker, SEO writing assistant, and authorship verification suite for bloggers and content teams.',
-        'url': 'https://www.aidetector.cx/ai-checker-for-bloggers',
-        'screenshot': 'https://www.aidetector.cx/AI%20Checker%20For%20Bloggers.jpg',
-        'image': 'https://www.aidetector.cx/AI%20Checker%20For%20Bloggers.jpg',
+        'url': 'https://aidetector.cx/ai-checker-for-bloggers',
+        'screenshot': 'https://aidetector.cx/AI%20Checker%20For%20Bloggers.jpg',
+        'image': 'https://aidetector.cx/AI%20Checker%20For%20Bloggers.jpg',
         'offers': {
           '@type': 'Offer',
           'price': '0',
@@ -45,13 +45,13 @@ export default function AICheckerForBloggersPage() {
             '@type': 'ListItem',
             'position': 1,
             'name': 'Home',
-            'item': 'https://www.aidetector.cx/'
+            'item': 'https://aidetector.cx/'
           },
           {
             '@type': 'ListItem',
             'position': 2,
             'name': 'AI Checker for Bloggers',
-            'item': 'https://www.aidetector.cx/ai-checker-for-bloggers'
+            'item': 'https://aidetector.cx/ai-checker-for-bloggers'
           }
         ]
       },
@@ -186,7 +186,7 @@ export default function AICheckerForBloggersPage() {
       <PageMeta
         title="AI Checker for Bloggers: Scan & Optimize Content for SEO"
         description="Scan, detect, and fully optimize your blog posts for SEO in one click. The ultimate free AI checker for bloggers to protect rankings and outshine competitors. Try it now!"
-        canonicalUrl="https://www.aidetector.cx/ai-checker-for-bloggers"
+        canonicalUrl="https://aidetector.cx/ai-checker-for-bloggers"
         ogImage="https://aidetector.cx/AI%20Checker%20For%20Bloggers.jpg"
       />
       <div className="min-h-screen bg-background text-foreground flex flex-col">
@@ -603,7 +603,7 @@ Use clear H2 and H3 subheadings, concise paragraphs, and bulleted takeaways to i
                   When evaluating a <strong>bulk AI detector for publishers</strong>, digital media teams and high-volume publications should look for seven foundational capabilities: automated batch processing, programmatic API access, consistent multi-engine scoring, academic and web plagiarism cross-referencing, robust multilingual coverage, actionable reporting, and human-in-the-loop editorial workflows.
                 </p>
                 <p className="text-xs text-muted-foreground leading-relaxed text-pretty">
-                  AIDetector.cx supports high-volume publisher workflows through our automated <Link to="/api-platform" className="text-primary hover:underline">REST API</Link> and <Link to="/wordpress-plugin" className="text-primary hover:underline">WordPress Plugin</Link> for bulk post analysis, while our web-based workspace specializes in interactive, sentence-by-sentence editorial inspection for priority manuscripts and individual investigative pieces.
+                  AIDetector.cx supports high-volume publisher workflows through our automated <Link to="/api" className="text-primary hover:underline">REST API</Link> and <Link to="/wordpress-plugin" className="text-primary hover:underline">WordPress Plugin</Link> for bulk post analysis, while our web-based workspace specializes in interactive, sentence-by-sentence editorial inspection for priority manuscripts and individual investigative pieces.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-1">
                   <div className="p-3 rounded-lg border border-border bg-card">
@@ -710,7 +710,7 @@ Use clear H2 and H3 subheadings, concise paragraphs, and bulleted takeaways to i
                 <Zap className="w-6 h-6 text-primary mb-1" />
                 <h3 className="text-base font-bold text-foreground">REST API & Integrations</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed text-pretty">
-                  Connect programmatic detection and plagiarism screening directly to your CMS or publishing pipeline using our <Link to="/api-platform" className="text-primary hover:underline">API</Link>, <Link to="/wordpress-plugin" className="text-primary hover:underline">WordPress Plugin</Link>, and <Link to="/chrome-extension" className="text-primary hover:underline">Chrome Extension</Link>.
+                  Connect programmatic detection and plagiarism screening directly to your CMS or publishing pipeline using our <Link to="/api" className="text-primary hover:underline">API</Link>, <Link to="/wordpress-plugin" className="text-primary hover:underline">WordPress Plugin</Link>, and <Link to="/chrome-extension" className="text-primary hover:underline">Chrome Extension</Link>.
                 </p>
               </div>
 

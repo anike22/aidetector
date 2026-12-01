@@ -238,7 +238,7 @@ export default function HumanizerInputPage() {
       <PageMeta
         title="AI Humanizer – Rewrite AI Text Naturally | AIDetector.cx"
         description="Humanize AI-assisted text with adjustable tone, reading level, and controls for preserving facts, keywords, and citations. Improve clarity and flow with AIDetector.cx."
-        canonicalUrl="https://www.aidetector.cx/humanizer"
+        canonicalUrl="https://aidetector.cx/humanizer"
         ogTitle="AI Humanizer – Rewrite AI Text Naturally | AIDetector.cx"
         ogDescription="Improve AI-assisted writing with adjustable tone, reading level, and controls for preserving facts, keywords, and citations."
         schemas={[
@@ -248,7 +248,7 @@ export default function HumanizerInputPage() {
             name: 'AIDetector.cx AI Humanizer',
             applicationCategory: 'TextApplication',
             description: 'An AI humanizer that rewrites AI-generated text to sound natural while preserving meaning and facts.',
-            url: 'https://www.aidetector.cx/humanizer',
+            url: 'https://aidetector.cx/humanizer',
             operatingSystem: 'Web',
             offers: {
               '@type': 'Offer',

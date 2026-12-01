@@ -153,10 +153,10 @@ const WP_SCHEMAS = [
     '@type': 'WebPage',
     name: 'AI Detector WordPress Plugin',
     description: 'Detect AI-generated content, humanize writing, scan plagiarism, and improve publishing workflows directly inside WordPress.',
-    url: 'https://www.aidetector.cx/wordpress-plugin',
+    url: 'https://aidetector.cx/wordpress-plugin',
     breadcrumb: { '@type': 'BreadcrumbList', itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.aidetector.cx' },
-      { '@type': 'ListItem', position: 2, name: 'WordPress Plugin', item: 'https://www.aidetector.cx/wordpress-plugin' },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://aidetector.cx' },
+      { '@type': 'ListItem', position: 2, name: 'WordPress Plugin', item: 'https://aidetector.cx/wordpress-plugin' },
     ]},
   },
   {
@@ -169,7 +169,7 @@ const WP_SCHEMAS = [
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.9', reviewCount: '1200' },
     softwareVersion: '2.4.5',
-    url: 'https://www.aidetector.cx/wordpress-plugin',
+    url: 'https://aidetector.cx/wordpress-plugin',
   },
   {
     '@context': 'https://schema.org',
@@ -186,8 +186,8 @@ const WP_SCHEMAS = [
     '@context': 'https://schema.org',
     '@type': 'Organization',
     name: 'AIDetector.cx',
-    url: 'https://www.aidetector.cx',
-    logo: 'https://www.aidetector.cx/logo.png',
+    url: 'https://aidetector.cx',
+    logo: 'https://aidetector.cx/logo.png',
   },
 ];
 

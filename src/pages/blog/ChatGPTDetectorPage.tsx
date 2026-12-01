@@ -33,7 +33,7 @@ export default function ChatGPTDetectorPage() {
       <PageMeta 
         title="ChatGPT Detector Comparison | GPT-4 & GPT-5.5 Analysis"
         description="We tested the top AI detectors against various ChatGPT writing styles including GPT-4, GPT-4o, and GPT-5.5. See full accuracy comparisons and confidence scoring."
-        canonicalUrl="https://www.aidetector.cx/comparisons/chatgpt-detector-comparison"
+        canonicalUrl="https://aidetector.cx/comparisons/chatgpt-detector-comparison"
         schemas={[schema]}
       />
       
