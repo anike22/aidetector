@@ -22,203 +22,203 @@
     },
     {
       "source": "/accept-invitation",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/account/email-preferences",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/account/privacy",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/activity",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/affiliates",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/agencies",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/agency-outreach",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/api-health",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/articles",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/automation",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/automation/analytics",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/automation/logs",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/clients-outreach",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/commissions",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/compliance",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/customer-intelligence",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/customer-intelligence-analytics",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/customer-lifecycle",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/detector-benchmark",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/detector-config",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/detector-feedback",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/email",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/enterprise",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/feature-controls",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/features",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/fraud",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/growth-outreach",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/humanizer-quality",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/incidents",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/integrations",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/lead-capture",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/lifecycle",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/marketing-assets",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/marketplace",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/moderation",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/outreach",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/outreach-mail",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/partner-applications",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/payouts",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/personalization",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/privacy-requests",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/products",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/referral-analytics",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/referrals",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/rewards",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/security",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/settings",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/users",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/admin/webhooks",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/aeo-optimizer",
@@ -234,15 +234,15 @@
     },
     {
       "source": "/affiliates/dashboard",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/agency-dashboard",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/agency-unlimited",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-checker-for-bloggers",
@@ -258,71 +258,71 @@
     },
     {
       "source": "/ai-tools",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/aidetector-cx",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/chatgpt",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/claude",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/compare",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/cursor",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/deepseek",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/elevenlabs",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/github-copilot",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/lm-studio",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/midjourney",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/mistral-ai",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/ollama",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/perplexity",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/phind",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/submit",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-tools/whisper",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/ai-video-detector",
@@ -334,11 +334,11 @@
     },
     {
       "source": "/api-platform",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/api/dashboard",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/api/docs",
@@ -346,7 +346,7 @@
     },
     {
       "source": "/apps",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/authorship",
@@ -354,15 +354,15 @@
     },
     {
       "source": "/authorship/dashboard",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/authorship/profile",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/authorship/records/:recordId",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/blog",
@@ -390,11 +390,11 @@
     },
     {
       "source": "/careers",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/case-studies",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/chrome-extension",
@@ -402,19 +402,19 @@
     },
     {
       "source": "/classrooms/:classroomId",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/community",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/community/discussions/:id",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/compare/:vsPair",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/comparisons",
@@ -434,15 +434,15 @@
     },
     {
       "source": "/content-strategy",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/content-studio",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/content-studio/:id",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/cookies",
@@ -450,11 +450,11 @@
     },
     {
       "source": "/dashboard",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/dashboard/progress",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/detector",
@@ -462,19 +462,19 @@
     },
     {
       "source": "/developer",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/document-intelligence",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/document-workspace",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/domain-overview",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/embed",
@@ -482,7 +482,7 @@
     },
     {
       "source": "/embed/widget",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/essay-studio",
@@ -494,39 +494,39 @@
     },
     {
       "source": "/essay-studio/:essayId",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/essay-studio/:essayId/:phase",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/essay-studio/archived",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/essay-studio/submissions/:submissionId/feedback",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/essay-studio/submit-to/:assignmentId",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/essay-studio/teacher",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/essay-studio/teacher/assignments",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/essay-studio/teacher/assignments/:assignmentId/submissions",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/essay-studio/teacher/submissions/:submissionId/review",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/grammar-checker",
@@ -574,7 +574,7 @@
     },
     {
       "source": "/hire-expert",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/humanizer",
@@ -582,39 +582,39 @@
     },
     {
       "source": "/humanizer/alternatives/:jobId",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/humanizer/history",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/humanizer/processing/:jobId",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/humanizer/result/:jobId",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/image-detector",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/insights",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/integrations",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/keyword-research",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/link-building",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/login",
@@ -622,47 +622,47 @@
     },
     {
       "source": "/newsletter",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/notifications",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/organizations",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/organizations/:orgId",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/organizations/:orgId/classrooms",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/organizations/:orgId/clients",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/partner",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/partner-result/:id",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/partner/apply",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/payment-cancel",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/payment-success",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/plagiarism-checker",
@@ -670,7 +670,7 @@
     },
     {
       "source": "/press",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/pricing",
@@ -682,55 +682,55 @@
     },
     {
       "source": "/promo",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/prospecting",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/prospecting/companies/:companyId/decision-makers",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/prospecting/competitor-intelligence",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/prospecting/crm",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/prospecting/enrichment",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/prospecting/outreach/new",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/prospecting/premium-finders",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/prospecting/projects/:projectId/companies",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/prospecting/projects/new",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/referrals",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/register",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/reports/:reportId/collaborate",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/reports/shared",
@@ -762,19 +762,19 @@
     },
     {
       "source": "/reset-password",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/reset-password/confirm",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/rewards",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/security",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/sell",
@@ -782,7 +782,7 @@
     },
     {
       "source": "/seo-agent",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/seo-assistant",
@@ -790,15 +790,15 @@
     },
     {
       "source": "/seo-audit",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/seo-dashboard",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/seo-projects",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/services",
@@ -806,43 +806,43 @@
     },
     {
       "source": "/services/business-website-design",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/services/custom-website-development",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/services/ecommerce-website-development",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/services/landing-page-design",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/services/seo-website-design",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/services/website-development",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/services/website-development/book-meeting",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/services/website-development/request",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/settings/preferences",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/signup",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/sitemap",
@@ -862,7 +862,7 @@
     },
     {
       "source": "/technical-seo",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/terms",
@@ -874,95 +874,95 @@
     },
     {
       "source": "/tools/aidetector-cx",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/chatgpt",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/claude",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/compare",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/cursor",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/deepseek",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/elevenlabs",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/github-copilot",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/lm-studio",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/midjourney",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/mistral-ai",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/ollama",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/perplexity",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/phind",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/submit",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/tools/whisper",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/verified-authorship/:id/certificate",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/verified-authorship/:id/manage",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/verified-authorship/profile",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/verified-authorship/register",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/verified-authorship/verify",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/verify/:trackingCode",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/video",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/video-detector",
@@ -970,7 +970,7 @@
     },
     {
       "source": "/webhooks",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     },
     {
       "source": "/word-counter",
@@ -982,7 +982,7 @@
     },
     {
       "source": "/workspaces/:workspaceId",
-      "destination": "/index.html"
+      "destination": "/app-shell.html"
     }
   ],
   "buildCommand": "npm run build:production",

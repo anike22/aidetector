@@ -4,6 +4,8 @@ import { preview } from 'vite';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
 const dist = path.resolve('dist');
+// Preserve the compiled client entry before index.html becomes the rendered homepage.
+const builtEntry = await readFile(path.join(dist, 'index.html'), 'utf8');
 const xml = await readFile(path.join(dist, 'sitemap.xml'), 'utf8');
 const paths = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([, url]) => new URL(url).pathname);
 // Serve the production build with Vite's own preview server. This keeps SPA
@@ -161,6 +163,25 @@ try {
       try { await renderPage(pathname); } catch (error) { throw new Error(`Prerender failed for ${pathname}: ${error.message}`, {cause:error}); }
     }
   }));
+  // Produce an independent, metadata-neutral client entry. Parse without executing scripts.
+  const shellPage = await browser.newPage();
+  try {
+    const appShell = await shellPage.evaluate(source => {
+      const doc = new DOMParser().parseFromString(source, 'text/html');
+      const root = doc.getElementById('root');
+      if (!root || root.innerHTML.trim() || !doc.querySelector('script[type="module"][src]')) {
+        throw new Error('Expected an empty compiled application entry with a module script');
+      }
+      doc.querySelectorAll('title, link[rel="canonical"], meta[name="description"], meta[name="robots"], meta[property^="og:"], meta[name^="twitter:"], script[type="application/ld+json"]').forEach(el => el.remove());
+      const title = doc.createElement('title');
+      title.textContent = 'AIDetector.cx';
+      doc.head.append(title);
+      return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+    }, builtEntry);
+    await writeFile(path.join(dist, 'app-shell.html'), appShell);
+  } finally {
+    await shellPage.close();
+  }
   // Vercel serves the physical root index before rewrites.
   await writeFile(path.join(dist, 'index.html'), await readFile(path.join(dist, 'prerender/home/index.html')));
 } finally {

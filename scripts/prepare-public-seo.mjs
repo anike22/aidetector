@@ -94,7 +94,7 @@ export async function prepare() {
   // Preserve established legacy detector URLs with permanent server redirects for crawlers.
   config.redirects = redirects;
   config.rewrites = canonicalPaths.map(p => ({source: p, destination: `/prerender${p === '/' ? '/home' : p}/index.html`}));
-  config.rewrites.push({source: '/embed/widget', destination: '/index.html'});
+  config.rewrites.push({source: '/embed/widget', destination: '/app-shell.html'});
   // Keep valid feature-controlled, account, and dynamic SPA routes. Unknown URLs fall through to HTTP 404. Public Essay Studio landing/template routes are prerendered; private essay records retain client noindex metadata.
   const routeSource = await readFile(path.join(root, 'src/routes.tsx'), 'utf8');
   const registeredRoutes = [...routeSource.matchAll(/path: *['"]([^'"]+)['"]/g)].map(([, route]) => route);
@@ -109,7 +109,7 @@ export async function prepare() {
   if (knownDirectoryIds.length < 10) throw new Error('AI directory inventory incomplete; refusing to change tool routes');
   for (const id of knownDirectoryIds) {
     for (const prefix of ['/tools', '/ai-tools']) {
-      config.rewrites.push({source: `${prefix}/${id}`, destination: '/index.html'});
+      config.rewrites.push({source: `${prefix}/${id}`, destination: '/app-shell.html'});
     }
   }
   for (const route of registeredRoutes) {
@@ -121,7 +121,7 @@ export async function prepare() {
       continue;
     }
     if (route === '/essay-template/:slug' || route === '/marketplace/:id' || route === '/marketplace' || route === '/services/growth-marketing') {
-      // These routes are unpublished or feature-gated. Do not send them to the homepage SPA shell;
+      // These routes are unpublished or feature-gated. Do not send them to the neutral SPA shell;
       // let Vercel return the branded static HTTP 404 until the routes are intentionally published.
       continue;
     }
@@ -131,7 +131,7 @@ export async function prepare() {
       // that creates soft-404 and duplicate-canonical indexing problems.
       continue;
     } else if (!paths.has(route)) {
-      config.rewrites.push({source: route, destination: '/index.html'});
+      config.rewrites.push({source: route, destination: '/app-shell.html'});
     }
   }
   // Exact paths protect root-level private pages even when a catch-all parameter does not match an empty suffix.

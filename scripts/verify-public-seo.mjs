@@ -70,7 +70,7 @@ const embedHtml = await readFile('dist/prerender/embed/index.html', 'utf8');
 assert(embedHtml.includes('Free AI detector widget for your website'), 'Embed distribution page must prerender its main heading');
 assert(embedHtml.includes('https://aidetector.cx/embed/widget'), 'Embed page must preview the isolated widget endpoint');
 assert(config.rewrites.some(r => r.source === '/embed' && r.destination === '/prerender/embed/index.html'), 'Embed distribution page missing dedicated prerender');
-assert(config.rewrites.some(r => r.source === '/embed/widget' && r.destination === '/index.html'), 'Standalone widget endpoint missing SPA route');
+assert(config.rewrites.some(r => r.source === '/embed/widget' && r.destination === '/app-shell.html'), 'Standalone widget endpoint missing SPA route');
 assert(config.headers.some(h => h.source === '/embed/widget' && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value === 'noindex, nofollow')), 'Widget endpoint must remain excluded from indexing');
 
 
@@ -241,6 +241,32 @@ for (const pathname of flaggedPaths) {
 }
 
 assert.equal(await readFile('dist/index.html', 'utf8'), await readFile('dist/prerender/home/index.html', 'utf8'), 'Root entry must contain rendered homepage');
+
+const appShell = await readFile('dist/app-shell.html', 'utf8');
+assert(/<div\b[^>]*id="root"[^>]*>\s*<\/div>/.test(appShell), 'SPA entry must contain an empty React mount');
+assert(/<script\b[^>]*type="module"[^>]*src="\/assets\//.test(appShell), 'SPA entry must retain the compiled client module');
+assert(!/<h1\b|rel="canonical"|name="description"|name="robots"|property="og:|name="twitter:|type="application\/ld\+json"/i.test(appShell), 'SPA entry must not contain route-specific metadata or content');
+assert(!appShell.includes('AI Detector: Free AI Checker For ChatGPT'), 'Homepage title leaked into SPA entry');
+assert(!config.rewrites.some(r => r.destination === '/index.html'), 'Application rewrites must never target the rendered homepage');
+for (const route of ['/apps', '/community', '/verified-authorship/verify', '/embed/widget']) {
+  assert(config.rewrites.some(r => r.source === route && r.destination === '/app-shell.html'), 'Missing neutral SPA entry for ' + route);
+}
+const indexedHome = await readFile('dist/prerender/home/index.html', 'utf8');
+const indexedHomeTitle = indexedHome.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim();
+assert(indexedHomeTitle, 'Missing homepage title');
+for (const url of urls) {
+  const pathname = new URL(url).pathname;
+  const rewrite = config.rewrites.find(r => r.source === pathname);
+  const expected = '/prerender' + (pathname === '/' ? '/home' : pathname) + '/index.html';
+  assert.equal(rewrite?.destination, expected, 'Indexed route must have its own prerender: ' + pathname);
+  if (pathname === '/') continue;
+  const html = await readFile(path.join('dist', expected), 'utf8');
+  const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim();
+  assert(title && title !== indexedHomeTitle, 'Homepage title duplicated on indexed route: ' + pathname);
+  assert.notEqual(html, indexedHome, 'Homepage HTML duplicated on indexed route: ' + pathname);
+}
+console.log('Verified neutral SPA entry and separate HTML for all indexed routes.');
+
 // Guard internal links in the AI video study cluster against reintroducing nonexistent destinations.
 const videoStudyLinks = [
   ['src/pages/ai-video-detector/AIVideoDetectorPage.tsx', 'to="/studies/authentic-video-false-positives"', 'to="/guides/authentic-video-false-positives"'],
