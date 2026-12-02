@@ -7,8 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import PageMeta from '@/components/common/PageMeta';
-import { useCustomerDataPlatform } from '@/contexts/CustomerDataPlatformContext';
-import { trackLifecycleEvent } from '@/lib/trackLifecycleEvent';
 import {
   Chrome, Shield, CheckCircle2, Zap, Download, Star, MousePointer2, Menu, Maximize2,
   Lock, Eye, Globe, Keyboard, MonitorSmartphone, ArrowRight, ArrowDown,
@@ -196,26 +194,11 @@ const CHROME_SCHEMAS = [
 
 // ─── Component ───────────────────────────────────────────────────────────────
 export default function ChromeExtensionPage() {
-  const [downloading, setDownloading] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
-  const { trackToolUsage } = useCustomerDataPlatform();
   const installRef = useRef<HTMLDivElement>(null);
 
-  // Preserved original download logic
   const handleInstall = () => {
-    setDownloading(true);
-    setTimeout(() => {
-      setDownloading(false);
-      const link = document.createElement('a');
-      link.href = DOWNLOAD_URL;
-      link.download = 'aidetector-chrome.zip';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      trackToolUsage('extension', { action: 'extension_installed', page: '/chrome-extension' });
-      trackLifecycleEvent('extension_installed', { page: '/chrome-extension' });
-      trackLifecycleEvent('extension_use', { page: '/chrome-extension' });
-    }, 1000);
+    window.open('https://chrome.google.com/webstore/detail/bipkiipijfoiigmlbcgkcaoimeffhala', '_blank', 'noopener,noreferrer');
   };
 
   const scrollToInstall = () => installRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -273,10 +256,8 @@ export default function ChromeExtensionPage() {
                 directly from your browser — without leaving the page.
               </p>
               <div className="flex flex-wrap gap-3 mb-10">
-                <Button size="lg" className="gap-2 font-semibold" onClick={handleInstall} disabled={downloading}>
-                  {downloading
-                    ? <><RefreshCw className="w-4 h-4 animate-spin" />Preparing…</>
-                    : <><Download className="w-4 h-4" />Install Chrome Extension</>}
+                <Button size="lg" className="gap-2 font-semibold" onClick={handleInstall}>
+                  <Chrome className="w-4 h-4" />Add to Chrome — Free
                 </Button>
                 <Button size="lg" variant="outline" className="gap-2" onClick={scrollToInstall}>
                   <Eye className="w-4 h-4" /> View Install Guide
@@ -515,12 +496,13 @@ export default function ChromeExtensionPage() {
             </div>
           </div>
           <div className="mt-10 text-center">
-            <Button size="lg" className="gap-2 font-semibold" onClick={handleInstall} disabled={downloading}>
-              {downloading ? <><RefreshCw className="w-4 h-4 animate-spin" />Preparing…</> : <><Download className="w-4 h-4" />Install Chrome Extension</>}
+            <Button size="lg" className="gap-2 font-semibold" onClick={handleInstall}>
+              <Chrome className="w-4 h-4" />Add to Chrome — Free
             </Button>
-            <p className="text-xs text-muted-foreground mt-3">
-              Zip file for Developer Mode — unzip, go to <code className="bg-muted px-1 py-0.5 rounded">chrome://extensions/</code>, enable Developer Mode, click Load Unpacked.
-            </p>
+            <details className="mt-4 text-sm text-muted-foreground">
+              <summary className="cursor-pointer font-semibold">Manual installation (Developer Mode)</summary>
+              <p className="mt-2"><a href={DOWNLOAD_URL} download className="text-primary underline">Download developer ZIP</a> — unzip, go to <code>chrome://extensions/</code>, enable Developer Mode, and click Load Unpacked.</p>
+            </details>
           </div>
         </div>
       </section>
@@ -663,8 +645,8 @@ export default function ChromeExtensionPage() {
             Join 180,000+ professionals using the Chrome AI Detector extension to review, detect, and humanize content without leaving their workflow.
           </p>
           <div className="flex flex-wrap gap-3 justify-center">
-            <Button size="lg" className="gap-2 font-semibold" onClick={handleInstall} disabled={downloading}>
-              {downloading ? <><RefreshCw className="w-4 h-4 animate-spin" />Preparing…</> : <><Download className="w-4 h-4" />Install Chrome Extension</>}
+            <Button size="lg" className="gap-2 font-semibold" onClick={handleInstall}>
+              <Chrome className="w-4 h-4" />Add to Chrome — Free
             </Button>
             <Button size="lg" variant="outline" className="gap-2" asChild>
               <Link to="/pricing">View Pro Plans <ArrowRight className="w-4 h-4" /></Link>
@@ -676,8 +658,8 @@ export default function ChromeExtensionPage() {
 
       {/* ── Sticky mobile CTA ────────────────────────────────────────────── */}
       <div className="fixed bottom-4 left-4 right-4 z-40 md:hidden">
-        <Button className="w-full gap-2 font-semibold shadow-lg" onClick={handleInstall} disabled={downloading}>
-          {downloading ? <><RefreshCw className="w-4 h-4 animate-spin" />Preparing…</> : <><Download className="w-4 h-4" />Install Chrome Extension</>}
+        <Button className="w-full gap-2 font-semibold shadow-lg" onClick={handleInstall}>
+          <Chrome className="w-4 h-4" />Add to Chrome — Free
         </Button>
       </div>
     </MainLayout>

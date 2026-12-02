@@ -207,6 +207,12 @@ export default function EmbedDistributionPage() {
               </article>
             ))}
           </div>
+          <div className="mt-8 rounded-2xl border border-border bg-card p-6">
+            <h2 className="text-lg font-bold">AI Detector for Chrome</h2>
+            <p className="my-3 text-sm text-muted-foreground">Install directly from the Chrome Web Store to detect AI text and humanize content in your browser.</p>
+            <a href="https://chrome.google.com/webstore/detail/bipkiipijfoiigmlbcgkcaoimeffhala" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90"><img src="/brand/aidetector-icon.png" alt="" width="24" height="24" className="rounded" />Add to Chrome — Free</a>
+            <p className="mt-3 text-sm"><Link to="/chrome-extension" className="text-primary underline">Installation guide and optional developer mode</Link></p>
+          </div>
           <div className="mt-8 rounded-2xl border border-border bg-muted/30 p-6">
             <h2 className="text-lg font-bold">Explore more AIDetector.cx integrations</h2>
             <p className="mt-2 text-sm leading-7 text-muted-foreground">Need a different way to add AI detection to your workflow? Explore the <Link to="/wordpress-plugin" className="font-semibold text-primary underline">WordPress plugin</Link>, the <Link to="/api" className="font-semibold text-primary underline">AI detection API</Link>, or the <Link to="/integrations" className="font-semibold text-primary underline">integrations hub</Link>. You can also <Link to="/detector" className="font-semibold text-primary underline">try the AI detector</Link> directly.</p>
