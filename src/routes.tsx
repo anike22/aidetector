@@ -86,8 +86,6 @@ const HumanizerHistoryPage = lazy(() => import('./pages/humanizer/HumanizerHisto
 const HumanizerQualityPage = lazy(() => import('./pages/admin/HumanizerQualityPage'));
 
 // Document Intelligence
-const DocumentIntelligencePage = lazy(() => import('./pages/document/DocumentIntelligencePage'));
-const DocumentWorkspacePage = lazy(() => import('./pages/document/DocumentWorkspacePage'));
 const ProspectingDashboardPage = lazy(() => import('./pages/prospecting/ProspectingDashboardPage'));
 const CreateProspectingProjectPage = lazy(() => import('./pages/prospecting/CreateProspectingProjectPage'));
 const CompanySearchResultsPage = lazy(() => import('./pages/prospecting/CompanySearchResultsPage'));
@@ -900,7 +898,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'Document Intelligence',
     path: '/document-intelligence',
-    element: <DocumentIntelligencePage />,
+    element: <Navigate to="/" replace />,
     public: true,
   },
   {
@@ -966,7 +964,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'Document Workspace',
     path: '/document-workspace',
-    element: <DocumentWorkspacePage />,
+    element: <Navigate to="/" replace />,
     public: true,
   },
   {

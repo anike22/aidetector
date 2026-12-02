@@ -469,14 +469,6 @@
       "destination": "/app-shell.html"
     },
     {
-      "source": "/document-intelligence",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/document-workspace",
-      "destination": "/app-shell.html"
-    },
-    {
       "source": "/domain-overview",
       "destination": "/app-shell.html"
     },
@@ -980,6 +972,16 @@
   "buildCommand": "npm run build:production",
   "outputDirectory": "dist",
   "redirects": [
+    {
+      "source": "/document-intelligence",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/document-workspace",
+      "destination": "/",
+      "permanent": true
+    },
     {
       "source": "/prospecting/crm",
       "destination": "/dashboard",

@@ -133,7 +133,6 @@ export default function AffiliateDashboardPage() {
     ['AI Video Detector', '/ai-video-detector'],
     ['AI Summarizer', '/ai-summarizer'],
     ['Word Counter', '/word-counter'],
-    ['Document Intelligence', '/document-intelligence'],
     ['API Platform', '/api'],
     ['Chrome Extension', '/chrome-extension'],
     ['WordPress Plugin', '/wordpress-plugin'],

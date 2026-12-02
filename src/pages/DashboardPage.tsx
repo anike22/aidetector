@@ -222,7 +222,6 @@ const sidebarItems = [
   { label: 'Author Profile & Attestation', href: '/authorship/profile', icon: Shield },
   { label: 'Verified Authorship Dashboard', href: '/authorship/dashboard', icon: Shield },
   { label: 'Detector Reports', href: '#reports', icon: FileText, featureSlug: 'detector' },
-  { label: 'Doc Library', href: '#documents', icon: FileText, featureSlug: 'document-intelligence' },
   { label: 'Prospecting Projects', href: '#prospecting', icon: Target },
   { label: 'Saved Tools', href: '#tools', icon: Bookmark, featureSlug: 'tools' },
   { label: 'Community Activity', href: '#activity', icon: MessageSquare, featureSlug: 'community' },
@@ -245,7 +244,7 @@ const sidebarItems = [
 const MODE_ICONS: Record<string, typeof FileText> = { image: ImageIcon, video: Video, deepfake: ScanFace };
 const MODE_LABELS: Record<string, string> = { image: 'Image', video: 'Video', deepfake: 'Deepfake' };
 
-type DashboardSection = 'overview' | 'reports' | 'documents' | 'prospecting' | 'tools' | 'activity' | 'content-studio' | 'seo-assistant' | 'bookmarks' | 'purchases' | 'team-credits' | 'subscription' | 'settings' | 'my-products' | 'api-keys';
+type DashboardSection = 'overview' | 'reports' | 'prospecting' | 'tools' | 'activity' | 'content-studio' | 'seo-assistant' | 'bookmarks' | 'purchases' | 'team-credits' | 'subscription' | 'settings' | 'my-products' | 'api-keys';
 
 function DashboardSidebar({ active, onNavigate, disabledFeatures = [] }: { active: DashboardSection; onNavigate: (section: DashboardSection) => void; disabledFeatures?: string[] }) {
   return (
@@ -351,7 +350,7 @@ export default function DashboardPage() {
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
     const tabParam = searchParams.get('tab');
-    if (tabParam && ['overview', 'reports', 'documents', 'prospecting', 'tools', 'activity', 'content-studio', 'seo-assistant', 'bookmarks', 'purchases', 'subscription', 'settings', 'my-products', 'api-keys'].includes(tabParam)) {
+    if (tabParam && ['overview', 'reports', 'prospecting', 'tools', 'activity', 'content-studio', 'seo-assistant', 'bookmarks', 'purchases', 'subscription', 'settings', 'my-products', 'api-keys'].includes(tabParam)) {
       setActiveSection(tabParam as DashboardSection);
     }
   }, []);
@@ -964,64 +963,6 @@ export default function DashboardPage() {
               </div>
             )}
             
-            {/* ─── DOCUMENT LIBRARY ─── */}
-            {activeSection === 'documents' && (
-              <div>
-                <div className="mb-6 flex items-center justify-between">
-                  <div>
-                    <h1 className="text-xl md:text-2xl font-bold text-navy mb-1">Document Library</h1>
-                    <p className="text-sm text-muted-foreground">Manage your uploaded and processed documents.</p>
-                  </div>
-                  <Button asChild className="bg-primary text-primary-foreground gap-2">
-                    <Link to="/document-intelligence">
-                      <FileText className="w-4 h-4" /> Upload Document
-                    </Link>
-                  </Button>
-                </div>
-                
-                <div className="bg-card border border-border rounded-xl shadow-card overflow-hidden">
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-sm text-left">
-                      <thead className="text-xs text-muted-foreground uppercase bg-muted/50 border-b border-border">
-                        <tr>
-                          <th className="px-4 py-3 font-medium whitespace-nowrap">Document Name</th>
-                          <th className="px-4 py-3 font-medium whitespace-nowrap">File Type</th>
-                          <th className="px-4 py-3 font-medium whitespace-nowrap">Size</th>
-                          <th className="px-4 py-3 font-medium whitespace-nowrap">Date</th>
-                          <th className="px-4 py-3 font-medium text-right whitespace-nowrap">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y border-border">
-                        {[
-                          { id: 1, name: 'Q3_Marketing_Strategy_Final.docx', date: '2 hours ago', type: 'Word Document', size: '2.4 MB' },
-                          { id: 2, name: 'Product_Requirements_v2.pdf', date: 'Yesterday', type: 'PDF Document', size: '1.1 MB' },
-                        ].map((doc) => (
-                          <tr key={doc.id} className="hover:bg-muted/30 transition-colors">
-                            <td className="px-4 py-3 font-medium text-navy">
-                              <div className="flex items-center gap-2">
-                                <FileText className="w-4 h-4 text-primary shrink-0" />
-                                <span className="truncate max-w-[200px] md:max-w-xs">{doc.name}</span>
-                              </div>
-                            </td>
-                            <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{doc.type}</td>
-                            <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{doc.size}</td>
-                            <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{doc.date}</td>
-                            <td className="px-4 py-3 text-right">
-                              <div className="flex items-center justify-end gap-2">
-                                <Button variant="ghost" size="sm" className="h-8 text-primary" asChild>
-                                  <Link to="/document-workspace">Open</Link>
-                                </Button>
-                              </div>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
-              </div>
-            )}
-
             {/* ─── API KEYS PANEL ─── */}
             {activeSection === 'api-keys' && <APIKeysPanel />}
 
