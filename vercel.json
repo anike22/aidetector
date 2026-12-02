@@ -821,10 +821,6 @@
       "destination": "/index.html"
     },
     {
-      "source": "/services/seo-consulting",
-      "destination": "/index.html"
-    },
-    {
       "source": "/services/seo-website-design",
       "destination": "/index.html"
     },
@@ -999,6 +995,11 @@
     },
     {
       "source": "/services/ai-consulting",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/services/seo-consulting",
       "destination": "/services",
       "permanent": true
     },
