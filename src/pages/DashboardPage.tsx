@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import {
   LayoutDashboard, FileText, Bookmark, MessageSquare, ShoppingBag,
   CreditCard, Settings, BarChart2, Zap, Award, Clock, TrendingUp,
-  Bot, Star, ArrowRight, Menu, X, Loader2, Save, User, Mail, PenSquare, FileSearch,
+  Star, ArrowRight, Menu, X, Loader2, Save, User, Mail, PenSquare, FileSearch,
   ImageIcon, Video, ScanFace, Trash2, Eye, Download, Package, Plus, Edit2, EyeOff, Target, Briefcase, Search, Link2, Shield, ShieldCheck, Users
 } from 'lucide-react';
 import { AI_TOOLS } from '@/data/siteData';
@@ -234,7 +234,6 @@ const sidebarItems = [
   { label: 'AEO Optimizer', href: '/aeo-optimizer', icon: Target, featureSlug: 'aeo-optimizer' },
   { label: 'Keyword Research', href: '/keyword-research', icon: Search, featureSlug: 'keyword-research' },
   { label: 'Link Building', href: '/link-building', icon: Link2, featureSlug: 'link-building' },
-  { label: 'SEO Agent', href: '/seo-agent', icon: Bot, featureSlug: 'seo-agent' },
   { label: 'My Products', href: '#my-products', icon: ShoppingBag },
   { label: 'Bookmarks', href: '#bookmarks', icon: Bookmark },
   { label: 'Marketplace Purchases', href: '#purchases', icon: CreditCard, featureSlug: 'marketplace' },

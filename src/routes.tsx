@@ -190,7 +190,6 @@ const AEOOptimizerPage = lazy(() => import('./pages/seo/AEOOptimizerPage'));
 const KeywordResearchPage = lazy(() => import('./pages/seo/KeywordResearchPage'));
 const ContentStrategyPage = lazy(() => import('./pages/seo/ContentStrategyPage'));
 const LinkBuildingPage = lazy(() => import('./pages/seo/LinkBuildingPage'));
-const SEOAgentPage = lazy(() => import('./pages/seo/SEOAgentPage'));
 
 // Video Detection Research & SEO Case Studies
 import { WhyTikTokFlaggedMyRealVideoPage } from './pages/blog/WhyTikTokFlaggedMyRealVideoPage';
@@ -962,7 +961,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'SEO Agent',
     path: '/seo-agent',
-    element: <FeatureGate featureSlug="seo-agent"><MainLayout><SEOAgentPage /></MainLayout></FeatureGate>,
+    element: <Navigate to="/seo-assistant" replace />,
     public: true,
   },
   {

@@ -785,10 +785,6 @@
       "destination": "/prerender/sell/index.html"
     },
     {
-      "source": "/seo-agent",
-      "destination": "/app-shell.html"
-    },
-    {
       "source": "/seo-assistant",
       "destination": "/prerender/seo-assistant/index.html"
     },
@@ -988,6 +984,11 @@
   "buildCommand": "npm run build:production",
   "outputDirectory": "dist",
   "redirects": [
+    {
+      "source": "/seo-agent",
+      "destination": "/seo-assistant",
+      "permanent": true
+    },
     {
       "source": "/seo-audit",
       "destination": "/seo-assistant",

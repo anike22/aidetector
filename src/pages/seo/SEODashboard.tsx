@@ -182,15 +182,15 @@ export default function SEODashboard() {
               <p className="text-sm text-muted-foreground">Audit your site for critical technical issues and performance.</p>
             </CardContent>
           </Card>
-          <Card className="hover:border-primary/50 transition-colors cursor-pointer" onClick={() => navigate('/seo-agent')}>
+          <Card className="hover:border-primary/50 transition-colors cursor-pointer" onClick={() => navigate('/seo-assistant')}>
             <CardHeader className="pb-2">
               <div className="h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center mb-2">
                 <Bot className="h-5 w-5 text-purple-600" />
               </div>
-              <CardTitle className="text-md">SEO Agent</CardTitle>
+              <CardTitle className="text-md">SEO Assistant</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-muted-foreground">Generate complete end-to-end SEO strategy and content plans.</p>
+              <p className="text-sm text-muted-foreground">Analyze and improve content readability, structure, and on-page SEO.</p>
             </CardContent>
           </Card>
         </div>
