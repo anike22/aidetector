@@ -62,6 +62,7 @@ const AIInsightsPage = lazy(() => import('./pages/AIInsightsPage'));
 const PaymentSuccessPage = lazy(() => import('./pages/PaymentSuccessPage'));
 const PaymentCancelPage = lazy(() => import('./pages/PaymentCancelPage'));
 const SEOAssistantPage = lazy(() => import('./pages/seo-assistant/SEOAssistantPage'));
+const CitationVerifierPage = lazy(() => import('./pages/citation-verifier/CitationVerifierPage'));
 const AICheckerForBloggersPage = lazy(() => import('./pages/AICheckerForBloggersPage'));
 const WordCounter = lazy(() => import('./pages/WordCounter'));
 const AiSummarizer = lazy(() => import('./pages/AiSummarizer'));
@@ -803,6 +804,12 @@ export const routes: RouteConfig[] = [
     public: true,
   },
 
+  {
+    name: 'Citation Verifier',
+    path: '/citation-verifier',
+    element: <CitationVerifierPage />,
+    public: true,
+  },
   {
     name: 'SEO Assistant',
     path: '/seo-assistant',

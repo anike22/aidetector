@@ -298,3 +298,8 @@ console.log(`Verified initial HTML, canonicals and rewrites for ${urls.length} p
 const homeHtml = await readFile('dist/prerender/home/index.html', 'utf8');
 assert(!homeHtml.includes('SearchAction'), 'Homepage must not advertise an unsupported SearchAction endpoint');
 assert(!homeHtml.includes('{search_term_string}'), 'Homepage must not expose an unresolved search URL placeholder');
+
+const citationHtml = await readFile('dist/prerender/citation-verifier/index.html', 'utf8');
+assert(urls.includes('https://aidetector.cx/citation-verifier'), 'Citation Verifier must be in sitemap');
+assert(citationHtml.includes('Citation Verifier: Check Academic References') && citationHtml.includes('Verification results'), 'Citation Verifier must render its own title and workspace');
+assert(config.rewrites.some(r => r.source === '/citation-verifier' && r.destination === '/prerender/citation-verifier/index.html'), 'Citation Verifier requires dedicated prerender');

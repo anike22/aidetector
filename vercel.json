@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/citation-verifier",
+      "destination": "/prerender/citation-verifier/index.html"
+    },
+    {
       "source": "/comparisons/balanced-vs-aggressive-detection",
       "destination": "/prerender/comparisons/balanced-vs-aggressive-detection/index.html"
     },
