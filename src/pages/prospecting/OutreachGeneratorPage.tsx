@@ -84,7 +84,7 @@ export default function OutreachGeneratorPage() {
     setGenerating(false);
   };
 
-  const handleSaveToCrm = async () => {
+  const handleSaveMessage = async () => {
     if (!user || !decisionMaker || !company) return;
     try {
       const { error: msgErr } = await supabase.from('prospecting_outreach_messages').insert({
@@ -97,32 +97,9 @@ export default function OutreachGeneratorPage() {
       });
       if (msgErr) throw msgErr;
 
-      // Ensure they exist in CRM Leads
-      const { data: existingLead } = await supabase
-        .from('prospecting_crm_leads')
-        .select('*')
-        .eq('company_name', company.name)
-        .eq('decision_maker_name', decisionMaker.name)
-        .single();
-      
-      if (existingLead) {
-        await supabase.from('prospecting_crm_leads').update({ stage: 'Contacted', last_activity: `Generated ${outreachType} message` }).eq('id', existingLead.id);
-      } else {
-        await supabase.from('prospecting_crm_leads').insert({
-          user_id: user.id,
-          company_name: company.name,
-          decision_maker_name: decisionMaker.name,
-          lead_score: decisionMaker.buying_intent_score,
-          stage: 'Contacted',
-          last_activity: `Generated ${outreachType} message`,
-          details: { job_title: decisionMaker.job_title, email: decisionMaker.email }
-        });
-      }
-
-      toast.success('Message saved and CRM updated');
-      navigate('/prospecting/crm');
+      toast.success('Message saved');
     } catch(err) {
-      toast.error('Failed to save to CRM');
+      toast.error('Failed to save message');
     }
   };
 
@@ -209,7 +186,7 @@ export default function OutreachGeneratorPage() {
               {generatedMessage && (
                 <CardFooter className="flex justify-end gap-2 border-t border-border pt-4">
                   <Button variant="outline" onClick={copyToClipboard}><Copy className="mr-2 h-4 w-4" /> Copy</Button>
-                  <Button onClick={handleSaveToCrm}><Save className="mr-2 h-4 w-4" /> Save to CRM</Button>
+                  <Button onClick={handleSaveMessage}><Save className="mr-2 h-4 w-4" /> Save Message</Button>
                 </CardFooter>
               )}
             </Card>

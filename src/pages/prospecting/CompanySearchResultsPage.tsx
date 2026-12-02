@@ -217,7 +217,6 @@ export default function CompanySearchResultsPage() {
               <Label htmlFor="demo-mode" className="text-sm font-medium cursor-pointer text-foreground">Demo Mode</Label>
             </div>
             <Button variant="outline" onClick={() => toast.success('Export initiated')} type="button"><Download className="mr-2 h-4 w-4" /> Export All</Button>
-            <Button onClick={() => toast.success('Add to CRM initiated')} type="button">Bulk Add to CRM</Button>
           </div>
       </div>
 

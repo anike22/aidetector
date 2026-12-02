@@ -95,7 +95,6 @@ const DecisionMakerProfilesPage = lazy(() => import('./pages/prospecting/Decisio
 const LeadEnrichmentPage = lazy(() => import('./pages/prospecting/LeadEnrichmentPage'));
 const OutreachGeneratorPage = lazy(() => import('./pages/prospecting/OutreachGeneratorPage'));
 const CompetitorIntelligencePage = lazy(() => import('./pages/prospecting/CompetitorIntelligencePage'));
-const AiCrmPage = lazy(() => import('./pages/prospecting/AiCrmPage'));
 const PremiumFindersPage = lazy(() => import('./pages/prospecting/PremiumFindersPage'));
 
 // Business Expansion
@@ -1015,7 +1014,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'AI CRM Pipeline',
     path: '/prospecting/crm',
-    element: <MainLayout><AiCrmPage /></MainLayout>,
+    element: <Navigate to="/dashboard" replace />,
     public: true,
   },
   {

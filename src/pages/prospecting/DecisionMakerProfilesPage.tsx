@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import { ArrowLeft, Mail, Phone, ExternalLink, MessageSquareText, Plus, Target, Info } from 'lucide-react';
+import { ArrowLeft, Mail, Phone, ExternalLink, MessageSquareText, Target, Info } from 'lucide-react';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 export default function DecisionMakerProfilesPage() {
@@ -100,23 +100,6 @@ export default function DecisionMakerProfilesPage() {
       toast.success('Decision makers identified successfully');
     } catch (err) {
       console.error(err);
-    }
-  };
-
-  const addToCrm = async (dm: ProspectingDecisionMaker) => {
-    try {
-      const { error } = await supabase.from('prospecting_crm_leads').insert({
-        user_id: user!.id,
-        company_name: company?.name,
-        decision_maker_name: dm.name,
-        lead_score: dm.buying_intent_score,
-        stage: 'New Lead',
-        details: { job_title: dm.job_title, email: dm.email }
-      });
-      if (error) throw error;
-      toast.success(`${dm.name} added to CRM`);
-    } catch(err: any) {
-      toast.error('Failed to add to CRM');
     }
   };
 
@@ -221,9 +204,6 @@ export default function DecisionMakerProfilesPage() {
                   <Link to={`/prospecting/outreach/new?dm=${dm.id}`}>
                     <MessageSquareText className="mr-2 h-4 w-4" /> Generate Outreach
                   </Link>
-                </Button>
-                <Button variant="outline" className="flex-1 min-w-[120px]" onClick={() => addToCrm(dm)}>
-                  <Plus className="mr-2 h-4 w-4" /> Add to CRM
                 </Button>
               </CardFooter>
             </Card>

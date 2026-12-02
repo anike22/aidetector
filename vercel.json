@@ -701,10 +701,6 @@
       "destination": "/app-shell.html"
     },
     {
-      "source": "/prospecting/crm",
-      "destination": "/app-shell.html"
-    },
-    {
       "source": "/prospecting/enrichment",
       "destination": "/app-shell.html"
     },
@@ -984,6 +980,11 @@
   "buildCommand": "npm run build:production",
   "outputDirectory": "dist",
   "redirects": [
+    {
+      "source": "/prospecting/crm",
+      "destination": "/dashboard",
+      "permanent": true
+    },
     {
       "source": "/seo-agent",
       "destination": "/seo-assistant",

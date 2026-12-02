@@ -15,7 +15,7 @@ import {
   LayoutDashboard, FileText, Bookmark, MessageSquare, ShoppingBag,
   CreditCard, Settings, BarChart2, Zap, Award, Clock, TrendingUp,
   Star, ArrowRight, Menu, X, Loader2, Save, User, Mail, PenSquare, FileSearch,
-  ImageIcon, Video, ScanFace, Trash2, Eye, Download, Package, Plus, Edit2, EyeOff, Target, Briefcase, Search, Link2, Shield, ShieldCheck, Users
+  ImageIcon, Video, ScanFace, Trash2, Eye, Download, Package, Plus, Edit2, EyeOff, Target, Search, Link2, Shield, ShieldCheck, Users
 } from 'lucide-react';
 import { AI_TOOLS } from '@/data/siteData';
 import { useAuth } from '@/contexts/AuthContext';
@@ -224,7 +224,6 @@ const sidebarItems = [
   { label: 'Detector Reports', href: '#reports', icon: FileText, featureSlug: 'detector' },
   { label: 'Doc Library', href: '#documents', icon: FileText, featureSlug: 'document-intelligence' },
   { label: 'Prospecting Projects', href: '#prospecting', icon: Target },
-  { label: 'CRM Pipeline', href: '#crm', icon: Briefcase },
   { label: 'Saved Tools', href: '#tools', icon: Bookmark, featureSlug: 'tools' },
   { label: 'Community Activity', href: '#activity', icon: MessageSquare, featureSlug: 'community' },
   { label: 'Content Studio', href: '#content-studio', icon: PenSquare, featureSlug: 'content-studio' },
@@ -246,7 +245,7 @@ const sidebarItems = [
 const MODE_ICONS: Record<string, typeof FileText> = { image: ImageIcon, video: Video, deepfake: ScanFace };
 const MODE_LABELS: Record<string, string> = { image: 'Image', video: 'Video', deepfake: 'Deepfake' };
 
-type DashboardSection = 'overview' | 'reports' | 'documents' | 'prospecting' | 'crm' | 'tools' | 'activity' | 'content-studio' | 'seo-assistant' | 'bookmarks' | 'purchases' | 'team-credits' | 'subscription' | 'settings' | 'my-products' | 'api-keys';
+type DashboardSection = 'overview' | 'reports' | 'documents' | 'prospecting' | 'tools' | 'activity' | 'content-studio' | 'seo-assistant' | 'bookmarks' | 'purchases' | 'team-credits' | 'subscription' | 'settings' | 'my-products' | 'api-keys';
 
 function DashboardSidebar({ active, onNavigate, disabledFeatures = [] }: { active: DashboardSection; onNavigate: (section: DashboardSection) => void; disabledFeatures?: string[] }) {
   return (
@@ -352,7 +351,7 @@ export default function DashboardPage() {
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
     const tabParam = searchParams.get('tab');
-    if (tabParam && ['overview', 'reports', 'documents', 'prospecting', 'crm', 'tools', 'activity', 'content-studio', 'seo-assistant', 'bookmarks', 'purchases', 'subscription', 'settings', 'my-products', 'api-keys'].includes(tabParam)) {
+    if (tabParam && ['overview', 'reports', 'documents', 'prospecting', 'tools', 'activity', 'content-studio', 'seo-assistant', 'bookmarks', 'purchases', 'subscription', 'settings', 'my-products', 'api-keys'].includes(tabParam)) {
       setActiveSection(tabParam as DashboardSection);
     }
   }, []);
@@ -965,20 +964,6 @@ export default function DashboardPage() {
               </div>
             )}
             
-            {activeSection === 'crm' && (
-              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <div className="flex justify-between items-center bg-card border border-border rounded-lg p-6">
-                  <div>
-                    <h3 className="font-semibold text-lg mb-1">Access CRM</h3>
-                    <p className="text-sm text-muted-foreground">Go to the Kanban board to track generated leads.</p>
-                  </div>
-                  <Button asChild>
-                    <Link to="/prospecting/crm">Open CRM</Link>
-                  </Button>
-                </div>
-              </div>
-            )}
-
             {/* ─── DOCUMENT LIBRARY ─── */}
             {activeSection === 'documents' && (
               <div>
