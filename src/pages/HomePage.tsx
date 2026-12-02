@@ -133,7 +133,7 @@ export default function HomePage() {
         <section className="mx-auto w-full max-w-6xl px-4 py-6 md:px-6">
           <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
             <div><h2 className="text-lg font-bold">AI Detector for Chrome</h2><p className="text-sm text-muted-foreground">Detect AI-generated text and humanize content directly in your browser.</p></div>
-            <a href="https://chrome.google.com/webstore/detail/bipkiipijfoiigmlbcgkcaoimeffhala" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90"><img src="/brand/aidetector-icon.png" alt="" width="24" height="24" className="rounded" />Add to Chrome — Free</a>
+            <a href="https://chrome.google.com/webstore/detail/bipkiipijfoiigmlbcgkcaoimeffhala" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90"><img src="/brand/chrome-logo.svg" alt="" width="24" height="24" className="rounded" />Add to Chrome — Free</a>
           </div>
         </section>
 

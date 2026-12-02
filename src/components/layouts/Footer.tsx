@@ -117,7 +117,7 @@ export default function Footer() {
               <Code className="w-4 h-4" />
               <span>AI Detector Widget</span>
             </Link>
-            <a href="https://chrome.google.com/webstore/detail/bipkiipijfoiigmlbcgkcaoimeffhala" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary text-sm font-semibold transition-colors"><img src="/brand/aidetector-icon.png" alt="" width="20" height="20" className="rounded" />Add to Chrome</a>
+            <a href="https://chrome.google.com/webstore/detail/bipkiipijfoiigmlbcgkcaoimeffhala" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-primary/30 bg-primary/10 hover:bg-primary/20 text-primary text-sm font-semibold transition-colors"><img src="/brand/chrome-logo.svg" alt="" width="20" height="20" className="rounded" />Add to Chrome</a>
             {socialLinks.length > 0 && (
               <div className="flex items-center gap-2.5">
                 {socialLinks.map(link => (
