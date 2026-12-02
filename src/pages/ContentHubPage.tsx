@@ -10,6 +10,7 @@ import ArticleImage from '@/components/blog/ArticleImage';
 import PageMeta from '@/components/common/PageMeta';
 import { BLOG_POSTS, type BlogPost, type ContentHub } from '@/data/siteData';
 import { supabase } from '@/db/supabase';
+import { ResearchHubIntro, ResearchHubResources } from '@/components/blog/ResearchHubSections';
 
 const HUB_META: Record<
   ContentHub,
@@ -23,10 +24,10 @@ const HUB_META: Record<
     cta: 'Explore practical guides that help you detect, verify, and improve AI-generated content.',
   },
   research: {
-    title: 'Research · AIDetector.cx',
+    title: 'AI Detection Research & Content Integrity | AIDetector.cx',
     headline: 'Research',
     description:
-      'Independent benchmarks, original studies, and data-driven reports on AI detection accuracy, model behavior, and industry trends.',
+      'Explore AI detection methodology, accuracy benchmarks, false positives, multilingual evaluation and content integrity research from AIDetector.cx.',
     cta: 'Read the latest original research and transparent benchmarks from the AIDetector.cx team.',
   },
   comparisons: {
@@ -102,6 +103,7 @@ export default function ContentHubPage({ hub }: { hub: ContentHub }) {
       ? [...BLOG_POSTS]
       : [...BLOG_POSTS.filter((p) => p.hub === hub)];
     for (const dbp of dbPosts) {
+      if (hub === 'research' && (dbp.hub !== 'research' || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(dbp.slug || '') || dbp.slug === 'false-positive-analysis')) continue;
       const idx = list.findIndex((p) => p.id === dbp.slug);
       const post: BlogPost = {
         id: dbp.slug,
@@ -168,7 +170,7 @@ export default function ContentHubPage({ hub }: { hub: ContentHub }) {
     [meta, hub, filtered]
   );
 
-  if (loading) {
+  if (loading && hub !== 'research') {
     return (
       <MainLayout>
         <div className="flex items-center justify-center min-h-[50vh]">
@@ -184,7 +186,7 @@ export default function ContentHubPage({ hub }: { hub: ContentHub }) {
         title={meta.title}
         description={meta.description}
         canonicalUrl={`https://aidetector.cx/${hub}`}
-        ogTitle={meta.headline}
+        ogTitle={hub === 'research' ? meta.title : meta.headline}
         ogDescription={meta.description}
         ogType="website"
         schemas={[schema]}
@@ -196,7 +198,7 @@ export default function ContentHubPage({ hub }: { hub: ContentHub }) {
           <span className="text-foreground capitalize">{meta.headline}</span>
         </nav>
 
-        <div className="text-center max-w-2xl mx-auto mb-12">
+        {hub === 'research' ? <ResearchHubIntro /> : <div className="text-center max-w-2xl mx-auto mb-12">
           <Badge variant="outline" className="mb-3 text-primary border-primary/30 bg-primary/5">
             {meta.headline}
           </Badge>
@@ -204,7 +206,7 @@ export default function ContentHubPage({ hub }: { hub: ContentHub }) {
             {meta.headline}
           </h1>
           <p className="text-muted-foreground text-pretty text-base md:text-lg">{meta.description}</p>
-        </div>
+        </div>}
 
         <div className="max-w-md mx-auto mb-10">
           <div className="relative">
@@ -227,7 +229,7 @@ export default function ContentHubPage({ hub }: { hub: ContentHub }) {
               <div className="grid grid-cols-1 md:grid-cols-2">
                 <div className="aspect-[4/3] md:aspect-auto">
                   <ArticleImage
-                    src={featured.image}
+                    src={hub === 'research' && !featured.image ? '/images/research-hub-framework.svg' : featured.image}
                     alt={featured.title}
                     containerClassName="w-full h-full"
                     loading="eager"
@@ -246,8 +248,8 @@ export default function ContentHubPage({ hub }: { hub: ContentHub }) {
                     {featured.title}
                   </h2>
                   <p className="text-muted-foreground text-pretty mb-5">{featured.excerpt}</p>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                  <div className={hub === 'research' ? "flex flex-wrap items-center justify-between gap-3" : "flex items-center justify-between"}>
+                    <div className={hub === 'research' ? "flex flex-wrap items-center gap-3 text-sm text-muted-foreground" : "flex items-center gap-3 text-sm text-muted-foreground"}>
                       <span className="text-lg">{featured.authorAvatar}</span>
                       <span>{featured.author}</span>
                       <span className="flex items-center gap-1">
@@ -265,7 +267,7 @@ export default function ContentHubPage({ hub }: { hub: ContentHub }) {
           </Link>
         )}
 
-        {paginated.length === 0 ? (
+        {paginated.length === 0 && (hub !== 'research' || !featured) ? (
           <div className="text-center py-16">
             <p className="font-semibold text-navy mb-1">No articles found</p>
             <p className="text-sm text-muted-foreground">Try a different search term.</p>
@@ -277,7 +279,7 @@ export default function ContentHubPage({ hub }: { hub: ContentHub }) {
                 <Link to={getArticlePath(post)} key={post.id}>
                   <Card className="h-full flex flex-col border-border shadow-card hover:shadow-hover transition-shadow overflow-hidden group">
                     <div className="aspect-[16/9]">
-                      <ArticleImage src={post.image} alt={post.title} containerClassName="w-full h-full" loading="lazy" />
+                      <ArticleImage src={hub === 'research' && !post.image ? '/images/research-hub-framework.svg' : post.image} alt={post.title} containerClassName="w-full h-full" loading="lazy" />
                     </div>
                     <CardContent className="p-5 flex flex-col flex-1">
                       <Badge
@@ -323,6 +325,8 @@ export default function ContentHubPage({ hub }: { hub: ContentHub }) {
             )}
           </>
         )}
+
+        {hub === 'research' && <ResearchHubResources />}
 
         <div className="mt-16 bg-secondary/60 rounded-2xl border border-border p-8 text-center">
           <h2 className="text-2xl font-bold text-navy mb-2 text-balance">Never miss an update</h2>
