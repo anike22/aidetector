@@ -230,7 +230,6 @@ const sidebarItems = [
   { label: 'Content Studio', href: '#content-studio', icon: PenSquare, featureSlug: 'content-studio' },
   { label: 'SEO Assistant', href: '#seo-assistant', icon: FileSearch, featureSlug: 'seo-assistant' },
   { label: 'SEO Intelligence', href: '/seo-dashboard', icon: Search, featureSlug: 'seo-dashboard' },
-  { label: 'SEO Audit', href: '/seo-audit', icon: FileText, featureSlug: 'seo-audit' },
   { label: 'Technical SEO', href: '/technical-seo', icon: Zap, featureSlug: 'technical-seo' },
   { label: 'AEO Optimizer', href: '/aeo-optimizer', icon: Target, featureSlug: 'aeo-optimizer' },
   { label: 'Keyword Research', href: '/keyword-research', icon: Search, featureSlug: 'keyword-research' },

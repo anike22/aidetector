@@ -185,7 +185,6 @@ const ArchivedEssaysPage = lazy(() => import('./pages/essay-studio/ArchivedEssay
 const SEODashboard = lazy(() => import('./pages/seo/SEODashboard'));
 const DomainOverviewPage = lazy(() => import('./pages/seo/DomainOverviewPage'));
 const SEOProjectsPage = lazy(() => import('./pages/seo/SEOProjectsPage'));
-const SEOAuditPage = lazy(() => import('./pages/seo/SEOAuditPage'));
 const TechnicalSEOPage = lazy(() => import('./pages/seo/TechnicalSEOPage'));
 const AEOOptimizerPage = lazy(() => import('./pages/seo/AEOOptimizerPage'));
 const KeywordResearchPage = lazy(() => import('./pages/seo/KeywordResearchPage'));
@@ -927,7 +926,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'SEO Audit',
     path: '/seo-audit',
-    element: <FeatureGate featureSlug="seo-audit"><MainLayout><SEOAuditPage /></MainLayout></FeatureGate>,
+    element: <Navigate to="/seo-assistant" replace />,
     public: true,
   },
   {
