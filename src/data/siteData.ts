@@ -2,6 +2,7 @@
 
 import { articleContentHtml, faqData } from './articles/can-universities-detect-chatgpt';
 import { AI_DIRECTORY_PRODUCTS } from './aiDirectoryData';
+import { sensitivityContentHtml, sensitivityFaq } from './articles/balanced-vs-aggressive-detection';
 
 export interface AiTool {
   id: string;
@@ -432,6 +433,21 @@ export const BLOG_POSTS: BlogPost[] = [
       { question: 'Should institutions punish students based on an AI score?', answer: 'An automated score alone is not a sound basis for a misconduct finding. Institutions should apply their published rules, consider corroborating evidence, give the writer an opportunity to respond and provide a fair review process.' },
       { question: 'How can an institution test an AI detector?', answer: 'Use a representative, verified dataset; separate human and AI-written samples; evaluate false-positive and false-negative rates as well as precision and recall; document thresholds and versions; and repeat testing when the tool or use case changes.' }
     ],
+  },
+  {
+    id: 'balanced-vs-aggressive-detection',
+    slug: 'balanced-vs-aggressive-detection',
+    hub: 'comparisons',
+    title: "Balanced vs High-Sensitivity AI Detection: Differences, Accuracy and Use Cases",
+    excerpt: "Compare Balanced and High-Sensitivity AI detection, understand false positives, sensitivity and detection scores, and choose a responsible review workflow.",
+    category: 'AI Detection',
+    author: 'AIDetector.cx Research Team',
+    authorAvatar: '⚖️',
+    date: 'December 2, 2026',
+    readTime: '15 min read',
+    image: 'https://aidetector.cx/images/detection-sensitivity-hero.svg',
+    contentHtml: sensitivityContentHtml,
+    faq: sensitivityFaq,
   },
   {
     id: 'chatgpt-detector-comparison',

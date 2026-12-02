@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/comparisons/balanced-vs-aggressive-detection",
+      "destination": "/prerender/comparisons/balanced-vs-aggressive-detection/index.html"
+    },
+    {
       "source": "/guides/how-to-prove-you-wrote-an-essay-without-ai",
       "destination": "/prerender/guides/how-to-prove-you-wrote-an-essay-without-ai/index.html"
     },
@@ -802,10 +806,6 @@
     },
     {
       "source": "/services/business-website-design",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/services/conversion-optimization",
       "destination": "/index.html"
     },
     {
