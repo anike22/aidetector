@@ -103,7 +103,6 @@ import RouteErrorBoundary from '@/components/RouteErrorBoundary';
 const ServicesOverviewPage = lazy(() => import('./pages/services/ServicesOverviewPage'));
 const GrowthMarketingPage = lazy(() => import('./pages/services/GrowthMarketingPage'));
 const HireExpertPage = lazy(() => import('./pages/experts/HireExpertPage'));
-const ConversionOptimizationPage = lazy(() => import('./pages/services/ConversionOptimizationPage'));
 const WebsiteDevelopmentPage = lazy(() => import('./pages/services/WebsiteDevelopmentPage'));
 const WebsiteDevRequestPage = lazy(() => import('./pages/services/WebsiteDevRequestPage'));
 const BookMeetingPage = lazy(() => import('./pages/services/BookMeetingPage'));
@@ -1043,7 +1042,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'Conversion Optimization',
     path: '/services/conversion-optimization',
-    element: <FeatureGate featureSlug="conversion-optimization"><MainLayout><ConversionOptimizationPage /></MainLayout></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {

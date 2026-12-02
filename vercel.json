@@ -805,10 +805,6 @@
       "destination": "/index.html"
     },
     {
-      "source": "/services/conversion-optimization",
-      "destination": "/index.html"
-    },
-    {
       "source": "/services/custom-website-development",
       "destination": "/index.html"
     },

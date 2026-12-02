@@ -208,13 +208,6 @@ const PAGE_SECTIONS: { id: string; name: string; icon: any; description: string;
         access: 'Public',
       },
       {
-        title: 'Conversion Rate Optimization',
-        url: '/services/conversion-optimization',
-        description: 'Auditing, split-testing, and funnel optimization to maximize customer acquisition.',
-        category: 'Solutions',
-        access: 'Public',
-      },
-      {
         title: 'Growth Marketing',
         url: '/services/growth-marketing',
         description: 'Scalable multi-channel user acquisition, paid performance, and lifecycle funnels.',
