@@ -356,7 +356,7 @@ export default function GrowthMarketingPage() {
             <div>
               <h2 className="text-3xl md:text-5xl font-bold mb-6 text-foreground text-balance">Ready to scale faster?</h2>
               <p className="text-xl text-muted-foreground mb-8 text-pretty">
-                Let's find the bottlenecks in your funnel. Request a free growth audit and we'll show you exactly how to lower your CAC. Pair this with our <Link to="/services/seo-consulting" className="text-primary hover:underline">SEO</Link> or <Link to="/services" className="text-primary hover:underline">Products &amp; Services</Link> for maximum impact.
+                Let's find the bottlenecks in your funnel. Request a free growth audit and we'll show you exactly how to lower your CAC. Explore our <Link to="/services" className="text-primary hover:underline">Products &amp; Services</Link> for maximum impact.
               </p>
               <ul className="space-y-4 mb-8">
                 <li className="flex items-center gap-3"><CheckCircle2 className="w-5 h-5 text-primary" /> <span>Ad account structure review</span></li>

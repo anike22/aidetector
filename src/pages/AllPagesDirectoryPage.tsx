@@ -208,13 +208,6 @@ const PAGE_SECTIONS: { id: string; name: string; icon: any; description: string;
         access: 'Public',
       },
       {
-        title: 'SEO Consulting Services',
-        url: '/services/seo-consulting',
-        description: 'High-impact enterprise search strategy, algorithmic recovery, and topical authority building.',
-        category: 'Solutions',
-        access: 'Public',
-      },
-      {
         title: 'Conversion Rate Optimization',
         url: '/services/conversion-optimization',
         description: 'Auditing, split-testing, and funnel optimization to maximize customer acquisition.',
