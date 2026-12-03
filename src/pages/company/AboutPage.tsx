@@ -1,3 +1,4 @@
+import TestimonialsAndEntitySection, { EntityPolicyLinks } from '@/components/trust/TestimonialsAndEntitySection';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
@@ -606,6 +607,11 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+      <section className="mx-auto max-w-5xl px-4 py-8 md:px-6" aria-labelledby="about-data-policy">
+        <h2 id="about-data-policy" className="mb-3 text-xl font-bold">Privacy and support</h2>
+        <EntityPolicyLinks />
+      </section>
+      <TestimonialsAndEntitySection />
     </MainLayout>
   );
 }
