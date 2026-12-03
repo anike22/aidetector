@@ -355,7 +355,7 @@ export default function SEOServicesPage() {
             <div>
               <h2 className="text-3xl md:text-5xl font-bold mb-6 text-foreground text-balance">Ready to dominate search?</h2>
               <p className="text-xl text-muted-foreground mb-8 text-pretty">
-                Schedule a free discovery call. We'll analyze your site, identify your top competitors, and map out a custom strategy for growth. You can also explore our <Link to="/services" className="text-primary hover:underline">Products &amp; Services</Link> and <Link to="/services/growth-marketing" className="text-primary hover:underline">Growth Marketing</Link> services to accelerate your digital presence.
+                Schedule a free discovery call. We'll analyze your site, identify your top competitors, and map out a custom strategy for growth. You can also explore our <Link to="/services" className="text-primary hover:underline">Products &amp; Services</Link> for available tools.
               </p>
               <ul className="space-y-4 mb-8">
                 <li className="flex items-center gap-3"><CheckCircle2 className="w-5 h-5 text-primary" /> <span>Free technical mini-audit</span></li>

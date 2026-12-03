@@ -120,11 +120,11 @@ assert(/<h1[^>]*>Page not found<\/h1>/i.test(notFoundHtml), 'Static 404 page mus
 assert(/name="robots" content="noindex, nofollow"/.test(notFoundHtml), 'Static 404 page must be noindex');
 assert(!config.rewrites.some(r => r.source === '/essay-template/:slug'), 'Unpublished Essay Template detail route must not rewrite to the SPA');
 assert(!config.rewrites.some(r => r.source === '/marketplace/:id'), 'Feature-gated Marketplace detail route must not rewrite to the SPA');
-for (const route of ['/marketplace', '/services/growth-marketing']) {
+for (const route of ['/marketplace']) {
   assert(!config.rewrites.some(r => r.source === route), `Unpublished feature-gated route must return Vercel HTTP 404: ${route}`);
 }
 assert(!config.rewrites.some(r => r.source === '/:hub/:slug'), 'Generic article hub rewrite is too broad');
-for (const source of ['/essay-template/:path*', '/services/growth-marketing', '/marketplace', '/marketplace/:path*']) {
+for (const source of ['/essay-template/:path*', '/marketplace', '/marketplace/:path*']) {
   assert(config.headers.some(h => h.source === source && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value === 'noindex, follow')), `Missing unpublished-route noindex protection: ${source}`);
 }
 
@@ -307,3 +307,12 @@ const citationHtml = await readFile('dist/prerender/citation-verifier/index.html
 assert(urls.includes('https://aidetector.cx/citation-verifier'), 'Citation Verifier must be in sitemap');
 assert(citationHtml.includes('Citation Verifier: Check Academic References') && citationHtml.includes('Verification results'), 'Citation Verifier must render its own title and workspace');
 assert(config.rewrites.some(r => r.source === '/citation-verifier' && r.destination === '/prerender/citation-verifier/index.html'), 'Citation Verifier requires dedicated prerender');
+
+const educationStudy = '/research/education-ai-detection-study';
+assert(urls.includes('https://aidetector.cx' + educationStudy), 'Education research protocol missing from public sitemap');
+assert(config.rewrites.some(r => r.source === educationStudy && r.destination === '/prerender' + educationStudy + '/index.html'), 'Education research protocol requires dedicated HTML');
+const educationHtml = await readFile('dist/prerender' + educationStudy + '/index.html', 'utf8');
+assert(educationHtml.includes('Evaluating AI Detection in Student Writing') && educationHtml.includes('Results not yet available'), 'Education protocol must retain its honest pending-results status');
+assert(config.redirects.some(r => r.source === '/services/growth-marketing' && r.destination === '/services' && r.permanent === true), 'Retired Growth Marketing URL must permanently redirect to Services');
+assert(!config.rewrites.some(r => r.source === '/services/growth-marketing'), 'Retired Growth Marketing must not have a rewrite');
+assert(!allSitemapUrls.includes('https://aidetector.cx/services/growth-marketing'), 'Retired Growth Marketing must not appear in sitemaps');

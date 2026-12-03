@@ -208,13 +208,6 @@ const PAGE_SECTIONS: { id: string; name: string; icon: any; description: string;
         access: 'Public',
       },
       {
-        title: 'Growth Marketing',
-        url: '/services/growth-marketing',
-        description: 'Scalable multi-channel user acquisition, paid performance, and lifecycle funnels.',
-        category: 'Solutions',
-        access: 'Public',
-      },
-      {
         title: 'Website Development Services',
         url: '/services/website-development',
         description: 'Custom React, Next.js, and headless web engineering with built-in speed and SEO.',

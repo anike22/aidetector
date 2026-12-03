@@ -1,205 +1,97 @@
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, type KeyboardEvent } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-  Activity, Play, Square, FileText, CheckCircle2, AlertTriangle,
-  Download, Clock, MousePointerClick, RefreshCw, PenTool, Hash
-} from 'lucide-react';
+import { Activity, Play, Square, FileText, Download, Clock, PenTool } from 'lucide-react';
+import { toast } from 'sonner';
+import { countWritingWords, writingWordsPerMinute, formatWritingSessionReport, emptyWritingMetrics, type WritingSession } from '@/lib/writingSessionReport';
 
 export default function WritingMonitor() {
   const [content, setContent] = useState('');
-  const [isMonitoring, setIsMonitoring] = useState(false);
-  const [hasCompleted, setHasCompleted] = useState(false);
-  
-  // Stats
-  const [startTime, setStartTime] = useState<number | null>(null);
-  const [timeElapsed, setTimeElapsed] = useState(0); // seconds
-  const [backspaces, setBackspaces] = useState(0);
-  const [pauses, setPauses] = useState(0);
-  const [keystrokes, setKeystrokes] = useState(0);
-  const lastKeyTime = useRef<number | null>(null);
-
+  const [recording, setRecording] = useState(false);
+  const [elapsedMs, setElapsedMs] = useState(0);
+  const [metrics, setMetrics] = useState(emptyWritingMetrics);
+  const [completed, setCompleted] = useState<WritingSession | null>(null);
+  const live = useRef(false);
+  const start = useRef(0);
+  const startedAt = useRef('');
+  const lastKey = useRef<number | null>(null);
+  const counters = useRef(emptyWritingMetrics());
+  const editor = useRef<HTMLTextAreaElement>(null);
+  const update = () => setMetrics({...counters.current});
+  function countPause(now: number) {
+    if (lastKey.current !== null && now - lastKey.current >= 2000) {
+      counters.current.pauses++;
+      lastKey.current = null;
+      return true;
+    }
+    return false;
+  }
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval>;
-    if (isMonitoring && startTime) {
-      interval = setInterval(() => {
-        const currentElapsed = Math.floor((Date.now() - startTime) / 1000);
-        setTimeElapsed(currentElapsed);
-        
-        // Detect long pauses (> 2s without typing)
-        if (lastKeyTime.current && Date.now() - lastKeyTime.current > 2000) {
-          setPauses(p => p + 1);
-          lastKeyTime.current = null; // reset until next keystroke
-        }
-      }, 1000);
-    }
-    return () => clearInterval(interval);
-  }, [isMonitoring, startTime]);
-
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (!isMonitoring) return;
-    
-    setKeystrokes(k => k + 1);
-    lastKeyTime.current = Date.now();
-    
-    if (e.key === 'Backspace' || e.key === 'Delete') {
-      setBackspaces(b => b + 1);
-    }
-  };
-
-  const startMonitoring = () => {
-    setContent('');
-    setIsMonitoring(true);
-    setHasCompleted(false);
-    setStartTime(Date.now());
-    setTimeElapsed(0);
-    setBackspaces(0);
-    setPauses(0);
-    setKeystrokes(0);
-    lastKeyTime.current = Date.now();
-  };
-
-  const stopMonitoring = () => {
-    setIsMonitoring(false);
-    setHasCompleted(true);
-  };
-
-  const words = (content.match(/\S+/g) || []).length;
-  const minutes = timeElapsed / 60 || 1;
-  const wpm = Math.floor(words / minutes) || 0;
-  
-  const isHuman = keystrokes > 20 && backspaces > 0 && pauses > 0 && wpm < 150;
-  const humanScore = hasCompleted ? (isHuman ? Math.min(98, 70 + Math.floor(Math.random() * 25)) : Math.floor(Math.random() * 40)) : 0;
-
-  return (
-    <div className="pt-2">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* Left Column: Editor */}
-        <div className="lg:col-span-8 flex flex-col gap-5">
-          <Card className="border-border shadow-card overflow-hidden flex flex-col h-[500px]">
-            <CardHeader className="bg-card border-b border-border py-4">
-              <CardTitle className="text-base font-semibold text-navy flex items-center justify-between">
-                <span className="flex items-center gap-2"><PenTool className="w-4 h-4 text-primary" /> Live Editor</span>
-                <Badge variant={isMonitoring ? 'default' : 'secondary'} className={isMonitoring ? 'bg-destructive hover:bg-destructive animate-pulse' : ''}>
-                  {isMonitoring ? 'Recording...' : 'Idle'}
-                </Badge>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0 flex-1 relative">
-              <Textarea
-                placeholder={isMonitoring ? "Start typing your original content here..." : "Click 'Start Monitoring' to begin recording your writing session."}
-                className={`w-full h-full resize-none border-0 focus-visible:ring-0 rounded-none p-5 text-base leading-relaxed bg-transparent ${!isMonitoring && !hasCompleted ? 'opacity-50 cursor-not-allowed' : ''}`}
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                onKeyDown={handleKeyDown}
-                disabled={!isMonitoring && !hasCompleted}
-              />
-            </CardContent>
-            <div className="p-4 bg-muted/30 border-t border-border flex items-center justify-between">
-              <div className="flex gap-4 text-sm text-muted-foreground font-medium">
-                <span className="flex items-center gap-1.5"><FileText className="w-4 h-4" /> {words} words</span>
-                <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" /> {Math.floor(timeElapsed / 60)}:{(timeElapsed % 60).toString().padStart(2, '0')}</span>
-              </div>
-              
-              {!isMonitoring ? (
-                <Button type="button" onClick={startMonitoring} className="h-10 px-6 bg-primary text-primary-foreground font-medium gap-2">
-                  <Play className="w-4 h-4" /> Start Monitoring
-                </Button>
-              ) : (
-                <Button type="button" onClick={stopMonitoring} variant="destructive" className="h-10 px-6 font-medium gap-2">
-                  <Square className="w-4 h-4" /> Stop & Analyze
-                </Button>
-              )}
-            </div>
-          </Card>
+    if (!recording) return;
+    const timer = window.setInterval(() => {
+      if (!live.current) return;
+      const now = performance.now();
+      setElapsedMs(Math.max(0,now-start.current));
+      if (countPause(now)) update();
+    },250);
+    return () => window.clearInterval(timer);
+  },[recording]);
+  useEffect(() => { if(recording) editor.current?.focus(); },[recording]);
+  function startSession() {
+    if (completed && !window.confirm('Start a new session? Your previous text and report will be cleared. Download the report first if you need it.')) return;
+    live.current=true; start.current=performance.now(); startedAt.current=new Date().toISOString();
+    lastKey.current=null; counters.current=emptyWritingMetrics();
+    setContent(''); setCompleted(null); setElapsedMs(0); update(); setRecording(true);
+  }
+  function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if(!live.current) return;
+    const now=performance.now(); countPause(now);
+    counters.current.keyEvents++;
+    if(e.key==='Backspace'||e.key==='Delete') counters.current.deletionKeyEvents++;
+    lastKey.current=now; update();
+  }
+  function stopSession() {
+    if(!live.current) return;
+    const now=performance.now(); countPause(now); live.current=false;
+    const duration=Math.max(0,now-start.current);
+    setElapsedMs(duration); update();
+    setCompleted({startedAt:startedAt.current,finishedAt:new Date().toISOString(),elapsedMs:duration,words:countWritingWords(editor.current?.value ?? content),...counters.current});
+    setRecording(false);
+  }
+  function downloadReport() {
+    if(!completed) return;
+    try {
+      const url=URL.createObjectURL(new Blob([formatWritingSessionReport(completed)],{type:'text/plain;charset=utf-8'}));
+      const link=document.createElement('a');
+      link.href=url; link.download='aidetector-writing-session-'+completed.startedAt.slice(0,10)+'.txt';
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+    } catch { toast.error('Unable to download the session report. Please try again.'); }
+  }
+  const words=completed?.words ?? countWritingWords(content);
+  const seconds=Math.floor(elapsedMs/1000);
+  const wpm=writingWordsPerMinute(words,elapsedMs);
+  return <div className="pt-2 space-y-4">
+    <div className="rounded-xl border border-border bg-muted/30 p-4 text-sm text-muted-foreground">
+      <p className="font-semibold text-foreground">Document your writing process</p>
+      <p className="mt-1">Record activity in this editor. These descriptive statistics do not verify human authorship or identify AI use. Different typing patterns and paste events are not evidence of misconduct. Reports are generated locally and exclude your written text.</p>
+    </div>
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <Card className="lg:col-span-8 flex flex-col min-w-0 overflow-hidden">
+        <CardHeader className="border-b border-border py-4"><CardTitle className="flex flex-wrap items-center justify-between gap-2 text-base"><span className="flex items-center gap-2"><PenTool className="h-4 w-4 text-primary"/>Writing editor</span><Badge variant={recording?'default':'secondary'}>{recording?'Recording':completed?'Completed':'Ready'}</Badge></CardTitle></CardHeader>
+        <CardContent className="p-0 flex-1"><Textarea ref={editor} aria-label="Writing session text" className="min-h-[320px] resize-y rounded-none border-0 p-5 leading-relaxed" value={content} readOnly={!recording} placeholder={recording?'Write here…':completed?'':'Start monitoring to begin your writing session.'} onChange={e=>{if(live.current)setContent(e.target.value);}} onKeyDown={handleKeyDown} onPaste={()=>{if(live.current){counters.current.pasteEvents++;update();}}}/></CardContent>
+        <div className="border-t border-border bg-muted/20 p-4 flex flex-wrap items-center justify-between gap-3"><div className="flex flex-wrap gap-4 text-sm text-muted-foreground"><span className="flex items-center gap-1.5"><FileText className="h-4 w-4"/>{words} words</span><span className="flex items-center gap-1.5"><Clock className="h-4 w-4"/>{Math.floor(seconds/60)}:{String(seconds%60).padStart(2,'0')}</span></div>
+          {recording?<Button type="button" onClick={stopSession} variant="outline"><Square className="h-4 w-4 mr-2"/>Finish session</Button>:<Button type="button" onClick={startSession}><Play className="h-4 w-4 mr-2"/>{completed?'Start new session':'Start monitoring'}</Button>}
         </div>
-
-        {/* Right Column: Real-time Stats & Results */}
-        <div className="lg:col-span-4 flex flex-col gap-5">
-          <Card className="border-border shadow-card">
-            <CardHeader className="pb-3 pt-5 px-5 border-b border-border/50">
-              <CardTitle className="text-sm font-semibold text-navy flex items-center gap-2">
-                <Activity className="w-4 h-4 text-primary" /> Live Metrics
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-5">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="bg-muted/30 p-3 rounded-lg border border-border/50">
-                  <div className="text-xs text-muted-foreground uppercase mb-1 font-semibold">Speed</div>
-                  <div className="text-2xl font-bold text-navy flex items-baseline gap-1">
-                    {wpm} <span className="text-sm font-normal text-muted-foreground">WPM</span>
-                  </div>
-                </div>
-                <div className="bg-muted/30 p-3 rounded-lg border border-border/50">
-                  <div className="text-xs text-muted-foreground uppercase mb-1 font-semibold">Keystrokes</div>
-                  <div className="text-2xl font-bold text-navy flex items-baseline gap-1">
-                    {keystrokes}
-                  </div>
-                </div>
-                <div className="bg-muted/30 p-3 rounded-lg border border-border/50">
-                  <div className="text-xs text-muted-foreground uppercase mb-1 font-semibold">Backspaces</div>
-                  <div className="text-2xl font-bold text-navy flex items-baseline gap-1">
-                    {backspaces}
-                  </div>
-                </div>
-                <div className="bg-muted/30 p-3 rounded-lg border border-border/50">
-                  <div className="text-xs text-muted-foreground uppercase mb-1 font-semibold">Pauses</div>
-                  <div className="text-2xl font-bold text-navy flex items-baseline gap-1">
-                    {pauses}
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {hasCompleted && (
-            <Card className={`border shadow-card flex-1 ${
-              humanScore >= 70 ? 'border-success/30 bg-success/5' : 'border-destructive/30 bg-destructive/5'
-            }`}>
-              <CardHeader className="pb-2 pt-5 px-5">
-                <CardTitle className="text-sm font-semibold text-navy flex items-center justify-between">
-                  <span>Verification Result</span>
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-5 flex flex-col items-center justify-center text-center">
-                {humanScore >= 70 ? (
-                  <>
-                    <CheckCircle2 className="w-16 h-16 text-success mb-3" />
-                    <h3 className="text-xl font-bold text-navy mb-1">Verified Human</h3>
-                    <p className="text-sm text-muted-foreground mb-4">Writing behavior patterns perfectly match human organic typing.</p>
-                  </>
-                ) : (
-                  <>
-                    <AlertTriangle className="w-16 h-16 text-destructive mb-3" />
-                    <h3 className="text-xl font-bold text-navy mb-1">Suspicious Pattern</h3>
-                    <p className="text-sm text-muted-foreground mb-4">Lack of backspaces, unnatural typing speed, or copy-paste detected.</p>
-                  </>
-                )}
-                
-                <div className="w-full bg-card border border-border rounded-md p-3 mb-6 flex justify-between items-center">
-                  <span className="text-sm font-medium">Human Writing Score</span>
-                  <span className={`text-lg font-bold ${humanScore >= 70 ? 'text-success' : 'text-destructive'}`}>{humanScore}%</span>
-                </div>
-
-                <Button type="button" className="w-full h-11 gap-2 bg-primary text-primary-foreground" onClick={() => {}}>
-                  <Download className="w-4 h-4" /> Generate Certificate
-                </Button>
-              </CardContent>
-            </Card>
-          )}
-
-          {!hasCompleted && !isMonitoring && (
-            <div className="flex-1 flex flex-col items-center justify-center text-center p-6 border-2 border-dashed border-border rounded-xl bg-muted/10">
-              <MousePointerClick className="w-8 h-8 text-muted-foreground/50 mb-3" />
-              <p className="text-sm text-muted-foreground">Complete a writing session to generate your verification certificate.</p>
-            </div>
-          )}
-        </div>
-
+      </Card>
+      <div className="lg:col-span-4 min-w-0 space-y-4">
+        <Card><CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><Activity className="h-4 w-4 text-primary"/>Session metrics</CardTitle></CardHeader><CardContent className="space-y-3"><dl className="grid grid-cols-2 gap-3">
+          {[['Average WPM',wpm??'—'],['Key events',metrics.keyEvents],['Deletion keys',metrics.deletionKeyEvents],['Observed pauses',metrics.pauses],['Paste events',metrics.pasteEvents],['Final/current words',words]].map(([label,value])=><div key={label} className="rounded-lg border border-border bg-muted/20 p-3"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="mt-1 text-xl font-semibold tabular-nums">{value}</dd></div>)}
+        </dl><p className="text-xs text-muted-foreground">Average WPM includes idle time and pasted text. Pauses count at most once per gap of at least two seconds after an editor key event. Key events are not character counts.</p></CardContent></Card>
+        <Card><CardHeader className="pb-3"><CardTitle className="text-base">{completed?'Session report ready':'Writing session report'}</CardTitle></CardHeader><CardContent className="space-y-3"><p className="text-sm text-muted-foreground">{completed?'Download the measured activity from your completed session. This is a descriptive report, not an authorship certificate.':'Finish a session to download its recorded activity. No verification score is generated.'}</p><Button type="button" className="w-full" disabled={!completed} onClick={downloadReport}><Download className="h-4 w-4 mr-2"/>Download session report</Button></CardContent></Card>
       </div>
     </div>
-  );
+  </div>;
 }

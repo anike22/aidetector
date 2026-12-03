@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/research/education-ai-detection-study",
+      "destination": "/prerender/research/education-ai-detection-study/index.html"
+    },
+    {
       "source": "/citation-verifier",
       "destination": "/prerender/citation-verifier/index.html"
     },
@@ -953,6 +957,11 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/services/growth-marketing",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
       "source": "/prospecting",
       "destination": "/dashboard",
       "permanent": true
@@ -1277,15 +1286,6 @@
     },
     {
       "source": "/essay-template/:path*",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, follow"
-        }
-      ]
-    },
-    {
-      "source": "/services/growth-marketing",
       "headers": [
         {
           "key": "X-Robots-Tag",

@@ -145,7 +145,6 @@ export const navStructure: NavGroup[] = [
         title: 'Agency Services',
         items: [
           { label: 'All Services', href: '/services', icon: Briefcase, desc: 'Explore AI detection, writing and SEO tools' },
-          { label: 'Growth Marketing', href: '/services/growth-marketing', icon: BarChart2, desc: 'Scalable acquisition & retention' },
           { label: 'Website Development', href: '/services/website-development', icon: Code, desc: 'High-converting custom sites' },
         ],
       },
@@ -158,7 +157,6 @@ export const navStructure: NavGroup[] = [
     ],
     items: [
       { label: 'All Services', href: '/services', icon: Briefcase, desc: 'Explore AI detection, writing and SEO tools' },
-      { label: 'Growth Marketing', href: '/services/growth-marketing', icon: BarChart2, desc: 'Scalable acquisition channels' },
       { label: 'Website Development', href: '/services/website-development', icon: Code, desc: 'High-converting custom sites' },
       { label: 'Hire an Expert', href: '/hire-expert', icon: UserIcon, desc: 'Connect with certified specialists' },
     ],
