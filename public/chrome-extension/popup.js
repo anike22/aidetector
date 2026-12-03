@@ -14,6 +14,15 @@ document.addEventListener('DOMContentLoaded', () => {
   const mainUI = document.getElementById('mainUI');
   const btnConnect = document.getElementById('btnConnect');
 
+  const MAX_WORDS = 1200;
+  const wordCount = document.getElementById('wordCount');
+  const countWords = (value) => value.trim() ? value.trim().split(/\s+/).length : 0;
+  const updateWordCount = () => {
+    const count = countWords(inputText.value);
+    wordCount.textContent = count.toLocaleString() + ' / 1,200 words';
+    wordCount.style.color = count > MAX_WORDS ? '#b91c1c' : '#64748b';
+  };
+  inputText.addEventListener('input', updateWordCount);
   let authToken = null;
   const API_URL = 'https://opivtrfgurwndilnbfmm.supabase.co/functions/v1';
 
@@ -25,6 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
       
       if (result.pendingDetection) {
         inputText.value = result.pendingDetection.text;
+        updateWordCount();
         inputText.scrollTop = 0;
         if (result.pendingDetection.title || result.pendingDetection.url) {
           contextArea.textContent = `Source: ${result.pendingDetection.title || result.pendingDetection.url}`;
@@ -33,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         chrome.storage.local.remove('pendingDetection');
         setTimeout(() => {
-          btnDetect.click();
+          (result.pendingDetection.action === 'humanize' ? btnHumanize : btnDetect).click();
         }, 100);
       } else {
         getPageText('getSelectedText');
@@ -54,6 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
         chrome.tabs.sendMessage(tabs[0].id, { action: actionType }, (response) => {
           if (!chrome.runtime.lastError && response && response.text && response.text.trim()) {
             inputText.value = response.text.trim();
+            updateWordCount();
             inputText.scrollTop = 0; // Scroll to top
             
             // Always show context if we auto-extracted
@@ -63,7 +74,9 @@ document.addEventListener('DOMContentLoaded', () => {
               contextArea.style.display = 'block';
             }
           } else if (actionType === 'getPageText') {
-            inputText.value = "No readable text found on this page. Please select text or paste manually.";
+            inputText.value = "";
+            updateWordCount();
+            showError("No readable text found on this page. Please select text or paste manually.", false);
           }
         });
       }
@@ -71,12 +84,13 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   btnGetPageText.addEventListener('click', () => {
-    inputText.value = 'Extracting page text...';
+    inputText.value = '';
+    updateWordCount();
     contextArea.style.display = 'none';
     getPageText('getPageText');
   });
 
-  const showError = (msg) => {
+  const showError = (msg, reconnect = false) => {
     errorBox.replaceChildren();
     const message = document.createElement('div');
     message.textContent = msg || 'Something went wrong. Please try again.';
@@ -90,7 +104,7 @@ document.addEventListener('DOMContentLoaded', () => {
     reconnectButton.addEventListener('click', () => {
       chrome.tabs.create({ url: "https://aidetector.cx/dashboard" });
     });
-    errorBox.appendChild(reconnectButton);
+    if (reconnect) errorBox.appendChild(reconnectButton);
     errorBox.style.display = 'block';
     resultBox.classList.remove('visible');
   };
@@ -124,6 +138,11 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   const processApi = async (action, text) => {
+    resultBox.classList.remove('visible');
+    if (countWords(text) > MAX_WORDS) {
+      showError('Chrome extension checks are limited to 1,200 words. Please shorten your text.');
+      return;
+    }
     if (!text || text.length < 10) {
       errorBox.textContent = 'Please enter at least 10 characters.';
       errorBox.style.display = 'block';
@@ -145,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${authToken}`
         },
-        body: JSON.stringify(action === 'detect' ? { text, type: 'text' } : { 
+        body: JSON.stringify(action === 'detect' ? { text, type: 'text', source: 'chrome-extension' } : { 
           action, 
           text,
           level: '2',
@@ -155,11 +174,16 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       if (!res.ok) {
-        throw new Error(await getApiErrorMessage(res));
+        const error = new Error(await getApiErrorMessage(res));
+        error.reconnect = res.status === 401;
+        throw error;
       }
 
       if (action === 'detect') {
         const data = await res.json();
+        if (data.success !== true || typeof data.aiProbability !== 'number' || !Number.isFinite(data.aiProbability) || data.aiProbability < 0 || data.aiProbability > 100) {
+          throw new Error(data.error || 'AI analysis unavailable. No detection result was generated.');
+        }
         resultTitle.textContent = "AI Detection Score";
         resultText.innerHTML = `<strong>AI Probability:</strong> <span style="font-size: 18px; color: ${data.aiProbability > 50 ? '#ef4444' : '#10b981'};">${data.aiProbability}%</span>`;
         resultBox.classList.add('visible');
@@ -204,7 +228,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
     } catch (err) {
-      showError(err.message);
+      showError(err.message, err.reconnect === true);
     } finally {
       loading.style.display = 'none';
       btnDetect.disabled = false;
