@@ -67,7 +67,7 @@ export default function CreateProspectingProjectPage() {
       toast.success('Project created successfully! Starting AI search...');
       // Simulate small delay for "AI" starting
       setTimeout(() => {
-        navigate(`/prospecting/projects/${data.id}/companies?simulate=true`);
+        navigate('/dashboard');
       }, 1000);
     } catch (err: any) {
       toast.error(err.message || 'Failed to create project');

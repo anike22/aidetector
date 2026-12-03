@@ -148,17 +148,10 @@ export const navStructure: NavGroup[] = [
           { label: 'Website Development', href: '/services/website-development', icon: Code, desc: 'High-converting custom sites' },
         ],
       },
-      {
-        title: 'Audience Solutions',
-        items: [
-          { label: 'Hire an Expert', href: '/hire-expert', icon: UserIcon, desc: 'Certified AI & forensic consultants' },
-        ],
-      },
     ],
     items: [
       { label: 'All Services', href: '/services', icon: Briefcase, desc: 'Explore AI detection, writing and SEO tools' },
       { label: 'Website Development', href: '/services/website-development', icon: Code, desc: 'High-converting custom sites' },
-      { label: 'Hire an Expert', href: '/hire-expert', icon: UserIcon, desc: 'Connect with certified specialists' },
     ],
   },
   {

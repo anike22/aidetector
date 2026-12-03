@@ -107,7 +107,7 @@ export default function CompetitorIntelligencePage() {
             </div>
             <div className="flex gap-2">
               <Button variant="outline" onClick={() => toast.success('Export initiated')} type="button"><FileDown className="mr-2 h-4 w-4" /> Export PDF</Button>
-              <Button onClick={() => navigate('/prospecting/projects/new')}><PlusCircle className="mr-2 h-4 w-4" /> Create Project from Data</Button>
+              <Button onClick={() => navigate('/dashboard')}><PlusCircle className="mr-2 h-4 w-4" /> Back to Dashboard</Button>
             </div>
           </div>
 

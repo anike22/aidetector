@@ -63,7 +63,7 @@ export default function DomainOverviewPage() {
     if (domainInput === domainParam) {
       loadReport(domainInput, true);
     } else {
-      navigate(`/domain-overview?domain=${encodeURIComponent(domainInput)}`);
+      navigate('/seo-assistant');
     }
   };
 

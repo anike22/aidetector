@@ -221,13 +221,6 @@ const PAGE_SECTIONS: { id: string; name: string; icon: any; description: string;
         category: 'Solutions',
         access: 'Public',
       },
-      {
-        title: 'Hire an Expert',
-        url: '/hire-expert',
-        description: 'Connect with certified AI consultants, forensic analysts, and technical SEO architects.',
-        category: 'Solutions',
-        access: 'Public',
-      },
     ],
   },
   {

@@ -128,7 +128,7 @@ for (const source of ['/essay-template/:path*', '/marketplace', '/marketplace/:p
   assert(config.headers.some(h => h.source === source && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value === 'noindex, follow')), `Missing unpublished-route noindex protection: ${source}`);
 }
 
-for (const route of ['/seo-assistant', '/essay-studio/:essayId', '/essay-studio/:essayId/:phase', '/prospecting/projects/:projectId/companies']) {
+for (const route of ['/seo-assistant', '/essay-studio/:essayId', '/essay-studio/:essayId/:phase']) {
   assert(config.rewrites.some(r => r.source === route), `Missing registered application route: ${route}`);
 }
 for (const route of ['/seo-dashboard', '/technical-seo', '/keyword-research', '/link-building']) {
@@ -316,3 +316,48 @@ assert(educationHtml.includes('Evaluating AI Detection in Student Writing') && e
 assert(config.redirects.some(r => r.source === '/services/growth-marketing' && r.destination === '/services' && r.permanent === true), 'Retired Growth Marketing URL must permanently redirect to Services');
 assert(!config.rewrites.some(r => r.source === '/services/growth-marketing'), 'Retired Growth Marketing must not have a rewrite');
 assert(!allSitemapUrls.includes('https://aidetector.cx/services/growth-marketing'), 'Retired Growth Marketing must not appear in sitemaps');
+
+// Retired customer-facing routes must redirect to the approved canonical destination.
+const retiredCustomerRoutes = [
+  [
+    "/hire-expert",
+    "/services"
+  ],
+  [
+    "/domain-overview",
+    "/seo-assistant"
+  ],
+  [
+    "/prospecting/projects/new",
+    "/dashboard"
+  ],
+  [
+    "/prospecting/projects/:projectId/companies",
+    "/dashboard"
+  ],
+  [
+    "/prospecting/companies/:companyId/decision-makers",
+    "/dashboard"
+  ],
+  [
+    "/prospecting/enrichment",
+    "/dashboard"
+  ],
+  [
+    "/prospecting/outreach/new",
+    "/dashboard"
+  ],
+  [
+    "/prospecting/competitor-intelligence",
+    "/dashboard"
+  ],
+  [
+    "/prospecting/premium-finders",
+    "/dashboard"
+  ]
+];
+for (const [source, destination] of retiredCustomerRoutes) {
+  assert(config.redirects.some(r => r.source === source && r.destination === destination && r.permanent === true), 'Missing permanent retirement redirect: ' + source);
+  assert(!config.rewrites.some(r => r.source === source), 'Retired route must not rewrite to the SPA: ' + source);
+  assert(!allSitemapUrls.includes('https://aidetector.cx' + source), 'Retired customer route must not appear in sitemap: ' + source);
+}

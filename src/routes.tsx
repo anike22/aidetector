@@ -86,19 +86,11 @@ const HumanizerHistoryPage = lazy(() => import('./pages/humanizer/HumanizerHisto
 const HumanizerQualityPage = lazy(() => import('./pages/admin/HumanizerQualityPage'));
 
 // Document Intelligence
-const CreateProspectingProjectPage = lazy(() => import('./pages/prospecting/CreateProspectingProjectPage'));
-const CompanySearchResultsPage = lazy(() => import('./pages/prospecting/CompanySearchResultsPage'));
-const DecisionMakerProfilesPage = lazy(() => import('./pages/prospecting/DecisionMakerProfilesPage'));
-const LeadEnrichmentPage = lazy(() => import('./pages/prospecting/LeadEnrichmentPage'));
-const OutreachGeneratorPage = lazy(() => import('./pages/prospecting/OutreachGeneratorPage'));
-const CompetitorIntelligencePage = lazy(() => import('./pages/prospecting/CompetitorIntelligencePage'));
-const PremiumFindersPage = lazy(() => import('./pages/prospecting/PremiumFindersPage'));
 
 // Business Expansion
 import FeatureGate from '@/components/auth/FeatureGate';
 import RouteErrorBoundary from '@/components/RouteErrorBoundary';
 const ServicesOverviewPage = lazy(() => import('./pages/services/ServicesOverviewPage'));
-const HireExpertPage = lazy(() => import('./pages/experts/HireExpertPage'));
 const WebsiteDevelopmentPage = lazy(() => import('./pages/services/WebsiteDevelopmentPage'));
 const WebsiteDevRequestPage = lazy(() => import('./pages/services/WebsiteDevRequestPage'));
 const BookMeetingPage = lazy(() => import('./pages/services/BookMeetingPage'));
@@ -177,7 +169,6 @@ const EssayTemplatePage = lazy(() => import('./pages/essay-studio/EssayTemplateP
 const ArchivedEssaysPage = lazy(() => import('./pages/essay-studio/ArchivedEssaysPage'));
 
 // SEO Intelligence Suite
-const DomainOverviewPage = lazy(() => import('./pages/seo/DomainOverviewPage'));
 const SEOProjectsPage = lazy(() => import('./pages/seo/SEOProjectsPage'));
 const AEOOptimizerPage = lazy(() => import('./pages/seo/AEOOptimizerPage'));
 const ContentStrategyPage = lazy(() => import('./pages/seo/ContentStrategyPage'));
@@ -904,7 +895,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'Domain Overview',
     path: '/domain-overview',
-    element: <FeatureGate featureSlug="domain-overview"><MainLayout><DomainOverviewPage /></MainLayout></FeatureGate>,
+    element: <Navigate to="/seo-assistant" replace />,
     public: true,
   },
   {
@@ -970,37 +961,37 @@ export const routes: RouteConfig[] = [
   {
     name: 'Create Prospecting Project',
     path: '/prospecting/projects/new',
-    element: <MainLayout><CreateProspectingProjectPage /></MainLayout>,
+    element: <Navigate to="/dashboard" replace />,
     public: true,
   },
   {
     name: 'Companies Search Results',
     path: '/prospecting/projects/:projectId/companies',
-    element: <MainLayout><CompanySearchResultsPage /></MainLayout>,
+    element: <Navigate to="/dashboard" replace />,
     public: true,
   },
   {
     name: 'Decision Makers',
     path: '/prospecting/companies/:companyId/decision-makers',
-    element: <MainLayout><DecisionMakerProfilesPage /></MainLayout>,
+    element: <Navigate to="/dashboard" replace />,
     public: true,
   },
   {
     name: 'Lead Enrichment',
     path: '/prospecting/enrichment',
-    element: <MainLayout><LeadEnrichmentPage /></MainLayout>,
+    element: <Navigate to="/dashboard" replace />,
     public: true,
   },
   {
     name: 'Generate Outreach',
     path: '/prospecting/outreach/new',
-    element: <MainLayout><OutreachGeneratorPage /></MainLayout>,
+    element: <Navigate to="/dashboard" replace />,
     public: true,
   },
   {
     name: 'Competitor Intelligence',
     path: '/prospecting/competitor-intelligence',
-    element: <MainLayout><CompetitorIntelligencePage /></MainLayout>,
+    element: <Navigate to="/dashboard" replace />,
     public: true,
   },
   {
@@ -1012,7 +1003,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'Premium Finders',
     path: '/prospecting/premium-finders',
-    element: <MainLayout><PremiumFindersPage /></MainLayout>,
+    element: <Navigate to="/dashboard" replace />,
     public: true,
   },
 
@@ -1110,7 +1101,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'Hire an Expert',
     path: '/hire-expert',
-    element: <FeatureGate featureSlug="hire-expert"><MainLayout><HireExpertPage /></MainLayout></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {

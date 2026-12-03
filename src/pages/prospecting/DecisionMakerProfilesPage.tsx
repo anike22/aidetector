@@ -201,8 +201,8 @@ export default function DecisionMakerProfilesPage() {
               </CardContent>
               <CardFooter className="pt-4 border-t border-border mt-auto shrink-0 flex gap-2 flex-wrap">
                 <Button className="flex-1 min-w-[120px]" asChild>
-                  <Link to={`/prospecting/outreach/new?dm=${dm.id}`}>
-                    <MessageSquareText className="mr-2 h-4 w-4" /> Generate Outreach
+                  <Link to="/dashboard">
+                    <MessageSquareText className="mr-2 h-4 w-4" /> Back to Dashboard
                   </Link>
                 </Button>
               </CardFooter>

@@ -322,8 +322,8 @@ export default function CompanySearchResultsPage() {
                       </TableCell>
                       <TableCell className="text-right whitespace-nowrap">
                         <Button size="sm" variant="ghost" className="text-primary hover:bg-primary/10" asChild>
-                          <Link to={`/prospecting/companies/${company.id}/decision-makers`}>
-                            <Users className="h-4 w-4 mr-2" /> Decision Makers
+                          <Link to="/dashboard">
+                            <Users className="h-4 w-4 mr-2" /> Back to Dashboard
                           </Link>
                         </Button>
                       </TableCell>

@@ -83,8 +83,8 @@ export default function ProspectingDashboardPage() {
           <p className="text-muted-foreground">Find high-quality leads, identify decision makers, and grow your business with AI-powered prospecting.</p>
         </div>
         <Button asChild>
-          <Link to="/prospecting/projects/new">
-            <Plus className="mr-2 h-4 w-4" /> Create New Project
+          <Link to="/dashboard">
+            <Plus className="mr-2 h-4 w-4" /> Back to Dashboard
           </Link>
         </Button>
       </div>
@@ -116,7 +116,7 @@ export default function ProspectingDashboardPage() {
           </p>
           {!searchQuery && (
             <Button asChild>
-              <Link to="/prospecting/projects/new">Create Your First Project</Link>
+              <Link to="/dashboard">Back to Dashboard</Link>
             </Button>
           )}
         </div>
@@ -126,7 +126,7 @@ export default function ProspectingDashboardPage() {
             <Card 
               key={project.id} 
               className="cursor-pointer hover:border-primary/50 transition-colors flex flex-col h-full"
-              onClick={() => navigate(`/prospecting/projects/${project.id}/companies`)}
+              onClick={() => navigate('/dashboard')}
             >
               <CardHeader className="pb-4">
                 <div className="flex justify-between items-start">

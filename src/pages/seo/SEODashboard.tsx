@@ -50,7 +50,7 @@ export default function SEODashboard() {
     }
     
     // We can just navigate to the domain overview page and let it handle the analysis/fetching
-    navigate(`/domain-overview?domain=${encodeURIComponent(domainToAnalyze)}`);
+    navigate('/seo-assistant');
   };
 
   // Safe getter for report summary data (the edge function saves random scores here)
@@ -233,7 +233,7 @@ export default function SEODashboard() {
                         {report.status}
                       </Badge>
                       <Button variant="ghost" size="icon" asChild>
-                        <Link to={`/domain-overview?domain=${encodeURIComponent(report.domain)}`}>
+                        <Link to="/seo-assistant" aria-label="Open SEO Assistant">
                           <Eye className="h-4 w-4" />
                         </Link>
                       </Button>

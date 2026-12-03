@@ -473,10 +473,6 @@
       "destination": "/app-shell.html"
     },
     {
-      "source": "/domain-overview",
-      "destination": "/app-shell.html"
-    },
-    {
       "source": "/embed",
       "destination": "/prerender/embed/index.html"
     },
@@ -571,10 +567,6 @@
     {
       "source": "/guides/words-that-trigger-ai-detection",
       "destination": "/prerender/guides/words-that-trigger-ai-detection/index.html"
-    },
-    {
-      "source": "/hire-expert",
-      "destination": "/app-shell.html"
     },
     {
       "source": "/humanizer",
@@ -674,34 +666,6 @@
     },
     {
       "source": "/promo",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/prospecting/companies/:companyId/decision-makers",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/prospecting/competitor-intelligence",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/prospecting/enrichment",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/prospecting/outreach/new",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/prospecting/premium-finders",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/prospecting/projects/:projectId/companies",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/prospecting/projects/new",
       "destination": "/app-shell.html"
     },
     {
@@ -956,6 +920,51 @@
   "buildCommand": "npm run build:production",
   "outputDirectory": "dist",
   "redirects": [
+    {
+      "source": "/hire-expert",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/domain-overview",
+      "destination": "/seo-assistant",
+      "permanent": true
+    },
+    {
+      "source": "/prospecting/projects/new",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/prospecting/projects/:projectId/companies",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/prospecting/companies/:companyId/decision-makers",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/prospecting/enrichment",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/prospecting/outreach/new",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/prospecting/competitor-intelligence",
+      "destination": "/dashboard",
+      "permanent": true
+    },
+    {
+      "source": "/prospecting/premium-finders",
+      "destination": "/dashboard",
+      "permanent": true
+    },
     {
       "source": "/services/growth-marketing",
       "destination": "/services",
