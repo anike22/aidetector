@@ -222,7 +222,6 @@ const sidebarItems = [
   { label: 'Author Profile & Attestation', href: '/authorship/profile', icon: Shield },
   { label: 'Verified Authorship Dashboard', href: '/authorship/dashboard', icon: Shield },
   { label: 'Detector Reports', href: '#reports', icon: FileText, featureSlug: 'detector' },
-  { label: 'Prospecting Projects', href: '#prospecting', icon: Target },
   { label: 'Saved Tools', href: '#tools', icon: Bookmark, featureSlug: 'tools' },
   { label: 'Community Activity', href: '#activity', icon: MessageSquare, featureSlug: 'community' },
   { label: 'Content Studio', href: '#content-studio', icon: PenSquare, featureSlug: 'content-studio' },
@@ -240,7 +239,7 @@ const sidebarItems = [
 const MODE_ICONS: Record<string, typeof FileText> = { image: ImageIcon, video: Video, deepfake: ScanFace };
 const MODE_LABELS: Record<string, string> = { image: 'Image', video: 'Video', deepfake: 'Deepfake' };
 
-type DashboardSection = 'overview' | 'reports' | 'prospecting' | 'tools' | 'activity' | 'content-studio' | 'seo-assistant' | 'bookmarks' | 'purchases' | 'team-credits' | 'subscription' | 'settings' | 'my-products' | 'api-keys';
+type DashboardSection = 'overview' | 'reports' | 'tools' | 'activity' | 'content-studio' | 'seo-assistant' | 'bookmarks' | 'purchases' | 'team-credits' | 'subscription' | 'settings' | 'my-products' | 'api-keys';
 
 function DashboardSidebar({ active, onNavigate, disabledFeatures = [] }: { active: DashboardSection; onNavigate: (section: DashboardSection) => void; disabledFeatures?: string[] }) {
   return (
@@ -346,7 +345,7 @@ export default function DashboardPage() {
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);
     const tabParam = searchParams.get('tab');
-    if (tabParam && ['overview', 'reports', 'prospecting', 'tools', 'activity', 'content-studio', 'seo-assistant', 'bookmarks', 'purchases', 'subscription', 'settings', 'my-products', 'api-keys'].includes(tabParam)) {
+    if (tabParam && ['overview', 'reports', 'tools', 'activity', 'content-studio', 'seo-assistant', 'bookmarks', 'purchases', 'subscription', 'settings', 'my-products', 'api-keys'].includes(tabParam)) {
       setActiveSection(tabParam as DashboardSection);
     }
   }, []);
@@ -945,20 +944,6 @@ export default function DashboardPage() {
               </div>
             )}
 
-            {activeSection === 'prospecting' && (
-              <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <div className="flex justify-between items-center bg-card border border-border rounded-lg p-6">
-                  <div>
-                    <h3 className="font-semibold text-lg mb-1">Access AI Prospecting</h3>
-                    <p className="text-sm text-muted-foreground">Go to the dedicated prospecting dashboard to manage leads.</p>
-                  </div>
-                  <Button asChild>
-                    <Link to="/prospecting">Go to Dashboard</Link>
-                  </Button>
-                </div>
-              </div>
-            )}
-            
             {/* ─── API KEYS PANEL ─── */}
             {activeSection === 'api-keys' && <APIKeysPanel />}
 

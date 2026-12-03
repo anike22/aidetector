@@ -86,7 +86,6 @@ const HumanizerHistoryPage = lazy(() => import('./pages/humanizer/HumanizerHisto
 const HumanizerQualityPage = lazy(() => import('./pages/admin/HumanizerQualityPage'));
 
 // Document Intelligence
-const ProspectingDashboardPage = lazy(() => import('./pages/prospecting/ProspectingDashboardPage'));
 const CreateProspectingProjectPage = lazy(() => import('./pages/prospecting/CreateProspectingProjectPage'));
 const CompanySearchResultsPage = lazy(() => import('./pages/prospecting/CompanySearchResultsPage'));
 const DecisionMakerProfilesPage = lazy(() => import('./pages/prospecting/DecisionMakerProfilesPage'));
@@ -966,7 +965,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'AI Business Growth Intelligence',
     path: '/prospecting',
-    element: <MainLayout><ProspectingDashboardPage /></MainLayout>,
+    element: <Navigate to="/dashboard" replace />,
     public: true,
   },
   {

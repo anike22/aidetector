@@ -673,10 +673,6 @@
       "destination": "/app-shell.html"
     },
     {
-      "source": "/prospecting",
-      "destination": "/app-shell.html"
-    },
-    {
       "source": "/prospecting/companies/:companyId/decision-makers",
       "destination": "/app-shell.html"
     },
@@ -956,6 +952,11 @@
   "buildCommand": "npm run build:production",
   "outputDirectory": "dist",
   "redirects": [
+    {
+      "source": "/prospecting",
+      "destination": "/dashboard",
+      "permanent": true
+    },
     {
       "source": "/seo-dashboard",
       "destination": "/seo-assistant",

@@ -196,8 +196,8 @@ export default function CompanySearchResultsPage() {
 
   return (
     <div className="container mx-auto py-8">
-      <Button variant="ghost" onClick={() => navigate('/prospecting')} className="mb-6">
-        <ArrowLeft className="mr-2 h-4 w-4" /> Back to Projects
+      <Button variant="ghost" onClick={() => navigate('/dashboard')} className="mb-6">
+        <ArrowLeft className="mr-2 h-4 w-4" /> Back to Dashboard
       </Button>
 
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
