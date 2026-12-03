@@ -223,15 +223,13 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
 
       {/* EXPLORE MORE TOOLS */}
       <section>
-        <h2 className="text-lg font-bold text-navy mb-4">Explore Premium Tools</h2>
+        <h2 className="text-lg font-bold text-navy mb-4">Explore More Tools</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
-            { name: 'AI Video Detector', icon: Video, desc: 'Detect deepfakes and AI video content', locked: !isPaid && !isAdmin, link: '/detector' },
-            { name: 'Deepfake Image', icon: ImageIcon, desc: 'Analyze images for AI manipulation', locked: !isPaid && !isAdmin, link: '/detector' },
-            { name: 'AI Voice Detector', icon: Mic, desc: 'Scan audio for synthetic voices', locked: !isPaid && !isAdmin, link: '/detector' },
-            { name: 'Writing Monitor', icon: Monitor, desc: 'Real-time writing analysis', locked: !isPaid && !isAdmin, link: '/detector' },
-            { name: 'Chrome Extension', icon: Chrome, desc: 'Detect AI anywhere on the web', locked: false, link: '/chrome-extension' },
-            { name: 'WordPress Plugin', icon: LayoutTemplate, desc: 'Integrate tools into your blog', locked: false, link: '/wordpress-plugin' },
+            { name: 'AI Video Detector', icon: Video, desc: 'Detect deepfakes and AI video content', locked: false, link: '/ai-video-detector' },
+            { name: 'Deepfake Image', icon: ImageIcon, desc: 'Analyze images for AI manipulation', locked: !isPaid && !isAdmin, link: '/detector?tab=deepfake-image' },
+            { name: 'AI Voice Detector', icon: Mic, desc: 'Scan audio for synthetic voices', locked: !isPaid && !isAdmin, link: '/detector?tab=voice' },
+            { name: 'Writing Monitor', icon: Monitor, desc: 'Real-time writing analysis', locked: !isPaid && !isAdmin, link: '/detector?tab=monitor' },
           ].map((tool, i) => {
             const Icon = tool.icon;
             return (
@@ -389,7 +387,7 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
               </CardHeader>
               <CardContent className="p-4 pt-2">
                 <ul className="space-y-2 mb-4">
-                  {['Unlimited Humanizations', 'AI Video & Voice Detector', 'Full SEO Suite', 'Chrome Extension & Plugin'].map((b, i) => (
+                  {['Unlimited Humanizations', 'AI Video & Voice Detector', 'Full SEO Suite'].map((b, i) => (
                     <li key={i} className="flex items-center gap-2 text-sm text-foreground/80">
                       <CheckCircle2 className="w-4 h-4 text-success shrink-0" /> {b}
                     </li>
@@ -421,6 +419,8 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
           </Card>
 
           {/* INTEGRATIONS */}
+          <section aria-label="Integrations">
+            <h3 className="text-sm font-bold text-navy mb-3">Integrations</h3>
           <div className="grid grid-cols-2 gap-4">
             <Card className="hover:border-primary/50 transition-colors cursor-pointer shadow-premium border-border/50 rounded-2xl bg-card" onClick={() => navigate('/chrome-extension')}>
               <CardContent className="p-4 text-center">
@@ -431,10 +431,11 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
             <Card className="hover:border-primary/50 transition-colors cursor-pointer shadow-premium border-border/50 rounded-2xl bg-card" onClick={() => navigate('/wordpress-plugin')}>
               <CardContent className="p-4 text-center">
                 <LayoutTemplate className="w-8 h-8 text-primary mx-auto mb-2" />
-                <h4 className="text-sm font-semibold">WP Plugin</h4>
+                <h4 className="text-sm font-semibold">WordPress Plugin</h4>
               </CardContent>
             </Card>
           </div>
+          </section>
 
           {/* SUPPORT */}
           <Card className="shadow-premium border-border/50 rounded-2xl bg-card">
