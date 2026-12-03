@@ -11,7 +11,6 @@ import { NextBestActionCard } from '@/components/lifecycle/NextBestActionCard';
 import { ActivationChecklistWidget } from '@/components/lifecycle/ActivationChecklistWidget';
 import { LifecycleStageBadge } from '@/components/lifecycle/LifecycleStageBadge';
 import { useLifecycle } from '@/contexts/LifecycleContext';
-// usageStats retained for future dashboard enhancements
 import { 
   Bot, Wand2, Search, FileText, LayoutTemplate, Monitor,
   Video, Image as ImageIcon, Mic, Edit3, Chrome, Settings,
@@ -28,12 +27,15 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
   const navigate = useNavigate();
   const { summary: billingSummary } = useEntitlement('ai_detector');
   
-  const [stats, setStats] = useState({
-    humanizations: 0,
-    detectorChecks: 0,
-    documents: 0,
-    seoReports: 0
-  });
+  const [usageStats, setUsageStats] = useState<{
+    userId: string;
+    detectorChecks: number | null;
+    humanizations: number | null;
+    seoReports: number | null;
+  } | null>(null);
+  const stats = usageStats?.userId === user?.id ? usageStats : null;
+  const formatCount = (value: number | null | undefined) =>
+    value == null ? '—' : value.toLocaleString();
   
   const [activities, setActivities] = useState<any[]>([]);
   const reports = loadReports();
@@ -51,12 +53,45 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
         if (data) setActivities(data);
       });
       
-    // Load Usage Stats
-    supabase.from('humanizer_usage').select('used_count').eq('user_id', user.id).maybeSingle().then(({data}) => {
-      if (data) setStats(s => ({ ...s, humanizations: data.used_count }));
-    });
-    
   }, [user]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    const userId = user.id;
+    let active = true;
+    let requestId = 0;
+    const countCommitted = async (features: string[]) => {
+      try {
+        const { count, error } = await supabase.from('credit_reservations')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', userId)
+          .eq('status', 'committed')
+          .in('feature_slug', features);
+        return error ? null : count;
+      } catch {
+        return null;
+      }
+    };
+    const refresh = async () => {
+      const currentRequest = ++requestId;
+      const [detectorChecks, humanizations, seoReports] = await Promise.all([
+        countCommitted(['ai_detector', 'text_detect_balanced', 'text_detect_aggressive']),
+        countCommitted(['ai_humanizer', 'humanizer_rewrite']),
+        countCommitted(['seo_assistant']),
+      ]);
+      if (active && currentRequest === requestId) {
+        setUsageStats({ userId, detectorChecks, humanizations, seoReports });
+      }
+    };
+    void refresh();
+    window.addEventListener('usage-updated', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      active = false;
+      window.removeEventListener('usage-updated', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [user?.id]);
 
   const displayName = profile?.full_name || user?.email?.split('@')[0] || 'User';
   const firstName = displayName.split(' ')[0];
@@ -65,9 +100,9 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
   const isAdmin = profile?.role === 'admin';
 
   // Calculate checklist progress
-  const checksComplete = activities.some(a => a.tool_used === 'detector');
-  const humanizeComplete = activities.some(a => a.tool_used === 'humanizer');
-  const seoComplete = activities.some(a => a.tool_used === 'seo');
+  const checksComplete = (stats?.detectorChecks ?? 0) > 0 || activities.some(a => a.tool_used === 'detector');
+  const humanizeComplete = (stats?.humanizations ?? 0) > 0 || activities.some(a => a.tool_used === 'humanizer');
+  const seoComplete = (stats?.seoReports ?? 0) > 0 || activities.some(a => a.tool_used === 'seo');
   const reportComplete = reports.length > 0;
   const profileComplete = !!profile?.full_name;
   
@@ -166,7 +201,7 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
               </div>
               <div>
                 <h3 className="font-semibold text-navy">Humanizer</h3>
-                <p className="text-xs text-muted-foreground mt-1">Bypass AI detectors</p>
+                <p className="text-xs text-muted-foreground mt-1">Improve clarity, flow and natural phrasing</p>
               </div>
             </CardContent>
           </Card>
@@ -226,6 +261,7 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
         <h2 className="text-lg font-bold text-navy mb-4">Explore More Tools</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {[
+            { name: 'AI Image Detector', icon: ImageIcon, desc: 'Analyze images for AI-generated content', locked: false, link: '/ai-image-detector' },
             { name: 'AI Video Detector', icon: Video, desc: 'Detect deepfakes and AI video content', locked: false, link: '/ai-video-detector' },
             { name: 'Deepfake Image', icon: ImageIcon, desc: 'Analyze images for AI manipulation', locked: !isPaid && !isAdmin, link: '/detector?tab=deepfake-image' },
             { name: 'AI Voice Detector', icon: Mic, desc: 'Scan audio for synthetic voices', locked: !isPaid && !isAdmin, link: '/detector?tab=voice' },
@@ -239,7 +275,7 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
                     <div className="w-8 h-8 bg-muted rounded-md flex items-center justify-center">
                       <Icon className="w-4 h-4 text-foreground/70" />
                     </div>
-                    {tool.locked && <Badge variant="outline" className="text-[10px] uppercase text-muted-foreground">Pro</Badge>}
+                    {tool.locked && <Badge variant="outline" className="text-[10px] uppercase text-muted-foreground">Paid plan</Badge>}
                   </div>
                   <CardTitle className="text-base mt-3">{tool.name}</CardTitle>
                   <CardDescription className="text-xs">{tool.desc}</CardDescription>
@@ -247,7 +283,7 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
                 <div className="flex-1" />
                 <CardFooter className="p-4 pt-0">
                   {tool.locked ? (
-                    <Button variant="outline" className="w-full h-8 text-xs" onClick={() => navigate('/pricing')}>Unlock Pro</Button>
+                    <Button variant="outline" className="w-full h-8 text-xs" onClick={() => navigate('/pricing')}>View Plans</Button>
                   ) : (
                     <Button variant="ghost" className="w-full h-8 text-xs text-primary hover:bg-primary/10" onClick={() => navigate(tool.link)}>Launch Tool <ArrowRight className="w-3 h-3 ml-2" /></Button>
                   )}
@@ -268,19 +304,20 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
           <Card className="shadow-premium border-border/50 rounded-2xl bg-card">
             <CardHeader className="pb-3 border-b">
               <CardTitle className="text-base font-semibold">Usage Overview</CardTitle>
+              <CardDescription>Recorded completed operations for your account. A dash means data is loading or unavailable.</CardDescription>
             </CardHeader>
             <CardContent className="p-4 grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="flex flex-col p-3 bg-muted/50 rounded-lg">
-                <span className="text-xs text-muted-foreground mb-1">AI Checks</span>
-                <span className="text-2xl font-bold text-navy">{stats.detectorChecks}</span>
+                <span className="text-xs text-muted-foreground mb-1">AI Text Checks</span>
+                <span className="text-2xl font-bold text-navy">{formatCount(stats?.detectorChecks)}</span>
               </div>
               <div className="flex flex-col p-3 bg-muted/50 rounded-lg">
                 <span className="text-xs text-muted-foreground mb-1">Humanizations</span>
-                <span className="text-2xl font-bold text-navy">{stats.humanizations}</span>
+                <span className="text-2xl font-bold text-navy">{formatCount(stats?.humanizations)}</span>
               </div>
               <div className="flex flex-col p-3 bg-muted/50 rounded-lg">
-                <span className="text-xs text-muted-foreground mb-1">SEO Reports</span>
-                <span className="text-2xl font-bold text-navy">{stats.seoReports}</span>
+                <span className="text-xs text-muted-foreground mb-1">SEO Assistant Analyses</span>
+                <span className="text-2xl font-bold text-navy">{formatCount(stats?.seoReports)}</span>
               </div>
               <div className="flex flex-col p-3 bg-muted/50 rounded-lg">
                 <span className="text-xs text-muted-foreground mb-1">Saved Reports</span>
@@ -383,11 +420,11 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
             <Card className="border-primary shadow-premium bg-gradient-to-br from-card to-primary/5">
               <CardHeader className="pb-2">
                 <CardTitle className="text-base font-bold text-primary">Unlock Premium Features</CardTitle>
-                <CardDescription>Upgrade to get unlimited access.</CardDescription>
+                <CardDescription>Choose a plan with monthly credits and the features you need.</CardDescription>
               </CardHeader>
               <CardContent className="p-4 pt-2">
                 <ul className="space-y-2 mb-4">
-                  {['Unlimited Humanizations', 'AI Video & Voice Detector', 'Full SEO Suite'].map((b, i) => (
+                  {['Humanizer with plan credits', 'Advanced detection tools on eligible plans', 'SEO Assistant on eligible plans'].map((b, i) => (
                     <li key={i} className="flex items-center gap-2 text-sm text-foreground/80">
                       <CheckCircle2 className="w-4 h-4 text-success shrink-0" /> {b}
                     </li>

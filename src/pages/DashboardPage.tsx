@@ -45,10 +45,43 @@ function APIKeysPanel() {
   const [newKeyName, setNewKeyName] = useState('My API Key');
   const [loading, setLoading] = useState(true);
   const [visibleKeys, setVisibleKeys] = useState<Record<string, boolean>>({});
+  const [monthlyApiUsage, setMonthlyApiUsage] = useState<{ userId: string; count: number | null } | null>(null);
+  const apiCalls = monthlyApiUsage?.userId === user?.id ? monthlyApiUsage?.count : null;
 
   useEffect(() => {
     if (user) fetchKeys();
   }, [user]);
+
+  useEffect(() => {
+    if (!user?.id) return;
+    const userId = user.id;
+    let active = true;
+    let requestId = 0;
+    const refreshUsage = async () => {
+      const currentRequest = ++requestId;
+      const now = new Date();
+      const monthStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+      let total: number | null = null;
+      try {
+        const { count, error } = await supabase.from('api_usage_logs')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', userId)
+          .gte('created_at', monthStart);
+        if (!error) total = count;
+      } catch {
+        // Display unavailable rather than a fabricated zero.
+      }
+      if (active && currentRequest === requestId) {
+        setMonthlyApiUsage({ userId, count: total });
+      }
+    };
+    void refreshUsage();
+    window.addEventListener('focus', refreshUsage);
+    return () => {
+      active = false;
+      window.removeEventListener('focus', refreshUsage);
+    };
+  }, [user?.id]);
 
   const fetchKeys = async () => {
     try {
@@ -166,7 +199,8 @@ function APIKeysPanel() {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">API Calls This Month</p>
-              <p className="text-xl font-bold text-navy">0 <span className="text-sm font-normal text-muted-foreground">/ 5,000</span></p>
+              <p className="text-xl font-bold text-navy">{apiCalls == null ? '—' : apiCalls.toLocaleString()}</p>
+              <p className="text-xs text-muted-foreground">Recorded requests this UTC calendar month{apiCalls == null ? ' · Loading or unavailable' : ''}</p>
             </div>
           </CardContent>
         </Card>
