@@ -319,6 +319,15 @@ assert(!allSitemapUrls.includes('https://aidetector.cx/services/growth-marketing
 
 // Retired customer-facing routes must redirect to the approved canonical destination.
 const retiredCustomerRoutes = [
+  ['/services/website-development', '/services'],
+  ['/services/seo-website-design', '/services'],
+  ['/services/ecommerce-website-development', '/services'],
+  ['/services/landing-page-design', '/services'],
+  ['/services/website-development/book-meeting', '/services'],
+  ['/services/business-website-design', '/services'],
+  ['/services/custom-website-development', '/services'],
+  ['/services/website-development/request', '/services'],
+  ['/content-strategy', '/seo-assistant'],
   [
     "/hire-expert",
     "/services"

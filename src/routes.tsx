@@ -91,9 +91,6 @@ const HumanizerQualityPage = lazy(() => import('./pages/admin/HumanizerQualityPa
 import FeatureGate from '@/components/auth/FeatureGate';
 import RouteErrorBoundary from '@/components/RouteErrorBoundary';
 const ServicesOverviewPage = lazy(() => import('./pages/services/ServicesOverviewPage'));
-const WebsiteDevelopmentPage = lazy(() => import('./pages/services/WebsiteDevelopmentPage'));
-const WebsiteDevRequestPage = lazy(() => import('./pages/services/WebsiteDevRequestPage'));
-const BookMeetingPage = lazy(() => import('./pages/services/BookMeetingPage'));
 const ChromeExtensionPage = lazy(() => import('./pages/integrations/ChromeExtensionPage'));
 const WordPressPluginPage = lazy(() => import('./pages/integrations/WordPressPluginPage'));
 const CaseStudiesPage = lazy(() => import('./pages/case-studies/CaseStudiesPage'));
@@ -173,7 +170,6 @@ const ArchivedEssaysPage = lazy(() => import('./pages/essay-studio/ArchivedEssay
 // SEO Intelligence Suite
 const SEOProjectsPage = lazy(() => import('./pages/seo/SEOProjectsPage'));
 const AEOOptimizerPage = lazy(() => import('./pages/seo/AEOOptimizerPage'));
-const ContentStrategyPage = lazy(() => import('./pages/seo/ContentStrategyPage'));
 
 // Video Detection Research & SEO Case Studies
 import { WhyTikTokFlaggedMyRealVideoPage } from './pages/blog/WhyTikTokFlaggedMyRealVideoPage';
@@ -933,7 +929,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'Content Strategy',
     path: '/content-strategy',
-    element: <FeatureGate featureSlug="content-strategy"><MainLayout><ContentStrategyPage /></MainLayout></FeatureGate>,
+    element: <Navigate to="/seo-assistant" replace />,
     public: true,
   },
   {
@@ -1055,49 +1051,49 @@ export const routes: RouteConfig[] = [
   {
     name: 'Website Development',
     path: '/services/website-development',
-    element: <FeatureGate featureSlug="website-development"><WebsiteDevelopmentPage /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
     name: 'Business Website Design',
     path: '/services/business-website-design',
-    element: <FeatureGate featureSlug="website-development"><WebsiteDevelopmentPage title="Business Website Design" seoKeyword="Business Website Design" /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
     name: 'SEO Website Design',
     path: '/services/seo-website-design',
-    element: <FeatureGate featureSlug="website-development"><WebsiteDevelopmentPage title="SEO Website Design" seoKeyword="SEO Website Design" /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
     name: 'Custom Website Development',
     path: '/services/custom-website-development',
-    element: <FeatureGate featureSlug="website-development"><WebsiteDevelopmentPage title="Custom Website Development" seoKeyword="Custom Website Development" /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
     name: 'E-commerce Website Development',
     path: '/services/ecommerce-website-development',
-    element: <FeatureGate featureSlug="website-development"><WebsiteDevelopmentPage title="E-commerce Website Development" seoKeyword="E-commerce Website Development" /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
     name: 'Landing Page Design',
     path: '/services/landing-page-design',
-    element: <FeatureGate featureSlug="website-development"><WebsiteDevelopmentPage title="Landing Page Design" seoKeyword="Landing Page Design" /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
     name: 'Website Dev Request',
     path: '/services/website-development/request',
-    element: <FeatureGate featureSlug="website-development"><WebsiteDevRequestPage /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
     name: 'Book a Meeting',
     path: '/services/website-development/book-meeting',
-    element: <FeatureGate featureSlug="website-development"><BookMeetingPage /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {

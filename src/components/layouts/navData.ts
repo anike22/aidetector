@@ -146,14 +146,12 @@ export const navStructure: NavGroup[] = [
         items: [
           { label: 'All Services', href: '/services', icon: Briefcase, desc: 'Explore AI detection, writing and SEO tools' },
           { label: 'AI Detection for Organizations', href: '/organizations', icon: Building2, desc: 'Content integrity for teams and institutions' },
-          { label: 'Website Development', href: '/services/website-development', icon: Code, desc: 'High-converting custom sites' },
         ],
       },
     ],
     items: [
       { label: 'All Services', href: '/services', icon: Briefcase, desc: 'Explore AI detection, writing and SEO tools' },
           { label: 'AI Detection for Organizations', href: '/organizations', icon: Building2, desc: 'Content integrity for teams and institutions' },
-      { label: 'Website Development', href: '/services/website-development', icon: Code, desc: 'High-converting custom sites' },
     ],
   },
   {

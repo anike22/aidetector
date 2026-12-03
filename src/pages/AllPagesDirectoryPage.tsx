@@ -208,13 +208,6 @@ const PAGE_SECTIONS: { id: string; name: string; icon: any; description: string;
         access: 'Public',
       },
       {
-        title: 'Website Development Services',
-        url: '/services/website-development',
-        description: 'Custom React, Next.js, and headless web engineering with built-in speed and SEO.',
-        category: 'Solutions',
-        access: 'Public',
-      },
-      {
         title: 'Case Studies',
         url: '/case-studies',
         description: 'Real client results and ROI metrics across SEO, AI integration, and content humanization.',
