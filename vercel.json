@@ -614,6 +614,10 @@
     },
     {
       "source": "/organizations",
+      "destination": "/prerender/organizations/index.html"
+    },
+    {
+      "source": "/organizations/manage",
       "destination": "/app-shell.html"
     },
     {
@@ -1186,15 +1190,6 @@
       ]
     },
     {
-      "source": "/organizations/:path*",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, follow"
-        }
-      ]
-    },
-    {
       "source": "/workspaces/:path*",
       "headers": [
         {
@@ -1313,6 +1308,33 @@
     },
     {
       "source": "/marketplace/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/organizations/manage",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/organizations/:orgId",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/organizations/:orgId/:path*",
       "headers": [
         {
           "key": "X-Robots-Tag",

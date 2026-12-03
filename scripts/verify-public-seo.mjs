@@ -361,3 +361,17 @@ for (const [source, destination] of retiredCustomerRoutes) {
   assert(!config.rewrites.some(r => r.source === source), 'Retired route must not rewrite to the SPA: ' + source);
   assert(!allSitemapUrls.includes('https://aidetector.cx' + source), 'Retired customer route must not appear in sitemap: ' + source);
 }
+
+ 
+// Public organization guide and private management must remain separate.
+assert(urls.includes('https://aidetector.cx/organizations'), 'Organizations public landing missing from sitemap');
+assert(!allSitemapUrls.some(url => new URL(url).pathname.startsWith('/organizations/')), 'Private organization route in sitemap');
+assert(config.rewrites.some(r => r.source === '/organizations' && r.destination === '/prerender/organizations/index.html'), 'Organizations landing missing dedicated prerender');
+assert(config.rewrites.some(r => r.source === '/organizations/manage' && r.destination === '/app-shell.html'), 'Organization management missing SPA route');
+assert(!config.headers.some(h => ['/organizations', '/organizations/:path*'].includes(h.source) && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex'))), 'Public organizations page must not inherit noindex');
+for (const source of ['/organizations/manage', '/organizations/:orgId', '/organizations/:orgId/:path*']) {
+  assert(config.headers.some(h => h.source === source && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex'))), 'Private organization route missing noindex: ' + source);
+}
+const organizationsHtml = await readFile('dist/prerender/organizations/index.html', 'utf8');
+assert(organizationsHtml.includes('AI Detector for Organizations, Teams') && organizationsHtml.includes('A five-step content integrity workflow') && organizationsHtml.includes('Frequently asked questions'), 'Organizations guide missing public content');
+assert(!organizationsHtml.includes('No organizations yet'), 'Private organization interface leaked into public prerender');
