@@ -338,7 +338,7 @@ const retiredCustomerRoutes = [
   ],
   [
     "/prospecting/projects/new",
-    "/dashboard"
+    "/services"
   ],
   [
     "/prospecting/projects/:projectId/companies",
@@ -404,3 +404,8 @@ for (const section of ['benchmark-method', 'accuracy-research', 'compare-detecto
 assert(comparisonHtml.includes('Illustration only') && comparisonHtml.includes('10.1007/s40979-023-00146-z'), 'Comparison missing evidence and benchmark disclosure');
 const grammarNav = await readFile('src/components/layouts/navData.ts', 'utf8');
 assert(grammarNav.includes("href: '/grammar-checker'"), 'Grammar checker missing navigation');
+
+// The retired project creation URL redirects to public services, not a private dashboard.
+assert(!config.headers.some(h => h.source === '/prospecting/:path*'), 'Public redirect must not inherit blanket prospecting noindex');
+assert(config.headers.some(h => h.source === '/prospecting/:path((?!projects/new(?:/)?$).*)' && h.headers.some(x => x.key === 'X-Robots-Tag' && x.value.includes('noindex'))), 'Other prospecting paths must retain noindex');
+assert(config.headers.some(h => h.source === '/dashboard/:path*' && h.headers.some(x => x.key === 'X-Robots-Tag' && x.value.includes('noindex'))), 'Dashboard must remain noindex');

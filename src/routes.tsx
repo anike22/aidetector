@@ -966,7 +966,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'Create Prospecting Project',
     path: '/prospecting/projects/new',
-    element: <Navigate to="/dashboard" replace />,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
