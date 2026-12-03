@@ -1,3 +1,5 @@
+import { useReviewPrompt } from '@/hooks/useReviewPrompt';
+import ReviewPromptBanner from '@/components/trust/ReviewPromptBanner';
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import PageMeta from '@/components/common/PageMeta';
@@ -210,7 +212,8 @@ export default function AITextDetector() {
   const navigate = useNavigate();
   const { trackToolUsage, trackEvent } = useCustomerDataPlatform();
   const { user, profile, refreshProfile } = useAuth();
-  const { entitlement, refresh: refreshEntitlement } = useEntitlement(FEATURE_SLUG);
+  const { summary, entitlement, refresh: refreshEntitlement } = useEntitlement(FEATURE_SLUG);
+  const reviewPrompt = useReviewPrompt(user?.id, !user || summary?.plan === 'free');
   const { open, featureName, trigger, remaining, limit, openUpgradeModal, closeUpgradeModal } = useUpgradeModal();
   const [content, setContent] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -339,6 +342,7 @@ export default function AITextDetector() {
     balancedPromise
       .then(async (bResult) => {
         setBalancedResult(bResult);
+        reviewPrompt.recordSuccessfulScan();
         setBalancedLoading(false);
 
         // Analytics
@@ -565,7 +569,11 @@ export default function AITextDetector() {
       languageHint: languageHint === 'auto' ? undefined : languageHint,
       onGuestUsage: !user ? setGuestUsage : undefined,
     })
-      .then((bResult) => { setBalancedResult(bResult); setBalancedLoading(false); })
+      .then((bResult) => {
+        setBalancedResult(bResult);
+        reviewPrompt.recordSuccessfulScan();
+        setBalancedLoading(false);
+      })
       .catch((e) => {
         setBalancedLoading(false);
         const message = e instanceof Error ? e.message : 'Balanced Detector analysis failed.';
@@ -810,6 +818,9 @@ export default function AITextDetector() {
 
           {/* Right Column: Complete Results Workspace in Required Hierarchy */}
           <div className="lg:col-span-7 flex flex-col gap-6">
+            {balancedResult && reviewPrompt.visible && (
+              <ReviewPromptBanner headingId={reviewPrompt.headingId} onSnooze={reviewPrompt.snooze} onOpen={reviewPrompt.markOpened} />
+            )}
             {/* Level 1 & Level 2: Dual Detector Results (Overall result, Balanced & Strict side-by-side) */}
             {(balancedLoading || aggressiveLoading || balancedResult || aggressiveResult || balancedError || aggressiveError) ? (
               <DualDetectorResults

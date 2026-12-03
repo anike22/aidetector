@@ -1,3 +1,4 @@
+import { applicationEntity, organizationId } from '@/lib/trustEvidence';
 export interface SocialProfileLink {
   id: string;
   platform: 'linkedin' | 'x' | 'github' | 'website';
@@ -145,9 +146,10 @@ export function generateAboutStructuredData(profile: FounderProfile) {
   return {
     '@context': 'https://schema.org',
     '@graph': [
+      applicationEntity,
       {
         '@type': 'Organization',
-        '@id': 'https://aidetector.cx/#organization',
+        '@id': organizationId,
         'name': 'AIDetector.cx',
         'url': 'https://aidetector.cx',
         'logo': 'https://aidetector.cx/brand/aidetector-logo.svg',
@@ -172,7 +174,7 @@ export function generateAboutStructuredData(profile: FounderProfile) {
           '@id': 'https://aidetector.cx/#website'
         },
         'about': {
-          '@id': 'https://aidetector.cx/#organization'
+          '@id': organizationId
         }
       }
     ]

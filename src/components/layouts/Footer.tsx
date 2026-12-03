@@ -1,5 +1,7 @@
+import { EntityPolicyLinks } from '@/components/trust/TestimonialsAndEntitySection';
+import { applicationEntity, organizationEntity } from '@/lib/trustEvidence';
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   Bot, Twitter, Linkedin, Github, Shield, CheckCircle2,
   Instagram, Facebook, Youtube, Send, Code
@@ -48,6 +50,7 @@ const footerColumns = [
 ];
 
 export default function Footer() {
+  const { pathname } = useLocation();
   const [socialLinks, setSocialLinks] = useState<any[]>([]);
   const { isFeatureVisible: checkFeatureVisible } = useFeatureFlags();
 
@@ -90,10 +93,14 @@ export default function Footer() {
 
   return (
     <footer className="bg-card border-t border-border mt-32 relative overflow-hidden">
+      {pathname !== '/' && pathname !== '/about' && (
+        <script type="application/ld+json">{JSON.stringify({ '@context': 'https://schema.org', '@graph': [organizationEntity, applicationEntity] })}</script>
+      )}
       {/* Decorative gradient blur in background */}
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent"></div>
       
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-16 md:py-20">
+        <div className="mb-6"><EntityPolicyLinks /></div>
         {/* Brand & Intro Banner */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-12 mb-12 border-b border-border/60">
           <div className="max-w-xl">
@@ -108,7 +115,7 @@ export default function Footer() {
               </span>
             </Link>
             <p className="text-muted-foreground text-sm leading-relaxed text-pretty">
-              The world's standard for AI text, image, and video detection, humanization, and cryptographic authorship verification. Built for creators, researchers, publishers, and enterprise teams.
+              Tools for AI text, image, and video detection, humanization, and cryptographic authorship verification. Built for creators, researchers, publishers, and enterprise teams.
             </p>
           </div>
 
