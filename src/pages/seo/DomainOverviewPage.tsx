@@ -486,7 +486,6 @@ export default function DomainOverviewPage() {
             <CardTitle>Technical Site Audit</CardTitle>
             <CardDescription>Crawlability, Core Web Vitals & Schema Check</CardDescription>
           </div>
-          <Button variant="outline" size="sm" onClick={() => navigate(`/technical-seo?domain=${encodeURIComponent(domainInput)}`)}>View Full Audit</Button>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6 mt-4">
@@ -521,21 +520,18 @@ export default function DomainOverviewPage() {
                   <Badge variant="outline" className="text-rose-600 border-rose-200 bg-rose-50">Error</Badge>
                   <span className="font-medium text-sm">404 Pages Found (3 pages)</span>
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => navigate(`/technical-seo?domain=${encodeURIComponent(domainInput)}`)}>Details</Button>
               </div>
               <div className="p-4 flex items-center justify-between hover:bg-muted/30">
                 <div className="flex items-center gap-3">
                   <Badge variant="outline" className="text-amber-600 border-amber-200 bg-amber-50">Warning</Badge>
                   <span className="font-medium text-sm">Missing Meta Descriptions (12 pages)</span>
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => navigate(`/technical-seo?domain=${encodeURIComponent(domainInput)}`)}>Details</Button>
               </div>
               <div className="p-4 flex items-center justify-between hover:bg-muted/30">
                 <div className="flex items-center gap-3">
                   <Badge variant="outline" className="text-amber-600 border-amber-200 bg-amber-50">Warning</Badge>
                   <span className="font-medium text-sm">Slow LCP ({">"} 2.5s) on Mobile</span>
                 </div>
-                <Button variant="ghost" size="sm" onClick={() => navigate(`/technical-seo?domain=${encodeURIComponent(domainInput)}`)}>Details</Button>
               </div>
             </div>
           </div>

@@ -179,14 +179,10 @@ const EssayTemplatePage = lazy(() => import('./pages/essay-studio/EssayTemplateP
 const ArchivedEssaysPage = lazy(() => import('./pages/essay-studio/ArchivedEssaysPage'));
 
 // SEO Intelligence Suite
-const SEODashboard = lazy(() => import('./pages/seo/SEODashboard'));
 const DomainOverviewPage = lazy(() => import('./pages/seo/DomainOverviewPage'));
 const SEOProjectsPage = lazy(() => import('./pages/seo/SEOProjectsPage'));
-const TechnicalSEOPage = lazy(() => import('./pages/seo/TechnicalSEOPage'));
 const AEOOptimizerPage = lazy(() => import('./pages/seo/AEOOptimizerPage'));
-const KeywordResearchPage = lazy(() => import('./pages/seo/KeywordResearchPage'));
 const ContentStrategyPage = lazy(() => import('./pages/seo/ContentStrategyPage'));
-const LinkBuildingPage = lazy(() => import('./pages/seo/LinkBuildingPage'));
 
 // Video Detection Research & SEO Case Studies
 import { WhyTikTokFlaggedMyRealVideoPage } from './pages/blog/WhyTikTokFlaggedMyRealVideoPage';
@@ -904,7 +900,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'SEO Dashboard',
     path: '/seo-dashboard',
-    element: <FeatureGate featureSlug="seo-dashboard"><MainLayout><SEODashboard /></MainLayout></FeatureGate>,
+    element: <Navigate to="/seo-assistant" replace />,
     public: true,
   },
   {
@@ -928,7 +924,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'Technical SEO',
     path: '/technical-seo',
-    element: <FeatureGate featureSlug="technical-seo"><MainLayout><TechnicalSEOPage /></MainLayout></FeatureGate>,
+    element: <Navigate to="/seo-assistant" replace />,
     public: true,
   },
   {
@@ -940,7 +936,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'Keyword Research',
     path: '/keyword-research',
-    element: <FeatureGate featureSlug="keyword-research"><MainLayout><KeywordResearchPage /></MainLayout></FeatureGate>,
+    element: <Navigate to="/seo-assistant" replace />,
     public: true,
   },
   {
@@ -952,7 +948,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'Link Building',
     path: '/link-building',
-    element: <FeatureGate featureSlug="link-building"><MainLayout><LinkBuildingPage /></MainLayout></FeatureGate>,
+    element: <Navigate to="/seo-assistant" replace />,
     public: true,
   },
   {

@@ -128,8 +128,12 @@ for (const source of ['/essay-template/:path*', '/services/growth-marketing', '/
   assert(config.headers.some(h => h.source === source && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value === 'noindex, follow')), `Missing unpublished-route noindex protection: ${source}`);
 }
 
-for (const route of ['/technical-seo', '/seo-assistant', '/essay-studio/:essayId', '/essay-studio/:essayId/:phase', '/prospecting/projects/:projectId/companies']) {
+for (const route of ['/seo-assistant', '/essay-studio/:essayId', '/essay-studio/:essayId/:phase', '/prospecting/projects/:projectId/companies']) {
   assert(config.rewrites.some(r => r.source === route), `Missing registered application route: ${route}`);
+}
+for (const route of ['/seo-dashboard', '/technical-seo', '/keyword-research', '/link-building']) {
+  assert(config.redirects.some(r => r.source === route && r.destination === '/seo-assistant' && r.permanent === true), `Missing permanent SEO retirement redirect: ${route}`);
+  assert(!config.rewrites.some(r => r.source === route), `Retired SEO route must not rewrite to the SPA: ${route}`);
 }
 assert(config.rewrites.some(r => r.source === '/tools/ollama'), 'Missing valid tool directory route');
 assert(config.rewrites.some(r => r.source === '/ai-tools/ollama'), 'Missing valid tool alias route');

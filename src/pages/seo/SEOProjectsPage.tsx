@@ -126,7 +126,7 @@ export default function SEOProjectsPage() {
                           <Link to={`/seo-projects/${project.project_id}/edit`}>Edit Project</Link>
                         </DropdownMenuItem>
                         <DropdownMenuItem asChild>
-                          <Link to={`/seo-dashboard?domain=${project.domain}`}>Quick Analyze</Link>
+                          <Link to="/seo-assistant">Open SEO Assistant</Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator />
                         <DropdownMenuItem className="text-rose-600" onClick={() => handleDelete(project.project_id)}>

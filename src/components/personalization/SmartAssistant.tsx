@@ -377,7 +377,6 @@ export function answerAssistantQuery(
   // 9. SEO Assistant & Readability
   if (q.includes('seo') || q.includes('keyword') || q.includes('ranking') || q.includes('density') || q.includes('eeat')) {
     actions.push({ label: 'SEO Writing Assistant', to: '/seo-assistant' });
-    actions.push({ label: 'SEO Dashboard', to: '/seo-dashboard' });
     return {
       text: 'The SEO Writing Assistant evaluates keyword frequency, structural headings, search intent match, and Google EEAT signals while flagging keyword stuffing and synthetic readability anomalies in real-time.',
       actions,

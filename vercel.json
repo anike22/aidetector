@@ -605,14 +605,6 @@
       "destination": "/app-shell.html"
     },
     {
-      "source": "/keyword-research",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/link-building",
-      "destination": "/app-shell.html"
-    },
-    {
       "source": "/login",
       "destination": "/prerender/login/index.html"
     },
@@ -777,10 +769,6 @@
       "destination": "/prerender/seo-assistant/index.html"
     },
     {
-      "source": "/seo-dashboard",
-      "destination": "/app-shell.html"
-    },
-    {
       "source": "/seo-projects",
       "destination": "/app-shell.html"
     },
@@ -843,10 +831,6 @@
     {
       "source": "/studies/why-tiktok-flagged-my-real-video",
       "destination": "/prerender/studies/why-tiktok-flagged-my-real-video/index.html"
-    },
-    {
-      "source": "/technical-seo",
-      "destination": "/app-shell.html"
     },
     {
       "source": "/terms",
@@ -972,6 +956,26 @@
   "buildCommand": "npm run build:production",
   "outputDirectory": "dist",
   "redirects": [
+    {
+      "source": "/seo-dashboard",
+      "destination": "/seo-assistant",
+      "permanent": true
+    },
+    {
+      "source": "/technical-seo",
+      "destination": "/seo-assistant",
+      "permanent": true
+    },
+    {
+      "source": "/keyword-research",
+      "destination": "/seo-assistant",
+      "permanent": true
+    },
+    {
+      "source": "/link-building",
+      "destination": "/seo-assistant",
+      "permanent": true
+    },
     {
       "source": "/document-intelligence",
       "destination": "/",
@@ -1254,15 +1258,6 @@
     },
     {
       "source": "/payment-cancel/:path*",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, follow"
-        }
-      ]
-    },
-    {
-      "source": "/technical-seo",
       "headers": [
         {
           "key": "X-Robots-Tag",
