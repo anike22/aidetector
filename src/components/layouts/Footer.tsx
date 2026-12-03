@@ -38,6 +38,7 @@ const footerColumns = [
     title: 'Company & Trust',
     links: [
       { label: 'Pricing Plans', href: '/pricing' },
+      { label: 'AI Detection for Organizations', href: '/organizations' },
       { label: 'About Us', href: '/about' },
       { label: 'Contact Support', href: '/contact' },
       { label: 'Privacy Policy', href: '/privacy' },

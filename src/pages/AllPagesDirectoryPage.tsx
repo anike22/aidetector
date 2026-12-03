@@ -217,13 +217,6 @@ const PAGE_SECTIONS: { id: string; name: string; icon: any; description: string;
         access: 'Public',
       },
       {
-        title: 'Website Development Services',
-        url: '/services/website-development',
-        description: 'Custom React, Next.js, and headless web engineering with built-in speed and SEO.',
-        category: 'Solutions',
-        access: 'Public',
-      },
-      {
         title: 'Case Studies',
         url: '/case-studies',
         description: 'Real client results and ROI metrics across SEO, AI integration, and content humanization.',
@@ -501,11 +494,11 @@ const PAGE_SECTIONS: { id: string; name: string; icon: any; description: string;
         access: 'Requires Account',
       },
       {
-        title: 'Organizations & Team Seats',
+        title: 'AI Detection for Organizations',
         url: '/organizations',
-        description: 'Multi-seat team workspace, shared credit pools, and role-based permissions.',
-        category: 'Account',
-        access: 'Requires Account',
+        description: 'Public guide to responsible content review for teams, agencies and institutions.',
+        category: 'Solutions',
+        access: 'Public',
       },
       {
         title: 'Shared Team Reports',

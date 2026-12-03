@@ -319,6 +319,15 @@ assert(!allSitemapUrls.includes('https://aidetector.cx/services/growth-marketing
 
 // Retired customer-facing routes must redirect to the approved canonical destination.
 const retiredCustomerRoutes = [
+  ['/services/website-development', '/services'],
+  ['/services/seo-website-design', '/services'],
+  ['/services/ecommerce-website-development', '/services'],
+  ['/services/landing-page-design', '/services'],
+  ['/services/website-development/book-meeting', '/services'],
+  ['/services/business-website-design', '/services'],
+  ['/services/custom-website-development', '/services'],
+  ['/services/website-development/request', '/services'],
+  ['/content-strategy', '/seo-assistant'],
   [
     "/hire-expert",
     "/services"
@@ -363,6 +372,26 @@ for (const [source, destination] of retiredCustomerRoutes) {
 }
 
  
+// Public organization guide and private management must remain separate.
+assert(urls.includes('https://aidetector.cx/organizations'), 'Organizations public landing missing from sitemap');
+assert(!allSitemapUrls.some(url => new URL(url).pathname.startsWith('/organizations/')), 'Private organization route in sitemap');
+assert(config.rewrites.some(r => r.source === '/organizations' && r.destination === '/prerender/organizations/index.html'), 'Organizations landing missing dedicated prerender');
+assert(config.rewrites.some(r => r.source === '/organizations/manage' && r.destination === '/app-shell.html'), 'Organization management missing SPA route');
+assert(!config.headers.some(h => ['/organizations', '/organizations/:path*'].includes(h.source) && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex'))), 'Public organizations page must not inherit noindex');
+for (const source of ['/organizations/manage', '/organizations/:orgId', '/organizations/:orgId/:path*']) {
+  assert(config.headers.some(h => h.source === source && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex'))), 'Private organization route missing noindex: ' + source);
+}
+const organizationsHtml = await readFile('dist/prerender/organizations/index.html', 'utf8');
+assert(organizationsHtml.includes('AI Detector for Organizations, Teams') && organizationsHtml.includes('A five-step content integrity workflow') && organizationsHtml.includes('Frequently asked questions'), 'Organizations guide missing public content');
+assert(!organizationsHtml.includes('No organizations yet'), 'Private organization interface leaked into public prerender');
+
+// Contact must be a public, useful support page, not a fake submission screen.
+assert(urls.includes('https://aidetector.cx/contact'), 'Contact missing from sitemap');
+const contactHtml = await readFile('dist/prerender/contact/index.html', 'utf8');
+assert(contactHtml.includes('Contact AIDetector.cx') && contactHtml.includes('info@aidetector.cx') && contactHtml.includes('Send us a message'), 'Contact prerender missing real support content');
+const contactSource = await readFile('src/pages/company/ContactPage.tsx', 'utf8');
+assert(contactSource.includes("functions.invoke('contact-message'") && contactSource.includes('data?.accepted !== true') && !contactSource.includes('setTimeout'), 'Contact form must require real backend acceptance');
+
 // Guard against metadata-only comparison articles and missing writing-tool discovery.
 for (const route of ['/grammar-checker', '/ai-summarizer', '/comparisons/chatgpt-detector-comparison']) {
   assert(urls.includes('https://aidetector.cx' + route), 'Writing tool or comparison missing sitemap: ' + route);

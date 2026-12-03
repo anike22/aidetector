@@ -91,9 +91,6 @@ const HumanizerQualityPage = lazy(() => import('./pages/admin/HumanizerQualityPa
 import FeatureGate from '@/components/auth/FeatureGate';
 import RouteErrorBoundary from '@/components/RouteErrorBoundary';
 const ServicesOverviewPage = lazy(() => import('./pages/services/ServicesOverviewPage'));
-const WebsiteDevelopmentPage = lazy(() => import('./pages/services/WebsiteDevelopmentPage'));
-const WebsiteDevRequestPage = lazy(() => import('./pages/services/WebsiteDevRequestPage'));
-const BookMeetingPage = lazy(() => import('./pages/services/BookMeetingPage'));
 const ChromeExtensionPage = lazy(() => import('./pages/integrations/ChromeExtensionPage'));
 const WordPressPluginPage = lazy(() => import('./pages/integrations/WordPressPluginPage'));
 const CaseStudiesPage = lazy(() => import('./pages/case-studies/CaseStudiesPage'));
@@ -101,6 +98,8 @@ const AffiliateHubPage = lazy(() => import('./pages/affiliate/AffiliateHubPage')
 const AffiliateAgreementPage = lazy(() => import('./pages/legal/AffiliateAgreementPage'));
 
 // Team Workspace & Collaboration
+const OrganizationsLandingPage = lazy(() => import('./pages/team/OrganizationsLandingPage'));
+const OrganizationAuthGate = lazy(() => import('./components/team/OrganizationAuthGate'));
 const OrganizationsPage = lazy(() => import('./pages/team/OrganizationsPage'));
 const OrganizationDashboardPage = lazy(() => import('./pages/team/OrganizationDashboardPage'));
 const AcceptInvitationPage = lazy(() => import('./pages/team/AcceptInvitationPage'));
@@ -171,7 +170,6 @@ const ArchivedEssaysPage = lazy(() => import('./pages/essay-studio/ArchivedEssay
 // SEO Intelligence Suite
 const SEOProjectsPage = lazy(() => import('./pages/seo/SEOProjectsPage'));
 const AEOOptimizerPage = lazy(() => import('./pages/seo/AEOOptimizerPage'));
-const ContentStrategyPage = lazy(() => import('./pages/seo/ContentStrategyPage'));
 
 // Video Detection Research & SEO Case Studies
 import { WhyTikTokFlaggedMyRealVideoPage } from './pages/blog/WhyTikTokFlaggedMyRealVideoPage';
@@ -931,7 +929,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'Content Strategy',
     path: '/content-strategy',
-    element: <FeatureGate featureSlug="content-strategy"><MainLayout><ContentStrategyPage /></MainLayout></FeatureGate>,
+    element: <Navigate to="/seo-assistant" replace />,
     public: true,
   },
   {
@@ -1053,49 +1051,49 @@ export const routes: RouteConfig[] = [
   {
     name: 'Website Development',
     path: '/services/website-development',
-    element: <FeatureGate featureSlug="website-development"><WebsiteDevelopmentPage /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
     name: 'Business Website Design',
     path: '/services/business-website-design',
-    element: <FeatureGate featureSlug="website-development"><WebsiteDevelopmentPage title="Business Website Design" seoKeyword="Business Website Design" /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
     name: 'SEO Website Design',
     path: '/services/seo-website-design',
-    element: <FeatureGate featureSlug="website-development"><WebsiteDevelopmentPage title="SEO Website Design" seoKeyword="SEO Website Design" /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
     name: 'Custom Website Development',
     path: '/services/custom-website-development',
-    element: <FeatureGate featureSlug="website-development"><WebsiteDevelopmentPage title="Custom Website Development" seoKeyword="Custom Website Development" /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
     name: 'E-commerce Website Development',
     path: '/services/ecommerce-website-development',
-    element: <FeatureGate featureSlug="website-development"><WebsiteDevelopmentPage title="E-commerce Website Development" seoKeyword="E-commerce Website Development" /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
     name: 'Landing Page Design',
     path: '/services/landing-page-design',
-    element: <FeatureGate featureSlug="website-development"><WebsiteDevelopmentPage title="Landing Page Design" seoKeyword="Landing Page Design" /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
     name: 'Website Dev Request',
     path: '/services/website-development/request',
-    element: <FeatureGate featureSlug="website-development"><WebsiteDevRequestPage /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
     name: 'Book a Meeting',
     path: '/services/website-development/book-meeting',
-    element: <FeatureGate featureSlug="website-development"><BookMeetingPage /></FeatureGate>,
+    element: <Navigate to="/services" replace />,
     public: true,
   },
   {
@@ -1144,17 +1142,23 @@ export const routes: RouteConfig[] = [
   {
     name: 'Organizations',
     path: '/organizations',
-    element: <OrganizationsPage />,
+    element: <OrganizationsLandingPage />,
+    public: true,
+  },
+  {
+    name: 'Manage Organizations',
+    path: '/organizations/manage',
+    element: <OrganizationAuthGate><OrganizationsPage /></OrganizationAuthGate>,
   },
   {
     name: 'Organization Dashboard',
     path: '/organizations/:orgId',
-    element: <OrganizationDashboardPage />,
+    element: <OrganizationAuthGate><OrganizationDashboardPage /></OrganizationAuthGate>,
   },
   {
     name: 'Workspace Dashboard',
     path: '/workspaces/:workspaceId',
-    element: <WorkspaceDashboardPage />,
+    element: <OrganizationAuthGate><WorkspaceDashboardPage /></OrganizationAuthGate>,
   },
   {
     name: 'Shared Reports',
@@ -1185,17 +1189,17 @@ export const routes: RouteConfig[] = [
   {
     name: 'Classrooms',
     path: '/organizations/:orgId/classrooms',
-    element: <ClassroomsPage />,
+    element: <OrganizationAuthGate><ClassroomsPage /></OrganizationAuthGate>,
   },
   {
     name: 'Classroom Detail',
     path: '/classrooms/:classroomId',
-    element: <ClassroomDetailPage />,
+    element: <OrganizationAuthGate><ClassroomDetailPage /></OrganizationAuthGate>,
   },
   {
     name: 'Client Workspaces',
     path: '/organizations/:orgId/clients',
-    element: <ClientWorkspacesPage />,
+    element: <OrganizationAuthGate><ClientWorkspacesPage /></OrganizationAuthGate>,
   },
 
   // Phase 8 - Referral, Affiliate & Rewards Ecosystem
