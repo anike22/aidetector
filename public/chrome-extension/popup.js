@@ -91,6 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   const showError = (msg, reconnect = false) => {
+    errorBox.style.cssText = '';
     errorBox.replaceChildren();
     const message = document.createElement('div');
     message.textContent = msg || 'Something went wrong. Please try again.';
@@ -106,6 +107,23 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     if (reconnect) errorBox.appendChild(reconnectButton);
     errorBox.style.display = 'block';
+    resultBox.classList.remove('visible');
+  };
+
+  const showCapacityNotice = (payload) => {
+    errorBox.replaceChildren();
+    const heading = document.createElement('strong');
+    heading.textContent = payload.title || 'Free capacity reached for now.';
+    const detail = document.createElement('p');
+    detail.textContent = payload.detail || 'High demand has used up our shared free pool. Free checks reopen when capacity resets, or you can View Plans for more access.';
+    detail.style.margin = '8px 0';
+    const plans = document.createElement('button');
+    plans.type = 'button';
+    plans.textContent = 'View Plans';
+    plans.style.cssText = 'width:100%; background:#2563eb; color:white; border:none; padding:8px; border-radius:6px;';
+    plans.addEventListener('click', () => chrome.tabs.create({ url: 'https://aidetector.cx/pricing' }));
+    errorBox.append(heading, detail, plans);
+    errorBox.style.cssText = 'display:block;color:#92400e;background:#fffbeb;border-color:#fde68a;';
     resultBox.classList.remove('visible');
   };
 
@@ -144,6 +162,7 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
     if (!text || text.length < 10) {
+      errorBox.style.cssText = '';
       errorBox.textContent = 'Please enter at least 10 characters.';
       errorBox.style.display = 'block';
       return;
@@ -174,6 +193,13 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       if (!res.ok) {
+        if (action === 'detect' && res.status === 429) {
+          const payload = await res.clone().json().catch(() => null);
+          if (payload?.errorCode === 'FREE_AI_CAPACITY_EXHAUSTED') {
+            showCapacityNotice(payload);
+            return;
+          }
+        }
         const error = new Error(await getApiErrorMessage(res));
         error.reconnect = res.status === 401;
         throw error;

@@ -16,11 +16,13 @@ const EXTENSION_WORD_LIMIT = 1200;
 const EXTENSION_ORIGIN = 'chrome-extension://bipkiipijfoiigmlbcgkcaoimeffhala';
 const jsonHeaders = { ...corsHeaders, 'Content-Type': 'application/json' };
 class ProviderFailure extends Error {
-  constructor(readonly exhausted: boolean) { super('AI provider unavailable'); }
+  constructor(readonly exhausted: boolean, readonly daily = false) { super('AI provider unavailable'); }
 }
 function providerFailure(status: number, data: any) {
   const code = String(data?.error?.code || data?.error?.status || '');
-  return new ProviderFailure(status === 429 || /insufficient_quota|credit_balance_exhausted|RESOURCE_EXHAUSTED/i.test(code));
+  const details = JSON.stringify(data?.error || {});
+  const daily = /per.?day|daily.{0,40}(quota|limit)|requestsperday|tokensperday/i.test(details);
+  return new ProviderFailure(daily || /insufficient_quota|credit_balance_exhausted|RESOURCE_EXHAUSTED/i.test(code) && !/per.?minute|per.?second|requestsperminute|tokensperminute/i.test(details), daily);
 }
 function parseDetection(value: string): any {
   const match = value.match(/\{[\s\S]*\}/);
@@ -196,6 +198,10 @@ Text: ${isExtension ? text : text.substring(0, 5000)}
         const exhausted = failures.length > 0 && failures.every(
           error => error instanceof ProviderFailure && error.exhausted
         );
+        const freePool = exhausted && isExtension && ['free', 'guest'].includes(entitlement.plan);
+        const dailyPool = freePool && failures.every(error => error instanceof ProviderFailure && error.daily);
+        const capacityTitle = dailyPool ? 'Free capacity reached for today.' : 'Free capacity reached for now.';
+        const capacityDetail = 'High demand has used up our shared free pool. Free checks reopen when capacity resets, or you can View Plans for more access.';
         if (reservationId) {
           await finalizeReservation(supabase, {
             reservationId, outcome: 'failed',
@@ -206,10 +212,11 @@ Text: ${isExtension ? text : text.substring(0, 5000)}
         }
         return new Response(JSON.stringify({
           success: false,
-          errorCode: exhausted ? 'FREE_AI_CAPACITY_EXHAUSTED' : 'AI_PROVIDER_UNAVAILABLE',
-          error: exhausted
-            ? 'The available free AI analysis capacity is exhausted. No detection result was generated. Please try again after the provider quota resets.'
-            : 'AI analysis is temporarily unavailable. No detection result was generated. Please try again later.',
+          errorCode: freePool ? 'FREE_AI_CAPACITY_EXHAUSTED' : 'AI_PROVIDER_UNAVAILABLE',
+          ...(freePool ? { title: capacityTitle, detail: capacityDetail } : {}),
+          error: freePool
+            ? capacityTitle + ' ' + capacityDetail
+            : 'AI analysis is temporarily unavailable. Please try again later.',
         }), { status: exhausted ? 429 : 503, headers: jsonHeaders });
       }
 
