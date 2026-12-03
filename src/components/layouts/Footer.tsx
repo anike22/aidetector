@@ -14,6 +14,8 @@ const footerColumns = [
       { label: 'AI Detector', href: '/' },
       { label: 'AI Humanizer', href: '/humanizer' },
       { label: 'Plagiarism Checker', href: '/plagiarism-checker' },
+      { label: 'Grammar Checker', href: '/grammar-checker' },
+      { label: 'AI Summarizer', href: '/ai-summarizer' },
       { label: 'AI Image Detector', href: '/ai-image-detector' },
       { label: 'AI Video Detector', href: '/ai-video-detector' },
     ],

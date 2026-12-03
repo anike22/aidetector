@@ -3,6 +3,7 @@
 import { articleContentHtml, faqData } from './articles/can-universities-detect-chatgpt';
 import { AI_DIRECTORY_PRODUCTS } from './aiDirectoryData';
 import { sensitivityContentHtml, sensitivityFaq } from './articles/balanced-vs-aggressive-detection';
+import { chatgptComparisonHtml, chatgptComparisonFaq } from './articles/chatgpt-detector-comparison';
 
 export interface AiTool {
   id: string;
@@ -452,14 +453,16 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     id: 'chatgpt-detector-comparison',
     hub: 'comparisons',
-    title: 'ChatGPT Detector Comparison: GPT-4 vs GPT-5.5',
-    excerpt: 'Compare how top AI detectors handle raw and edited ChatGPT outputs from GPT-4, GPT-4o, and GPT-5.5 across academic, SEO, and marketing use cases.',
+    title: 'ChatGPT Detector Comparison: GPT-4 vs GPT-5 Detection',
+    excerpt: 'Compare ChatGPT detector workflows for GPT-4, GPT-4o and GPT-5-family writing. Learn accuracy metrics, limitations and a reproducible evaluation method.',
     category: 'AI Detection',
     author: 'AIDetector.cx Research Team',
     authorAvatar: '💬',
-    date: 'June 1, 2026',
-    readTime: '14 min read',
-    image: 'https://hzjnrmxwzkeaodvusszx.supabase.co/storage/v1/object/public/images/uploads/0mhkot6e6g8s.webp',
+    date: 'December 3, 2026',
+    readTime: '10 min read',
+    image: '/images/chatgpt-detector-evaluation.svg',
+    contentHtml: chatgptComparisonHtml,
+    faq: chatgptComparisonFaq,
   },
   {
     id: 'gpt-5-vs-gemini-detection',

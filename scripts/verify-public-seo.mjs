@@ -361,3 +361,17 @@ for (const [source, destination] of retiredCustomerRoutes) {
   assert(!config.rewrites.some(r => r.source === source), 'Retired route must not rewrite to the SPA: ' + source);
   assert(!allSitemapUrls.includes('https://aidetector.cx' + source), 'Retired customer route must not appear in sitemap: ' + source);
 }
+
+ 
+// Guard against metadata-only comparison articles and missing writing-tool discovery.
+for (const route of ['/grammar-checker', '/ai-summarizer', '/comparisons/chatgpt-detector-comparison']) {
+  assert(urls.includes('https://aidetector.cx' + route), 'Writing tool or comparison missing sitemap: ' + route);
+  assert(config.rewrites.some(r => r.source === route && r.destination === '/prerender' + route + '/index.html'), 'Missing dedicated prerender: ' + route);
+}
+const comparisonHtml = await readFile('dist/prerender/comparisons/chatgpt-detector-comparison/index.html', 'utf8');
+for (const section of ['benchmark-method', 'accuracy-research', 'compare-detectors']) {
+  assert(comparisonHtml.includes('id="' + section + '"'), 'Comparison missing substantive article section: ' + section);
+}
+assert(comparisonHtml.includes('Illustration only') && comparisonHtml.includes('10.1007/s40979-023-00146-z'), 'Comparison missing evidence and benchmark disclosure');
+const grammarNav = await readFile('src/components/layouts/navData.ts', 'utf8');
+assert(grammarNav.includes("href: '/grammar-checker'"), 'Grammar checker missing navigation');

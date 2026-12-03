@@ -15,7 +15,7 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     q: 'How many free summaries do I get?',
-    a: 'The AI Summarizer shares the site-wide free trial: one free check as a guest, plus four additional checks after you create a free account. Each trial check covers inputs up to 2,000 words. Longer inputs require plan credits. Copying, downloading, or reopening a completed summary is always free.',
+    a: 'Free trial availability depends on your current guest or account entitlement. Check the usage panel for your remaining allowance. Eligible trial checks cover inputs up to 2,000 words; longer inputs require plan credits. Copying, downloading, or reopening a completed summary does not use additional credits.',
   },
   {
     q: 'How long can the input be?',
@@ -23,7 +23,7 @@ export const FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     q: 'Do you store my text or summaries?',
-    a: 'No. Your text and the generated summary are processed in memory and are not saved to our database or logs. Nothing you summarize is used to train models, and private content is never placed in URLs, metadata, or analytics.',
+    a: 'The tool sends source text to the AI generation backend to create a summary. The page also automatically saves completed summaries and their source text to history in your browser, using session storage or local storage when available. Use History to remove individual entries or clear the history. Avoid submitting sensitive material unless you have permission, and review our privacy policy before use.',
   },
   {
     q: 'What is the difference between Short, Medium, and Detailed?',
@@ -210,20 +210,21 @@ export default function AiSummarizerSeoContent() {
 
         <Section id="privacy" icon={<Lock className="w-5 h-5" />} title="Privacy and retention practices">
           <p>
-            Your text and summaries are processed in memory and are never stored in the database or written to logs.
-            Nothing you summarize is used to train models. Private content is not placed in URLs, page metadata, or
-            analytics events.
+            Source text is sent to the AI generation backend for processing. Completed summaries and the corresponding
+            input text are automatically retained in your browser history, using session storage or local storage when
+            available. This history is not the same as a server-side account history.
           </p>
           <p>
-            Processing uses the platform's shared AI generation backend. The trial and credit accounting records only
-            counts and settings — word totals, length, format, language — never the content itself.
+            You can remove individual summaries or clear the saved history using the History panel. Draft text may also be
+            preserved to continue after sign-in. Downloads and copies you create remain under your control.
           </p>
           <p>
-            If you sum up confidential material, the same retention rule applies: once the summary is on your screen,
-            the source and result are no longer held anywhere on our side.
+            Do not submit confidential or personal information unless you have permission and the processing arrangements
+            meet your requirements. Review the <a href="/privacy" className="text-primary underline">privacy policy</a> for platform data practices.
           </p>
         </Section>
 
+        <section className="rounded-xl border p-5"><h2 className="font-semibold">Related writing tools</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Use the <a href="/grammar-checker" className="text-primary underline">Grammar Checker</a> to review punctuation and grammar in a summary, and the <a href="/word-counter" className="text-primary underline">Word Counter</a> to check its length. Neither tool replaces checking the summary against the source.</p></section>
         <section id="faq" className="scroll-mt-24">
           <Card className="min-w-0">
             <CardHeader>

@@ -44,6 +44,7 @@ export const navStructure: NavGroup[] = [
           { label: 'AI Checker for Bloggers', href: '/ai-checker-for-bloggers', icon: Sparkles, desc: 'AI, SEO, readability & uniqueness check' },
           { label: 'Word Counter', href: '/word-counter', icon: FileText, desc: 'Count words & check for AI patterns' },
           { label: 'AI Summarizer', href: '/ai-summarizer', icon: Layers, desc: 'Summarize text, articles & documents' },
+          { label: 'Grammar Checker', href: '/grammar-checker', icon: FileText, desc: 'Check grammar, punctuation and clarity' },
           { label: 'AI Humanizer', href: '/humanizer', icon: User, desc: 'Bypass detection seamlessly' },
           { label: 'Plagiarism Checker', href: '/plagiarism-checker', icon: FileSearch, desc: 'Multi-source originality check' },
           { label: 'Essay Studio', href: '/essay-studio', icon: GraduationCap, desc: 'Guided AI-safe academic writing' },

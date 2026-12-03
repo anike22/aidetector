@@ -408,7 +408,7 @@ export default function AiSummarizer() {
               price: '0',
               priceCurrency: 'USD',
               description:
-                'One guest trial check, four additional checks after free registration, then 2 credits per started 1,000 input words. Trial checks cover inputs up to 2,000 words.',
+                'Free trial availability depends on your current account or guest entitlement. Eligible trial inputs cover up to 2,000 words; paid use costs 2 credits per started 1,000 input words.',
             },
             featureList: [
               'Short, Medium, and Detailed summary lengths with honest word targets',
@@ -748,7 +748,7 @@ export default function AiSummarizer() {
                 </Button>
                 <p className="text-xs text-muted-foreground min-w-0" aria-live="polite">
                   {costLabel}
-                  {!user && inputWords >= MIN_INPUT_WORDS && !overLimit && ' · 1 guest check, then 4 more free after sign-up'}
+                  {!user && inputWords >= MIN_INPUT_WORDS && !overLimit && ' · Free trial availability is shown in the usage panel'}
                 </p>
               </div>
             </CardContent>
