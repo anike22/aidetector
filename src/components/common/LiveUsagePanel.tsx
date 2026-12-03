@@ -122,13 +122,13 @@ export function LiveUsagePanel({
     const indicatorText = isPaid
       ? `${creditsBalance} credits`
       : !isAuthenticated
-      ? trialChecksRemaining > 0
-        ? `${trialChecksRemaining} guest checks available`
-        : 'Guest checks used'
+      ? summary || entitlement
+        ? `${trialChecksRemaining} free daily check${trialChecksRemaining === 1 ? '' : 's'} remaining`
+        : 'Free daily checks'
       : `${trialChecksRemaining} free check${trialChecksRemaining === 1 ? '' : 's'} left`;
 
     return (
-      <div className={`flex items-center gap-1.5 shrink-0 ${className}`}>
+      <div className={`flex items-center gap-1.5 ${isAuthenticated ? 'shrink-0' : 'min-w-0'} ${className}`}>
         <button
           type="button"
           onClick={() => handleAction(isAuthenticated ? (isPaid ? '/dashboard' : '/pricing') : '/login')}
@@ -140,7 +140,15 @@ export function LiveUsagePanel({
           ) : (
             <Zap className={`h-3 w-3 shrink-0 ${trialChecksRemaining > 0 ? 'text-primary' : 'text-muted-foreground'}`} />
           )}
-          <span className="whitespace-nowrap">{indicatorText}</span>
+          <span className={isAuthenticated ? 'whitespace-nowrap' : 'min-w-0 text-left leading-tight'}>
+            {indicatorText}
+            {!isAuthenticated && (
+              <>
+                <span className="hidden sm:inline"> • </span>
+                <span className="block sm:inline">Resets every 24h</span>
+              </>
+            )}
+          </span>
         </button>
       </div>
     );

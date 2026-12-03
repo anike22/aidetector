@@ -18,6 +18,7 @@ import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUpgradeModal } from '@/hooks/useUpgradeModal';
 import { useEntitlement } from '@/hooks/useEntitlement';
+import { GUEST_TEXT_DETECTOR_MAX_WORDS, REGISTERED_TEXT_DETECTOR_MAX_WORDS } from '@/lib/textDetectorLimits';
 import type { BalancedDetectorResult } from '@/lib/detection/balancedDetectorService';
 import type { AggressiveDetectorResult } from '@/lib/detection/aggressiveDetectorService';
 import { preserveDraftText, getPreservedDraftText, clearPreservedDraftText } from '@/lib/visitorId';
@@ -26,7 +27,6 @@ import { getLiveEntitlementSummary } from '@/lib/entitlementsApi';
 const SAMPLE_TEXT = `Artificial intelligence has revolutionized the way businesses operate in the modern era. The implementation of machine learning algorithms enables companies to process vast amounts of data with unprecedented efficiency. Furthermore, natural language processing capabilities allow for automated content generation that is indistinguishable from human writing. Organizations leveraging these technologies experience substantial improvements in productivity metrics and operational cost reduction. The utilization of AI-powered tools represents a paradigm shift in how enterprises approach problem-solving and decision-making processes.`;
 
 const BADGES = ['Advanced Multilingual AI Detection', 'Dual Detection', 'Sentence Analysis', 'Explainable Results'];
-const MAX_WORDS_PER_CHECK = 20_000;
 
 function ScoreGauge({ value, color }: { value: number; color: string }) {
   return (
@@ -94,6 +94,7 @@ function ResultCard({
 
 export default function HeroSection() {
   const { user } = useAuth();
+  const maxWordsPerCheck = user ? REGISTERED_TEXT_DETECTOR_MAX_WORDS : GUEST_TEXT_DETECTOR_MAX_WORDS;
   const { summary, entitlement, loading: entitlementLoading, refresh } = useEntitlement('text_detect_balanced');
   const reviewPrompt = useReviewPrompt(user?.id, !user || summary?.plan === 'free');
   const [content, setContent] = useState('');
@@ -153,8 +154,8 @@ export default function HeroSection() {
     }
 
     const currentWordCount = (content.match(/\S+/g) || []).length;
-    if (currentWordCount > MAX_WORDS_PER_CHECK) {
-      toast.error(`Please keep each scan to ${MAX_WORDS_PER_CHECK.toLocaleString()} words or fewer.`);
+    if (currentWordCount > maxWordsPerCheck) {
+      toast.error(`Please keep each scan to ${maxWordsPerCheck.toLocaleString()} words or fewer.`);
       return;
     }
 
@@ -317,7 +318,7 @@ export default function HeroSection() {
             </div>
 
             <div className="text-[11px] font-semibold text-muted-foreground bg-background px-2.5 py-1 rounded-md border border-border/50">
-              {wordCount.toLocaleString()} / 20,000 words
+              {wordCount.toLocaleString()} / {maxWordsPerCheck.toLocaleString()} words
             </div>
           </div>
 

@@ -37,6 +37,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { trackLifecycleEvent } from '@/lib/trackLifecycleEvent';
 import { trackBehaviorEvent } from '@/lib/personalizationApi';
 import { useEntitlement } from '@/hooks/useEntitlement';
+import { GUEST_TEXT_DETECTOR_MAX_WORDS, REGISTERED_TEXT_DETECTOR_MAX_WORDS } from '@/lib/textDetectorLimits';
 import { useUpgradeModal } from '@/hooks/useUpgradeModal';
 import { supabase } from '@/db/supabase';
 import UsageBadge from '@/components/common/UsageBadge';
@@ -172,7 +173,6 @@ function readabilityEstimate(sentenceLength: number, lexicalDiversity: number): 
 }
 
 const FEATURE_SLUG = 'ai_detector';
-const MAX_WORDS_PER_CHECK = 20_000;
 
 function DetectorDiagnosticsPanel({ result }: { result: BalancedDetectorResult }) {
   if (!import.meta.env.DEV) return null;
@@ -212,6 +212,7 @@ export default function AITextDetector() {
   const navigate = useNavigate();
   const { trackToolUsage, trackEvent } = useCustomerDataPlatform();
   const { user, profile, refreshProfile } = useAuth();
+  const maxWordsPerCheck = user ? REGISTERED_TEXT_DETECTOR_MAX_WORDS : GUEST_TEXT_DETECTOR_MAX_WORDS;
   const { summary, entitlement, refresh: refreshEntitlement } = useEntitlement(FEATURE_SLUG);
   const reviewPrompt = useReviewPrompt(user?.id, !user || summary?.plan === 'free');
   const { open, featureName, trigger, remaining, limit, openUpgradeModal, closeUpgradeModal } = useUpgradeModal();
@@ -310,8 +311,8 @@ export default function AITextDetector() {
       toast.error('Please enter at least 20 words.');
       return;
     }
-    if (requestedWordCount > MAX_WORDS_PER_CHECK) {
-      toast.error(`Please keep each scan to ${MAX_WORDS_PER_CHECK.toLocaleString()} words or fewer.`);
+    if (requestedWordCount > maxWordsPerCheck) {
+      toast.error(`Please keep each scan to ${maxWordsPerCheck.toLocaleString()} words or fewer.`);
       return;
     }
 
@@ -562,6 +563,10 @@ export default function AITextDetector() {
   const handleBalancedRetry = () => {
     const textToAnalyze = content || (useSample ? SAMPLE_TEXT : '');
     if (!textToAnalyze.trim()) return;
+    if ((textToAnalyze.match(/\S+/g) || []).length > maxWordsPerCheck) {
+      toast.error(`Please keep each scan to ${maxWordsPerCheck.toLocaleString()} words or fewer.`);
+      return;
+    }
     setBalancedError(null);
     setBalancedLoading(true);
     runBalancedDetector(textToAnalyze, {
@@ -584,6 +589,10 @@ export default function AITextDetector() {
   const handleAggressiveRetry = () => {
     const textToAnalyze = content || (useSample ? SAMPLE_TEXT : '');
     if (!textToAnalyze.trim()) return;
+    if ((textToAnalyze.match(/\S+/g) || []).length > maxWordsPerCheck) {
+      toast.error(`Please keep each scan to ${maxWordsPerCheck.toLocaleString()} words or fewer.`);
+      return;
+    }
     setAggressiveError(null);
     setAggressiveLoading(true);
     runAggressiveDetector(textToAnalyze)
@@ -756,7 +765,7 @@ export default function AITextDetector() {
               <div className="p-3.5 sm:p-4 bg-muted/20 border-t border-border/50 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className={`text-xs font-bold px-2.5 py-1 rounded-md border ${wordCount < 50 ? 'border-warning/50 bg-warning/10 text-warning' : 'border-border/50 bg-background text-muted-foreground'}`}>
-                    {wordCount.toLocaleString()} / 20,000 words
+                    {wordCount.toLocaleString()} / {maxWordsPerCheck.toLocaleString()} words
                   </span>
                 </div>
                 <div className="flex gap-2 w-full sm:w-auto">
