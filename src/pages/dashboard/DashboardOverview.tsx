@@ -183,7 +183,7 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
             </CardContent>
           </Card>
 
-          <Card className="hover:border-primary/50 transition-colors cursor-pointer shadow-premium border-border/50 rounded-2xl bg-card" onClick={() => navigate('/plagiarism')}>
+          <Card className="hover:border-primary/50 transition-colors cursor-pointer shadow-premium border-border/50 rounded-2xl bg-card" onClick={() => navigate('/plagiarism-checker')}>
             <CardContent className="p-5 flex items-start gap-4">
               <div className="w-10 h-10 bg-warning/10 rounded-lg flex items-center justify-center shrink-0">
                 <FileText className="w-5 h-5 text-warning" />
@@ -332,13 +332,10 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
               </div>
               <div className="flex-1 text-center md:text-left">
                 <h3 className="font-bold text-navy mb-1">Invite Friends & Earn Rewards</h3>
-                <p className="text-sm text-muted-foreground mb-3 text-pretty">Share your referral link and get 50 free AI checks for every friend who signs up.</p>
-                <div className="flex gap-2 max-w-sm mx-auto md:mx-0">
-                  <div className="flex-1 bg-muted rounded-md px-3 py-2 text-xs font-mono truncate border border-border">
-                    https://aidetector.cx/ref/{user?.id?.substring(0,8) || 'user'}
-                  </div>
-                  <Button size="sm" variant="secondary" onClick={() => navigator.clipboard.writeText(`https://aidetector.cx/ref/${user?.id?.substring(0,8) || 'user'}`)}>Copy Link</Button>
-                </div>
+                <p className="text-sm text-muted-foreground mb-3 text-pretty">Create and share your official referral link, and track qualifying referrals and rewards in your referral dashboard.</p>
+                <Button size="sm" variant="secondary" asChild>
+                  <Link to="/referrals">Manage &amp; Share Referral Links <ArrowRight className="w-3.5 h-3.5 ml-2" /></Link>
+                </Button>
               </div>
             </CardContent>
           </Card>
@@ -444,8 +441,8 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
             <CardContent className="p-4">
               <h4 className="text-sm font-bold text-navy mb-3">Support Center</h4>
               <div className="flex flex-col gap-2">
-                <Button variant="ghost" className="justify-start h-8 px-2 text-sm text-muted-foreground hover:text-navy" onClick={() => navigate('/help')}>
-                  <HelpCircle className="w-4 h-4 mr-2" /> Documentation
+                <Button variant="ghost" className="justify-start h-8 px-2 text-sm text-muted-foreground hover:text-navy" onClick={() => navigate('/guides')}>
+                  <HelpCircle className="w-4 h-4 mr-2" /> Guides & Documentation
                 </Button>
                 <Button variant="ghost" className="justify-start h-8 px-2 text-sm text-muted-foreground hover:text-navy" onClick={() => navigate('/contact')}>
                   <MessageSquare className="w-4 h-4 mr-2" /> Contact Support
