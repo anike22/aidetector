@@ -384,3 +384,10 @@ for (const source of ['/organizations/manage', '/organizations/:orgId', '/organi
 const organizationsHtml = await readFile('dist/prerender/organizations/index.html', 'utf8');
 assert(organizationsHtml.includes('AI Detector for Organizations, Teams') && organizationsHtml.includes('A five-step content integrity workflow') && organizationsHtml.includes('Frequently asked questions'), 'Organizations guide missing public content');
 assert(!organizationsHtml.includes('No organizations yet'), 'Private organization interface leaked into public prerender');
+
+// Contact must be a public, useful support page, not a fake submission screen.
+assert(urls.includes('https://aidetector.cx/contact'), 'Contact missing from sitemap');
+const contactHtml = await readFile('dist/prerender/contact/index.html', 'utf8');
+assert(contactHtml.includes('Contact AIDetector.cx') && contactHtml.includes('info@aidetector.cx') && contactHtml.includes('Send us a message'), 'Contact prerender missing real support content');
+const contactSource = await readFile('src/pages/company/ContactPage.tsx', 'utf8');
+assert(contactSource.includes("functions.invoke('contact-message'") && contactSource.includes('data?.accepted !== true') && !contactSource.includes('setTimeout'), 'Contact form must require real backend acceptance');

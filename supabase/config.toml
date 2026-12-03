@@ -32,3 +32,8 @@ verify_jwt = false
 # Custom service/worker authentication in handler.
 [functions.affiliate-onboarding]
 verify_jwt = false
+
+[functions.contact-message]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/contact-message/index.ts"
