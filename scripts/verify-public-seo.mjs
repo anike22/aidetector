@@ -391,3 +391,16 @@ const contactHtml = await readFile('dist/prerender/contact/index.html', 'utf8');
 assert(contactHtml.includes('Contact AIDetector.cx') && contactHtml.includes('info@aidetector.cx') && contactHtml.includes('Send us a message'), 'Contact prerender missing real support content');
 const contactSource = await readFile('src/pages/company/ContactPage.tsx', 'utf8');
 assert(contactSource.includes("functions.invoke('contact-message'") && contactSource.includes('data?.accepted !== true') && !contactSource.includes('setTimeout'), 'Contact form must require real backend acceptance');
+
+// Guard against metadata-only comparison articles and missing writing-tool discovery.
+for (const route of ['/grammar-checker', '/ai-summarizer', '/comparisons/chatgpt-detector-comparison']) {
+  assert(urls.includes('https://aidetector.cx' + route), 'Writing tool or comparison missing sitemap: ' + route);
+  assert(config.rewrites.some(r => r.source === route && r.destination === '/prerender' + route + '/index.html'), 'Missing dedicated prerender: ' + route);
+}
+const comparisonHtml = await readFile('dist/prerender/comparisons/chatgpt-detector-comparison/index.html', 'utf8');
+for (const section of ['benchmark-method', 'accuracy-research', 'compare-detectors']) {
+  assert(comparisonHtml.includes('id="' + section + '"'), 'Comparison missing substantive article section: ' + section);
+}
+assert(comparisonHtml.includes('Illustration only') && comparisonHtml.includes('10.1007/s40979-023-00146-z'), 'Comparison missing evidence and benchmark disclosure');
+const grammarNav = await readFile('src/components/layouts/navData.ts', 'utf8');
+assert(grammarNav.includes("href: '/grammar-checker'"), 'Grammar checker missing navigation');

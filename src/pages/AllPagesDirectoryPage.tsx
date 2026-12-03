@@ -50,6 +50,15 @@ const PAGE_SECTIONS: { id: string; name: string; icon: any; description: string;
         isKeyAction: true,
       },
       {
+        title: 'Grammar Checker',
+        url: '/grammar-checker',
+        description: 'Review grammar, punctuation and selected language rules directly in your browser.',
+        category: 'Writing Tools',
+        badge: 'Free Tool',
+        access: 'Public',
+        isKeyAction: true,
+      },
+      {
         title: 'AI Summarizer',
         url: '/ai-summarizer',
         description: 'Summarize articles, reports, and documents into short, medium, or detailed summaries with source references.',
