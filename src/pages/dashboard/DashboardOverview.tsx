@@ -21,6 +21,22 @@ import {
 import { LiveUsagePanel } from '@/components/common/LiveUsagePanel';
 import { useEntitlement } from '@/hooks/useEntitlement';
 
+// Display-only snapshot of public.credit_rate_table, verified 2026-12-03 UTC.
+// Direct client reads are denied by RLS. Never use these values to authorize or charge operations.
+const DISPLAY_CREDIT_RATES = [
+  { name: 'AI Text Detector', link: '/detector', cost: 1, unit: 'per standard check', minPlan: 'Guest', trial: true },
+  { name: 'AI Image Detector', link: '/ai-image-detector', cost: 5, unit: 'per standard scan', minPlan: 'Guest', trial: true },
+  { name: 'AI Video Detector', link: '/ai-video-detector', cost: 15, unit: 'per balanced scan', minPlan: 'Guest', trial: true },
+  { name: 'AI Humanizer', link: '/humanizer', cost: 10, unit: 'per operation', minPlan: 'Free', trial: true },
+  { name: 'AI Summarizer', link: '/ai-summarizer', cost: 2, unit: 'per started 1,000 input words', minPlan: 'Free', trial: true },
+  { name: 'AI Voice Detector', link: '/detector?tab=voice', cost: 5, unit: 'per analysis', minPlan: 'Free', trial: false },
+  { name: 'Deepfake Detector', link: '/detector?tab=deepfake-image', cost: 10, unit: 'per configured detection', minPlan: 'Free', trial: false },
+  { name: 'Plagiarism Checker', link: '/plagiarism-checker', cost: 10, unit: 'per check', minPlan: 'Free', trial: false },
+  { name: 'Citation Verifier', link: '/citation-verifier', cost: 5, unit: 'per verification', minPlan: 'Free', trial: false },
+  { name: 'SEO Assistant', link: '/seo-assistant', cost: 30, unit: 'per analysis', minPlan: 'Pro', trial: false },
+  { name: 'AI Checker for Bloggers', link: '/ai-checker-for-bloggers', cost: 30, unit: 'per analysis', minPlan: 'Pro', trial: false },
+] as const;
+
 export default function DashboardOverview({ handleNavigate }: { handleNavigate: (section: any) => void }) {
   const { user, profile } = useAuth();
   const { profile: lifecycleProfile } = useLifecycle();
@@ -177,6 +193,48 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
           </CardContent>
         </Card>
       </section>
+
+      {/* CREDIT TRANSPARENCY — display only; tool-level authorization remains authoritative */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">Tool credit costs &amp; access</CardTitle>
+          <CardDescription>Configured standard rates, verified Dec 3, 2026. Check the tool's current cost and eligibility before starting.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          {billingSummary?.isUnlimited && (
+            <p className="text-sm text-muted-foreground">Your active Agency Unlimited plan includes eligible interactive website operations without credit deductions, subject to input and processing limits. API access and automated bulk processing are excluded.</p>
+          )}
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <caption className="sr-only">Configured standard tool credit rates and trial eligibility</caption>
+              <thead className="border-b text-xs text-muted-foreground">
+                <tr>
+                  <th scope="col" className="px-2 py-2 font-medium">Tool</th>
+                  <th scope="col" className="px-2 py-2 font-medium">Base credit cost</th>
+                  <th scope="col" className="px-2 py-2 font-medium">Configured minimum</th>
+                  <th scope="col" className="px-2 py-2 font-medium">Trial eligible</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {DISPLAY_CREDIT_RATES.map(rate => (
+                  <tr key={rate.name}>
+                    <td className="px-2 py-2.5"><Link to={rate.link} className="font-medium text-primary hover:underline">{rate.name}</Link></td>
+                    <td className="px-2 py-2.5"><span className="font-semibold tabular-nums">{rate.cost}</span> <span className="text-xs text-muted-foreground">{rate.unit}</span></td>
+                    <td className="px-2 py-2.5">{rate.minPlan}</td>
+                    <td className="px-2 py-2.5">{rate.trial ? 'Yes' : 'No'}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="space-y-1 text-xs text-muted-foreground">
+            <p>Eligible trial operations use the shared introductory allowance when available; minimum plan alone does not guarantee free access. Registered free checks are one-time, not monthly.</p>
+            <p>Advanced modes may have different costs or plan requirements. Voice and Deepfake Image currently open paid-access tabs, even though the configured base rate has a Free minimum. Your actual tool authorization and cost at execution govern.</p>
+            <p>These are verified configuration values, not a live price quote. Your live balance is shown above.</p>
+          </div>
+          <Button variant="outline" size="sm" asChild><Link to="/pricing">Compare plans and credits <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+        </CardContent>
+      </Card>
 
       {/* QUICK ACTIONS */}
       <section>

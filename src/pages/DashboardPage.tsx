@@ -333,7 +333,7 @@ const PLAN_DETAILS: Record<string, any> = {
   free: {
     name: 'Free',
     desc: '$0/month · Upgrade anytime',
-    features: ['5 AI checks/month', 'Community access', 'AI tools directory', 'Newsletter'],
+    features: ['5 one-time introductory checks', 'Community access', 'AI tools directory', 'Newsletter'],
     icon: '🎁',
   },
   pro: {
@@ -682,7 +682,7 @@ export default function DashboardPage() {
                   <h1 className="text-xl font-bold text-navy mb-1">Subscription & Credits</h1>
                   <p className="text-sm text-muted-foreground">Manage your plan, live credit ledger, and team allocations.</p>
                 </div>
-                <LiveUsagePanel />
+                <LiveUsagePanel featureSlug="ai_detector" operationCost={1} operationCostLabel="1 scan" />
                 <TeamCreditManagement />
               </div>
             )}
