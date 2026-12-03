@@ -9,7 +9,6 @@ import GonePage from './GonePage';
 import BestAIDetectorPage from './blog/BestAIDetectorPage';
 import DoesGooglePenalizeAIContentPage from './blog/DoesGooglePenalizeAIContentPage';
 import CanTurnitinDetectChatGPTPage from './blog/CanTurnitinDetectChatGPTPage';
-import ChatGPTDetectorPage from './blog/ChatGPTDetectorPage';
 import GPT5VsGeminiPage from './blog/GPT5VsGeminiPage';
 import TurnitinVsAIDetectorPage from './blog/TurnitinVsAIDetectorPage';
 import HowAIDetectionWorksPage from './blog/HowAIDetectionWorksPage';
@@ -27,7 +26,6 @@ const FULL_ARTICLE_COMPONENTS: Record<string, React.ComponentType> = {
   'best-ai-detector': BestAIDetectorPage,
   'does-google-penalize-ai-generated-content': DoesGooglePenalizeAIContentPage,
   'can-turnitin-detect-chatgpt': CanTurnitinDetectChatGPTPage,
-  'chatgpt-detector-comparison': ChatGPTDetectorPage,
   'gpt-5-vs-gemini-detection': GPT5VsGeminiPage,
   'turnitin-vs-aidetector-cx': TurnitinVsAIDetectorPage,
   'how-ai-detection-works': HowAIDetectionWorksPage,
