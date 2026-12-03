@@ -5,7 +5,9 @@ import { Card, CardContent } from '@/components/ui/card';
 import {
   Trash2, Eye, Download, FileText, ImageIcon, Video, ScanFace, ClipboardList,
 } from 'lucide-react';
-import { loadReports, deleteReport, exportAsJSON, exportAsHTML, SavedReport } from './detectionEngine';
+import { exportAsJSON, exportAsHTML, type SavedReport } from './detectionEngine';
+import { useAuth } from '@/contexts/AuthContext';
+import { loadAccountReports, deleteAccountReport } from '@/lib/accountReportStorage';
 import { StatusBadge, RiskBadge, ConfidenceBadge } from './DetectorShared';
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle,
@@ -26,17 +28,25 @@ const MODE_LABELS: Record<string, string> = {
 };
 
 export default function ReportHistory() {
+  const { user, loading } = useAuth();
+  if (loading) return <p role="status">Loading report history…</p>;
+  return <AccountReportHistory key={user?.id || 'guest'} userId={user?.id} />;
+}
+
+function AccountReportHistory({ userId }: { userId?: string }) {
   const [reports, setReports] = useState<SavedReport[]>([]);
   const [viewing, setViewing] = useState<SavedReport | null>(null);
   const [filterMode, setFilterMode] = useState<string>('all');
 
   useEffect(() => {
-    setReports(loadReports());
-  }, []);
+    setReports(loadAccountReports(userId));
+  }, [userId]);
 
   const handleDelete = (id: string) => {
-    deleteReport(id);
-    setReports(loadReports());
+    if (!window.confirm('Permanently delete this saved report from this browser session?')) return;
+    if (!deleteAccountReport(userId, id)) { toast.error('Unable to delete report'); return; }
+    setViewing(null);
+    setReports(loadAccountReports(userId));
     toast.success('Report deleted');
   };
 
@@ -52,7 +62,7 @@ export default function ReportHistory() {
         <p className="text-sm text-muted-foreground mb-5 text-pretty max-w-xs mx-auto">
           Analyze an image, video, or deepfake and save the report to view it here.
         </p>
-        <p className="text-xs text-muted-foreground">Note: Reports are stored for this browser session only.</p>
+        <p className="text-xs text-muted-foreground">Reports are saved for the signed-in account in this browser session only. Unowned older reports are not shown.</p>
       </div>
     );
   }

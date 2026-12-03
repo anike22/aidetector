@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import PageMeta from '@/components/common/PageMeta';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import MainLayout from '@/components/layouts/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
@@ -23,7 +23,7 @@ import { supabase } from '@/db/supabase';
 import { toast } from 'sonner';
 import type { SellerProduct } from '@/types/types';
 import {
-  loadReports, deleteReport, exportAsJSON, exportAsHTML, type SavedReport,
+  exportAsJSON, exportAsHTML, type SavedReport,
 } from './detector/detectionEngine';
 import {
   ResultHeader, DetectionBreakdownCard, DetectedSignalsCard,
@@ -31,6 +31,7 @@ import {
   RiskBadge, StatusBadge, ConfidenceBadge,
 } from './detector/DetectorShared';
 
+import { loadAccountReports, deleteAccountReport } from '@/lib/accountReportStorage';
 import DashboardOverview from "./dashboard/DashboardOverview";
 import { RecommendationStrip } from '@/components/personalization/RecommendationStrip';
 import { TeamCreditManagement } from '@/components/dashboard/TeamCreditManagement';
@@ -39,12 +40,12 @@ import { useEntitlement } from '@/hooks/useEntitlement';
 function APIKeysPanel() {
   const { user, profile } = useAuth();
   const { summary } = useEntitlement('api_access');
-  const [keys, setKeys] = useState<{ id: string, name: string, api_key: string, created_at: string, last_used_at: string | null }[]>([]);
+  const [keys, setKeys] = useState<{ id: string, name: string, created_at: string, last_used_at: string | null }[]>([]);
   const [showNew, setShowNew] = useState(false);
   const [newKey, setNewKey] = useState('');
   const [newKeyName, setNewKeyName] = useState('My API Key');
   const [loading, setLoading] = useState(true);
-  const [visibleKeys, setVisibleKeys] = useState<Record<string, boolean>>({});
+  const [keyLoadError, setKeyLoadError] = useState(false);
   const [monthlyApiUsage, setMonthlyApiUsage] = useState<{ userId: string; count: number | null } | null>(null);
   const apiCalls = monthlyApiUsage?.userId === user?.id ? monthlyApiUsage?.count : null;
 
@@ -85,10 +86,13 @@ function APIKeysPanel() {
 
   const fetchKeys = async () => {
     try {
-      const { data, error } = await supabase.from('api_keys').select('*').order('created_at', { ascending: false });
+      if (!user?.id) return;
+      setKeyLoadError(false);
+      const { data, error } = await supabase.from('api_keys').select('id,name,created_at,last_used_at').eq('user_id', user.id).is('organization_id', null).order('created_at', { ascending: false });
       if (error) throw error;
       setKeys(data || []);
     } catch (err) {
+      setKeyLoadError(true);
       console.error(err);
     } finally {
       setLoading(false);
@@ -96,6 +100,7 @@ function APIKeysPanel() {
   };
 
   const handleCreate = async () => {
+    if (!user?.id || !hasApiPlan) return toast.error('Active API access is required.');
     if (!newKeyName.trim()) return toast.error('Key name required');
     try {
       const generatedKey = 'aid_live_' + Array.from(crypto.getRandomValues(new Uint8Array(24))).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -103,9 +108,9 @@ function APIKeysPanel() {
         user_id: user?.id,
         name: newKeyName,
         api_key: generatedKey
-      }).select().single();
+      }).select('id,name,created_at,last_used_at').single();
       if (error) throw error;
-      setKeys([data, ...keys]);
+      setKeys(current => [data, ...current]);
       setNewKey(generatedKey);
       setShowNew(true);
       toast.success('API key generated');
@@ -115,9 +120,10 @@ function APIKeysPanel() {
   };
 
   const handleRevoke = async (id: string) => {
+    if (!user?.id) return;
     if (!confirm('Revoke this key? Any application using it will break.')) return;
     try {
-      const { error } = await supabase.from('api_keys').delete().eq('id', id);
+      const { error } = await supabase.from('api_keys').delete().eq('id', id).eq('user_id', user.id).is('organization_id', null);
       if (error) throw error;
       setKeys(keys.filter(k => k.id !== id));
       toast.success('Key revoked');
@@ -139,10 +145,6 @@ function APIKeysPanel() {
       </Card>
     );
   }
-
-  const toggleVisibility = (id: string) => {
-    setVisibleKeys(prev => ({ ...prev, [id]: !prev[id] }));
-  };
 
   return (
     <div className="space-y-6">
@@ -175,7 +177,7 @@ function APIKeysPanel() {
               <h3 className="font-semibold text-navy mb-2 flex items-center gap-2">
                 <Target className="w-4 h-4 text-success" /> New API Key Generated
               </h3>
-              <p className="text-sm text-muted-foreground mb-4">Please copy this key now. For security reasons, you won't be able to see it again after you leave this page.</p>
+              <p className="text-sm text-muted-foreground mb-4">Copy this new key now. This dashboard does not display existing key secrets. Keep it secure and revoke it if compromised.</p>
               <div className="flex gap-2 mb-4">
                 <code className="flex-1 bg-card border border-border p-3 rounded-md font-mono text-sm break-all">
                   {newKey}
@@ -185,7 +187,7 @@ function APIKeysPanel() {
                   toast.success('Key copied to clipboard');
                 }}>Copy</Button>
               </div>
-              <Button onClick={() => setShowNew(false)} variant="secondary">Done</Button>
+              <Button onClick={() => { setShowNew(false); setNewKey(''); }} variant="secondary">Done</Button>
             </div>
           )}
         </CardContent>
@@ -225,16 +227,15 @@ function APIKeysPanel() {
               <tbody className="divide-y divide-border">
                 {loading ? (
                   <tr><td colSpan={5} className="p-4 text-center text-muted-foreground">Loading keys...</td></tr>
+                ) : keyLoadError ? (
+                  <tr><td colSpan={5} className="p-4 text-center text-muted-foreground">Unable to load keys. <button className="underline" onClick={fetchKeys}>Retry</button></td></tr>
                 ) : keys.length === 0 ? (
                   <tr><td colSpan={5} className="p-4 text-center text-muted-foreground whitespace-nowrap">No API keys found.</td></tr>
                 ) : keys.map(k => (
                   <tr key={k.id} className="hover:bg-muted/20">
                     <td className="px-4 py-3 font-medium text-navy whitespace-nowrap">{k.name}</td>
                     <td className="px-4 py-3 font-mono text-muted-foreground whitespace-nowrap flex items-center gap-2">
-                      {visibleKeys[k.id] ? k.api_key : 'aid_live_' + '•'.repeat(16) + k.api_key.slice(-4)}
-                      <button onClick={() => toggleVisibility(k.id)} className="text-muted-foreground hover:text-foreground">
-                        {visibleKeys[k.id] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
+                      Secret hidden
                     </td>
                     <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{new Date(k.created_at).toLocaleDateString()}</td>
                     <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">{k.last_used_at ? new Date(k.last_used_at).toLocaleDateString() : 'Never'}</td>
@@ -357,6 +358,14 @@ const PLAN_DETAILS: Record<string, any> = {
 };
 
 export default function DashboardPage() {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+  if (loading) return <MainLayout showFooter={false}><div role="status" className="p-10 text-center text-muted-foreground">Loading your account…</div></MainLayout>;
+  if (!user) return <Navigate to={'/login?returnTo=' + encodeURIComponent(location.pathname + location.search + location.hash)} replace />;
+  return <AuthenticatedDashboard key={user.id} />;
+}
+
+function AuthenticatedDashboard() {
   const [activeSection, setActiveSection] = useState<DashboardSection>('overview');
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -393,12 +402,14 @@ export default function DashboardPage() {
   }, []);
 
   useEffect(() => {
-    setDetectorReports(loadReports());
-  }, [activeSection]);
+    setDetectorReports(loadAccountReports(user?.id));
+  }, [activeSection, user?.id]);
 
   const handleDeleteReport = (id: string) => {
-    deleteReport(id);
-    setDetectorReports(loadReports());
+    if (!window.confirm('Permanently delete this saved report from this browser session?')) return;
+    if (!deleteAccountReport(user?.id, id)) { toast.error('Unable to delete report'); return; }
+    setViewingReport(null);
+    setDetectorReports(loadAccountReports(user?.id));
     toast.success('Report deleted');
   };
 
@@ -541,7 +552,7 @@ export default function DashboardPage() {
               <div>
                 <div className="mb-6">
                   <h1 className="text-xl font-bold text-navy mb-1">Detector Reports</h1>
-                  <p className="text-sm text-muted-foreground">All your saved content analysis reports from this session.</p>
+                  <p className="text-sm text-muted-foreground">Reports saved for your account in this browser session only. Older reports without an identifiable owner are not shown.</p>
                 </div>
                 <Card className="border-border shadow-card">
                   <CardContent className="p-0">
@@ -683,6 +694,23 @@ export default function DashboardPage() {
                   <p className="text-sm text-muted-foreground">Manage your plan, live credit ledger, and team allocations.</p>
                 </div>
                 <LiveUsagePanel featureSlug="ai_detector" operationCost={1} operationCostLabel="1 scan" />
+                <Card>
+                  <CardHeader><CardTitle>Billing management</CardTitle></CardHeader>
+                  <CardContent className="space-y-4">
+                    <div className="grid gap-3 sm:grid-cols-2 text-sm">
+                      <div><p className="text-muted-foreground">Current plan</p><p className="font-semibold capitalize">{billingSummary ? billingSummary.plan.replace(/_/g, ' ') : 'Loading or unavailable'}</p></div>
+                      <div><p className="text-muted-foreground">Subscription status</p><p className="font-semibold">{billingSummary ? billingSummary.status : 'Loading or unavailable'}</p></div>
+                      <div><p className="text-muted-foreground">Access period ends</p><p className="font-semibold">{billingSummary?.planEndDate ? new Date(billingSummary.planEndDate).toLocaleDateString() : 'Not available'}</p></div>
+                      <div><p className="text-muted-foreground">Next credit refill</p><p className="font-semibold">{billingSummary?.isUnlimited ? 'Not applicable' : billingSummary?.creditsRefillDate ? new Date(billingSummary.creditsRefillDate).toLocaleDateString() : 'Not available'}</p></div>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <Button asChild><Link to="/pricing">Compare plans / renew</Link></Button>
+                      <Button asChild variant="outline"><a href="mailto:billing@aidetector.cx?subject=Subscription%20or%20billing%20request">Contact billing support</a></Button>
+                    </div>
+                    <p className="text-sm text-muted-foreground">For receipts, payment questions, cancellation or refund requests, contact billing support with your registered email and payment reference. This link opens your email app; it does not cancel or change your subscription automatically.</p>
+                    <Link to="/terms" className="text-sm text-primary hover:underline">Read subscription and refund terms</Link>
+                  </CardContent>
+                </Card>
                 <TeamCreditManagement />
               </div>
             )}
@@ -865,6 +893,14 @@ export default function DashboardPage() {
                         {savingSettings ? 'Saving…' : 'Save Changes'}
                       </Button>
                     </div>
+                  </CardContent>
+                </Card>
+                <Card className="mt-6">
+                  <CardHeader><CardTitle>Privacy &amp; account controls</CardTitle></CardHeader>
+                  <CardContent className="flex flex-wrap gap-2">
+                    <Button asChild variant="outline"><Link to="/account/privacy">Manage privacy &amp; data</Link></Button>
+                    <Button asChild variant="outline"><Link to="/account/email-preferences">Email preferences</Link></Button>
+                    <Button asChild variant="outline"><Link to="/privacy">Privacy policy</Link></Button>
                   </CardContent>
                 </Card>
               </div>

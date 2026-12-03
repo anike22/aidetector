@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
-import { loadReports } from '@/pages/detector/detectionEngine';
+import { loadAccountReports } from '@/lib/accountReportStorage';
 import { NextBestActionCard } from '@/components/lifecycle/NextBestActionCard';
 import { ActivationChecklistWidget } from '@/components/lifecycle/ActivationChecklistWidget';
 import { LifecycleStageBadge } from '@/components/lifecycle/LifecycleStageBadge';
@@ -54,7 +54,7 @@ export default function DashboardOverview({ handleNavigate }: { handleNavigate: 
     value == null ? '—' : value.toLocaleString();
   
   const [activities, setActivities] = useState<any[]>([]);
-  const reports = loadReports();
+  const reports = loadAccountReports(user?.id);
   
   useEffect(() => {
     if (!user) return;

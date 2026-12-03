@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Loader2, RefreshCw, Save, ScanFace } from 'lucide-react';
-import { simulateDetection, saveReport, DetectionResult } from './detectionEngine';
+import { simulateDetection, DetectionResult } from './detectionEngine';
+import { useAuth } from '@/contexts/AuthContext';
+import { saveAccountReport } from '@/lib/accountReportStorage';
 import {
   UploadZone, ResultHeader, DetectionBreakdownCard, DetectedSignalsCard,
   ExplanationCard, C2PACard, TimestampsCard, ExportButtons,
@@ -19,6 +21,11 @@ const MAX_MB = 100;
 const IS_PREMIUM = false; // flip to true when auth + billing is integrated
 
 export default function DeepfakeDetector() {
+  const { user } = useAuth();
+  return <AccountDeepfakeDetector key={user?.id || 'guest'} userId={user?.id} />;
+}
+
+function AccountDeepfakeDetector({ userId }: { userId?: string }) {
   const { open, featureName, trigger, remaining, limit, openUpgradeModal, closeUpgradeModal } = useUpgradeModal();
   const [file, setFile] = useState<File | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -50,7 +57,7 @@ export default function DeepfakeDetector() {
         await finalizeReservation(reservationId, 'committed', { featureSlug: 'deepfake_detector' });
       }
       setResult(r);
-      saveReport(r); // auto-save every completed result
+      if (!saveAccountReport(userId, r)) toast.info('Report not saved. Sign in to save session reports or export the result.');
       toast.success('Deepfake detection completed.');
     } catch (err: any) {
       if (reservationId) {
@@ -64,8 +71,8 @@ export default function DeepfakeDetector() {
 
   const handleSave = () => {
     if (!result) return;
-    saveReport(result);
-    toast.success('Report re-saved to Report History');
+    if (saveAccountReport(userId, result)) toast.success('Report saved to Report History');
+    else toast.error('Sign in to save reports, or export this result.');
   };
 
   const handleReset = () => {
@@ -133,7 +140,7 @@ export default function DeepfakeDetector() {
             <ExportButtons result={result} isPremium={true} />
             <div className="flex gap-2">
               <Button size="sm" variant="outline" className="h-8 text-xs border-border gap-1.5" onClick={handleSave}>
-                <Save className="w-3 h-3" /> Saved ✓
+                <Save className="w-3 h-3" /> Save report
               </Button>
               <Button size="sm" variant="outline" className="h-8 text-xs border-border gap-1.5" onClick={handleReset}>
                 <RefreshCw className="w-3 h-3" /> New Analysis
