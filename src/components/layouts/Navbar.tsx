@@ -294,7 +294,7 @@ export default function Navbar() {
           </nav>
 
           {/* Actions & Dynamic Indicator */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
             <LiveUsagePanel compact={true} />
             {user && <NotificationBell />}
             {user ? (
@@ -581,7 +581,7 @@ export default function Navbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <div className="flex items-center gap-1.5 sm:gap-2">
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <Link to="/login">
                   <Button variant="ghost" size="sm" className="font-medium text-foreground/80 hover:text-foreground text-xs sm:text-sm px-2.5 sm:px-3 h-8 sm:h-9">
                     Sign In
