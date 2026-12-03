@@ -33,7 +33,6 @@ import {
 
 import { loadAccountReports, deleteAccountReport } from '@/lib/accountReportStorage';
 import DashboardOverview from "./dashboard/DashboardOverview";
-import { RecommendationStrip } from '@/components/personalization/RecommendationStrip';
 import { TeamCreditManagement } from '@/components/dashboard/TeamCreditManagement';
 import { LiveUsagePanel } from '@/components/common/LiveUsagePanel';
 import { useEntitlement } from '@/hooks/useEntitlement';
@@ -252,23 +251,40 @@ function APIKeysPanel() {
     </div>
   );
 }
-const sidebarItems = [
-  { label: 'Overview', href: '#overview', icon: LayoutDashboard },
-  { label: 'Author Profile & Attestation', href: '/authorship/profile', icon: Shield },
-  { label: 'Verified Authorship Dashboard', href: '/authorship/dashboard', icon: Shield },
-  { label: 'Detector Reports', href: '#reports', icon: FileText, featureSlug: 'detector' },
-  { label: 'Saved Tools', href: '#tools', icon: Bookmark, featureSlug: 'tools' },
-  { label: 'Community Activity', href: '#activity', icon: MessageSquare, featureSlug: 'community' },
-  { label: 'Content Studio', href: '#content-studio', icon: PenSquare, featureSlug: 'content-studio' },
-  { label: 'SEO Assistant', href: '#seo-assistant', icon: FileSearch, featureSlug: 'seo-assistant' },
-  { label: 'AEO Optimizer', href: '/aeo-optimizer', icon: Target, featureSlug: 'aeo-optimizer' },
-  { label: 'My Products', href: '#my-products', icon: ShoppingBag },
-  { label: 'Bookmarks', href: '#bookmarks', icon: Bookmark },
-  { label: 'Marketplace Purchases', href: '#purchases', icon: CreditCard, featureSlug: 'marketplace' },
-  { label: 'Team Credits & Seats', href: '#team-credits', icon: Users },
-  { label: 'API Keys', href: '#api-keys', icon: Zap, featureSlug: 'api-platform' },
-  { label: 'Subscription', href: '#subscription', icon: CreditCard },
-  { label: 'Settings', href: '#settings', icon: Settings },
+const sidebarGroups = [
+  { title: 'Workspace', items: [
+    { label: 'Overview', href: '#overview', icon: LayoutDashboard },
+    { label: 'Saved reports', href: '#reports', icon: FileText, featureSlug: 'detector' },
+    { label: 'Content Studio', href: '#content-studio', icon: PenSquare, featureSlug: 'content-studio' },
+  ] },
+  { title: 'Content optimization', items: [
+    { label: 'SEO Assistant', href: '#seo-assistant', icon: FileSearch, featureSlug: 'seo-assistant' },
+    { label: 'AEO Optimizer', href: '/aeo-optimizer', icon: Target, featureSlug: 'aeo-optimizer' },
+    { label: 'AI Checker for Bloggers', href: '/ai-checker-for-bloggers', icon: FileSearch, featureSlug: 'ai-checker-for-bloggers' },
+  ] },
+  { title: 'Authorship', items: [
+    { label: 'Author profile', href: '/authorship/profile', icon: Shield },
+    { label: 'Verified authorship', href: '/authorship/dashboard', icon: Shield },
+  ] },
+  { title: 'Account', items: [
+    { label: 'Subscription & credits', href: '#subscription', icon: CreditCard },
+    { label: 'Team credits & seats', href: '#team-credits', icon: Users },
+    { label: 'API keys', href: '#api-keys', icon: Zap, featureSlug: 'api-platform' },
+    { label: 'Settings', href: '#settings', icon: Settings },
+    { label: 'Privacy controls', href: '/account/privacy', icon: ShieldCheck },
+  ] },
+  { title: 'Resources', items: [
+    { label: 'Guides', href: '/guides', icon: FileText },
+    { label: 'Contact support', href: '/contact', icon: Mail },
+    { label: 'Referral program', href: '/referrals', icon: Users },
+  ] },
+  { title: 'More', items: [
+    { label: 'Saved tools', href: '#tools', icon: Bookmark, featureSlug: 'tools' },
+    { label: 'Community activity', href: '#activity', icon: MessageSquare, featureSlug: 'community' },
+    { label: 'My products', href: '#my-products', icon: ShoppingBag },
+    { label: 'Bookmarks', href: '#bookmarks', icon: Bookmark },
+    { label: 'Marketplace purchases', href: '#purchases', icon: CreditCard, featureSlug: 'marketplace' },
+  ] },
 ];
 
 const MODE_ICONS: Record<string, typeof FileText> = { image: ImageIcon, video: Video, deepfake: ScanFace };
@@ -278,8 +294,9 @@ type DashboardSection = 'overview' | 'reports' | 'tools' | 'activity' | 'content
 
 function DashboardSidebar({ active, onNavigate, disabledFeatures = [] }: { active: DashboardSection; onNavigate: (section: DashboardSection) => void; disabledFeatures?: string[] }) {
   return (
-    <nav className="flex flex-col gap-1 p-4">
-      {sidebarItems.map((item) => {
+    <nav aria-label="Account workspace" className="flex flex-col gap-4 p-3">
+      {sidebarGroups.map(group => <div key={group.title} className="space-y-1"><h2 className="px-3 text-[11px] uppercase tracking-wide font-semibold text-muted-foreground">{group.title}</h2>
+      {group.items.map((item) => {
         if (item.featureSlug && disabledFeatures.includes(item.featureSlug)) return null;
         
         const Icon = item.icon;
@@ -304,6 +321,7 @@ function DashboardSidebar({ active, onNavigate, disabledFeatures = [] }: { activ
         return (
           <button
             key={item.label}
+            aria-current={isActive ? 'page' : undefined}
             onClick={() => onNavigate(key)}
             className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-sm font-medium transition-colors text-left min-h-10 ${
               isActive
@@ -315,7 +333,7 @@ function DashboardSidebar({ active, onNavigate, disabledFeatures = [] }: { activ
             <span className="truncate">{item.label}</span>
           </button>
         );
-      })}
+      })}</div>)}
     </nav>
   );
 }
@@ -481,7 +499,7 @@ function AuthenticatedDashboard() {
   const initials = displayName.slice(0, 2).toUpperCase();
 
   const currentPlanId = billingSummary?.isPaidActive ? billingSummary.plan : 'free';
-  const planInfo = PLAN_DETAILS[currentPlanId] || PLAN_DETAILS.free;
+  const planInfo = PLAN_DETAILS[currentPlanId] || { name: currentPlanId === 'enterprise' ? 'Enterprise' : currentPlanId.replace(/_/g, ' ') };
 
   return (
     <MainLayout showFooter={false}>
@@ -514,11 +532,11 @@ function AuthenticatedDashboard() {
             <h2 className="font-semibold text-navy text-sm capitalize">{activeSection.replace(/-/g, ' ')}</h2>
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
               <SheetTrigger asChild>
-                <Button variant="ghost" size="sm" className="p-2" onClick={() => {}}>
+                <Button variant="ghost" size="sm" className="p-2" aria-label="Open dashboard navigation">
                   <Menu className="w-5 h-5" />
                 </Button>
               </SheetTrigger>
-              <SheetContent side="left" className="w-64 bg-card p-0">
+              <SheetContent side="left" className="w-72 max-w-[90vw] bg-card p-0 overflow-y-auto">
                 <div className="p-4 border-b border-border/50 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 bg-primary rounded-full flex items-center justify-center text-primary-foreground text-xs font-bold shrink-0">
@@ -529,7 +547,7 @@ function AuthenticatedDashboard() {
                       <div className="text-xs text-muted-foreground truncate">{user?.email}</div>
                     </div>
                   </div>
-                  <Button variant="ghost" size="sm" onClick={() => setMobileOpen(false)} className="p-2 shrink-0">
+                  <Button variant="ghost" size="sm" onClick={() => setMobileOpen(false)} className="p-2 shrink-0" aria-label="Close dashboard navigation">
                     <X className="w-4 h-4" />
                   </Button>
                 </div>
@@ -540,11 +558,10 @@ function AuthenticatedDashboard() {
 
           {/* Content area */}
           <div className="flex-1 p-4 md:p-6 overflow-y-auto overflow-x-hidden min-h-0">
-            {activeSection === 'overview' && <RecommendationStrip />}
 
             {/* ─── OVERVIEW ─── */}
             {activeSection === 'overview' && (
-              <DashboardOverview handleNavigate={handleNavigate} />
+              <DashboardOverview handleNavigate={handleNavigate} disabledFeatures={disabledFeatures} />
             )}
 
             {/* ─── REPORTS ─── */}
