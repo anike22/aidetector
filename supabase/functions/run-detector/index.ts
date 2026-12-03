@@ -139,7 +139,7 @@ serve(async (req) => {
       if (data) data.forEach((k: any) => { systemKeys[k.provider] = k.key_value; });
     } catch (_e) {}
 
-    const geminiKey = systemKeys['gemini'] || Deno.env.get('GEMINI_API_KEY') || Deno.env.get('INTEGRATIONS_API_KEY');
+    const geminiKey = systemKeys['gemini'] || Deno.env.get('GEMINI_API_KEY');
     // A separate explicitly designated key is required for the extension's free-credit fallback.
     // Do not route free extension traffic onto an existing paid API key automatically.
     const openAIKey = isExtension
