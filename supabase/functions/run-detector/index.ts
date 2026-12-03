@@ -12,6 +12,46 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-timezone, x-guest-id, x-visitor-id, x-idempotency-key',
 };
 
+const EXTENSION_WORD_LIMIT = 1200;
+const EXTENSION_ORIGIN = 'chrome-extension://bipkiipijfoiigmlbcgkcaoimeffhala';
+const jsonHeaders = { ...corsHeaders, 'Content-Type': 'application/json' };
+class ProviderFailure extends Error {
+  constructor(readonly exhausted: boolean, readonly daily = false) { super('AI provider unavailable'); }
+}
+function providerFailure(status: number, data: any) {
+  const code = String(data?.error?.code || data?.error?.status || '');
+  const details = JSON.stringify(data?.error || {});
+  const daily = /per.?day|daily.{0,40}(quota|limit)|requestsperday|tokensperday/i.test(details);
+  return new ProviderFailure(daily || /insufficient_quota|credit_balance_exhausted|RESOURCE_EXHAUSTED/i.test(code) && !/per.?minute|per.?second|requestsperminute|tokensperminute/i.test(details), daily);
+}
+function parseDetection(value: string): any {
+  const match = value.match(/\{[\s\S]*\}/);
+  if (!match) throw new ProviderFailure(false);
+  let data: any;
+  try { data = JSON.parse(match[0]); } catch { throw new ProviderFailure(false); }
+  if (!data || !['aiProbability', 'confidenceScore', 'perplexityScore', 'burstinessScore'].every(
+    key => typeof data[key] === 'number' && Number.isFinite(data[key]) && data[key] >= 0 && data[key] <= 100
+  ) || !['Low', 'Medium', 'High', 'Critical'].includes(data.riskLevel) ||
+    !['humanEvidence', 'aiEvidence'].every(key => Array.isArray(data[key]) && data[key].every((item: unknown) => typeof item === 'string'))) {
+    throw new ProviderFailure(false);
+  }
+  return data;
+}
+async function callOpenAI(prompt: string, apiKey: string) {
+  const res = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+    body: JSON.stringify({
+      model: 'gpt-4o-mini',
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.2,
+      response_format: { type: 'json_object' },
+    }),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw providerFailure(res.status, data);
+  return data?.choices?.[0]?.message?.content || '';
+}
 async function callGemini(prompt: string, apiKey: string) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
   const response = await fetch(url, {
@@ -27,9 +67,9 @@ async function callGemini(prompt: string, apiKey: string) {
       }
     })
   });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error?.message || 'Gemini API Error');
-  return data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw providerFailure(response.status, data);
+  return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
 }
 
 serve(async (req) => {
@@ -46,12 +86,17 @@ serve(async (req) => {
     const { user, guestId, isApiKey } = await resolveAuthUserOrGuest(supabase, req);
     const body = await req.json().catch(() => ({}));
     const { text, type = 'text', mode = 'balanced' } = body;
+    const isExtension = body.source === 'chrome-extension' || req.headers.get('origin') === EXTENSION_ORIGIN;
 
-    if (!text && type === 'text') {
+    if (type === 'text' && (typeof text !== 'string' || !text.trim())) {
       return new Response(JSON.stringify({ error: 'Text is required' }), {
         status: 400,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
+    }
+
+    if (isExtension && type === 'text' && text.trim().split(/\s+/).length > EXTENSION_WORD_LIMIT) {
+      return new Response(JSON.stringify({ success: false, errorCode: 'WORD_LIMIT_EXCEEDED', error: 'Chrome extension checks are limited to 1,200 words. Please shorten your text and try again.' }), { status: 400, headers: jsonHeaders });
     }
 
     // 1. Authoritative Server Entitlement & Atomic Reservation
@@ -69,7 +114,7 @@ serve(async (req) => {
     if (!entitlement.allowed) {
       return new Response(
         JSON.stringify({
-          error: entitlement.reason || 'Access limit reached',
+          error: isExtension && entitlement.dailyRemaining === 0 && ['free', 'guest'].includes(entitlement.plan) ? 'Your free checks for today are exhausted. Please try again after your daily allowance resets.' : entitlement.reason || 'Access limit reached',
           reason: entitlement.reason,
           errorCode: entitlement.errorCode,
           upgrade_required: true,
@@ -96,8 +141,12 @@ serve(async (req) => {
       if (data) data.forEach((k: any) => { systemKeys[k.provider] = k.key_value; });
     } catch (_e) {}
 
-    const geminiKey = systemKeys['gemini'] || Deno.env.get('GEMINI_API_KEY') || Deno.env.get('INTEGRATIONS_API_KEY');
-    const openAIKey = systemKeys['openai'] || Deno.env.get('OPENAI_API_KEY');
+    const geminiKey = systemKeys['gemini'] || Deno.env.get('GEMINI_API_KEY');
+    // A separate explicitly designated key is required for the extension's free-credit fallback.
+    // Do not route free extension traffic onto an existing paid API key automatically.
+    const openAIKey = isExtension
+      ? Deno.env.get('OPENAI_FREE_API_KEY')
+      : systemKeys['openai'] || Deno.env.get('OPENAI_API_KEY');
 
     if (!geminiKey && !openAIKey) {
       if (reservationId) {
@@ -129,40 +178,46 @@ Return ONLY a valid JSON object with the following keys:
 - humanEvidence (array of strings, e.g., ["Personal anecdote", "Emotional language"])
 - aiEvidence (array of strings, e.g., ["Repetitive sentence structure", "Robotic tone"])
 
-Text: ${text.substring(0, 5000)}
+Text: ${isExtension ? text : text.substring(0, 5000)}
 `;
 
-      let responseText = '';
-      if (openAIKey && !geminiKey) {
-        const res = await fetch('https://api.openai.com/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${openAIKey}` },
-          body: JSON.stringify({
-            model: 'gpt-4o-mini',
-            messages: [{ role: 'user', content: prompt }],
-            temperature: 0.2
-          })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error?.message || 'OpenAI API Error');
-        responseText = data.choices?.[0]?.message?.content || '';
-      } else {
-        responseText = await callGemini(prompt, geminiKey);
-      }
-
-      // Extract JSON from the response text
-      const match = responseText.match(/\{[\s\S]*\}/);
       let resultData: any;
-      if (match) {
+      const providers: Array<() => Promise<string>> = [];
+      if (geminiKey) providers.push(() => callGemini(prompt, geminiKey));
+      if (openAIKey && (isExtension || !geminiKey)) providers.push(() => callOpenAI(prompt, openAIKey));
+      const failures: unknown[] = [];
+      for (const provider of providers) {
         try {
-          resultData = JSON.parse(match[0]);
-        } catch (_e) {
-          resultData = null;
+          resultData = parseDetection(await provider());
+          break;
+        } catch (error) {
+          failures.push(error);
         }
       }
-
       if (!resultData) {
-        resultData = { aiProbability: 50, riskLevel: 'Medium', confidenceScore: 70, perplexityScore: 45, burstinessScore: 40 };
+        const exhausted = failures.length > 0 && failures.every(
+          error => error instanceof ProviderFailure && error.exhausted
+        );
+        const freePool = exhausted && isExtension && ['free', 'guest'].includes(entitlement.plan);
+        const dailyPool = freePool && failures.every(error => error instanceof ProviderFailure && error.daily);
+        const capacityTitle = dailyPool ? 'Free capacity reached for today.' : 'Free capacity reached for now.';
+        const capacityDetail = 'High demand has used up our shared free pool. Free checks reopen when capacity resets, or you can View Plans for more access.';
+        if (reservationId) {
+          await finalizeReservation(supabase, {
+            reservationId, outcome: 'failed',
+            errorReason: exhausted ? 'AI provider capacity exhausted' : 'AI provider unavailable or invalid response',
+            timezone,
+          });
+          reservationId = null;
+        }
+        return new Response(JSON.stringify({
+          success: false,
+          errorCode: freePool ? 'FREE_AI_CAPACITY_EXHAUSTED' : 'AI_PROVIDER_UNAVAILABLE',
+          ...(freePool ? { title: capacityTitle, detail: capacityDetail } : {}),
+          error: freePool
+            ? capacityTitle + ' ' + capacityDetail
+            : 'AI analysis is temporarily unavailable. Please try again later.',
+        }), { status: exhausted ? 429 : 503, headers: jsonHeaders });
       }
 
       const sentences = text.split(/[.!?]+/).filter(Boolean);
