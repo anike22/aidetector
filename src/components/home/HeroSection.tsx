@@ -1,3 +1,7 @@
+import { useReviewPrompt } from '@/hooks/useReviewPrompt';
+import ReviewPromptBanner from '@/components/trust/ReviewPromptBanner';
+import HeroTrustStrip from '@/components/trust/HeroTrustStrip';
+import { findBenchmarkSample } from '@/lib/benchmarkDemoSamples';
 import { useState, useRef, useEffect, lazy, Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -8,7 +12,7 @@ import {
 const PromoVideoModal = lazy(() => import('@/components/promo/PromoVideoModal').then(m => ({ default: m.PromoVideoModal })));
 import { StudentModeToggle } from '@/components/student-policy/StudentModeToggle';
 import { StudentModePanel } from '@/components/student-policy/StudentModePanel';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/contexts/AuthContext';
@@ -92,6 +96,7 @@ export default function HeroSection() {
   const { user } = useAuth();
   const maxWordsPerCheck = user ? REGISTERED_TEXT_DETECTOR_MAX_WORDS : GUEST_TEXT_DETECTOR_MAX_WORDS;
   const { summary, entitlement, loading: entitlementLoading, refresh } = useEntitlement('text_detect_balanced');
+  const reviewPrompt = useReviewPrompt(user?.id, !user || summary?.plan === 'free');
   const [content, setContent] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [balancedResult, setBalancedResult] = useState<BalancedDetectorResult | null>(null);
@@ -104,8 +109,23 @@ export default function HeroSection() {
   const resultsRef = useRef<HTMLDivElement>(null);
   const [isStudentModeOpen, setIsStudentModeOpen] = useState(false);
 
-  // Restore preserved draft text if present
+  const location = useLocation();
+  const benchmarkSample = findBenchmarkSample(new URLSearchParams(location.search).get('benchmarkSample'));
+
   useEffect(() => {
+    if (!benchmarkSample) return;
+    setContent(benchmarkSample.text);
+    setBalancedResult(null);
+    setAggressiveResult(null);
+    setError(null);
+    textareaRef.current?.focus();
+  }, [benchmarkSample, location.key]);
+
+  const includesBenchmarkSample = useRef(!!benchmarkSample);
+
+  // Restore preserved draft text when opening the detector without a sample.
+  useEffect(() => {
+    if (includesBenchmarkSample.current) return;
     const preserved = getPreservedDraftText('text_detect_balanced') || getPreservedDraftText();
     if (preserved && !content) {
       setContent(preserved);
@@ -183,6 +203,7 @@ export default function HeroSection() {
         .catch(() => runAggressiveDetector(content));
       const [b, a] = await Promise.all([bPromise, aPromise]);
       setBalancedResult(b);
+      reviewPrompt.recordSuccessfulScan();
       setAggressiveResult(a);
       // Refresh entitlement balance after check
       refresh();
@@ -323,6 +344,8 @@ export default function HeroSection() {
           {/* Textarea container */}
           <div className="p-3.5 sm:p-4 md:p-5">
             <Textarea
+              id="detector-input"
+              aria-label="Text to analyze"
               ref={textareaRef}
               value={content}
               onChange={(e) => {
@@ -381,6 +404,9 @@ export default function HeroSection() {
                   )}
                 </div>
 
+                {reviewPrompt.visible && (
+                <ReviewPromptBanner headingId={reviewPrompt.headingId} onSnooze={reviewPrompt.snooze} onOpen={reviewPrompt.markOpened} />
+              )}
                 <div className="flex flex-col sm:flex-row items-center justify-between gap-2.5 pt-2">
                   <p className="text-xs text-muted-foreground">
                     Looking for full sentence highlights, confidence breakdown, and PDF export?
@@ -433,6 +459,8 @@ export default function HeroSection() {
             </div>
           </div>
         </div>
+
+        <HeroTrustStrip />
 
         {/* Preserved Introduction & Badges Section (Moved below detector & results) */}
         <div className="mt-8 pt-8 border-t border-border/50 text-center max-w-3xl mx-auto">

@@ -1,3 +1,6 @@
+import BenchmarkProofSection from '@/components/trust/BenchmarkProofSection';
+import TestimonialsAndEntitySection from '@/components/trust/TestimonialsAndEntitySection';
+import { applicationEntity, organizationEntity } from '@/lib/trustEvidence';
 import { lazy, Suspense, type ReactNode } from 'react';
 import MainLayout from '@/components/layouts/MainLayout';
 import HeroSection from '@/components/home/HeroSection';
@@ -38,7 +41,7 @@ const SCHEMAS = [
   },
   {
     '@context': 'https://schema.org',
-    '@type': 'Organization',
+    ...organizationEntity,
     name: 'AIDetector.cx',
     url: 'https://aidetector.cx/',
     logo: {
@@ -46,7 +49,6 @@ const SCHEMAS = [
       url: 'https://aidetector.cx/brand/aidetector-icon.png',
       contentUrl: 'https://aidetector.cx/brand/aidetector-icon.png',
     },
-    sameAs: [],
     contactPoint: {
       '@type': 'ContactPoint',
       contactType: 'customer support',
@@ -55,7 +57,7 @@ const SCHEMAS = [
   },
   {
     '@context': 'https://schema.org',
-    '@type': 'SoftwareApplication',
+    ...applicationEntity,
     name: 'AIDetector.cx',
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Web',
@@ -163,10 +165,12 @@ export default function HomePage() {
 
         {/* 6. Evidence-backed Accuracy, Limitations, FAQs, and Newsletter */}
         <LazySection><AccuracySection /></LazySection>
+        <BenchmarkProofSection />
         <LazySection><CapabilitiesSection /></LazySection>
         <LazySection><FAQSection /></LazySection>
         <LazySection><NewsletterComponent /></LazySection>
         <LazySection><CTASection /></LazySection>
+        <TestimonialsAndEntitySection />
       </div>
     </MainLayout>
   );
