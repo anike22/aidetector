@@ -361,3 +361,11 @@ for (const [source, destination] of retiredCustomerRoutes) {
   assert(!config.rewrites.some(r => r.source === source), 'Retired route must not rewrite to the SPA: ' + source);
   assert(!allSitemapUrls.includes('https://aidetector.cx' + source), 'Retired customer route must not appear in sitemap: ' + source);
 }
+
+ 
+// Contact must be a public, useful support page, not a fake submission screen.
+assert(urls.includes('https://aidetector.cx/contact'), 'Contact missing from sitemap');
+const contactHtml = await readFile('dist/prerender/contact/index.html', 'utf8');
+assert(contactHtml.includes('Contact AIDetector.cx') && contactHtml.includes('info@aidetector.cx') && contactHtml.includes('Send us a message'), 'Contact prerender missing real support content');
+const contactSource = await readFile('src/pages/company/ContactPage.tsx', 'utf8');
+assert(contactSource.includes("functions.invoke('contact-message'") && contactSource.includes('data?.accepted !== true') && !contactSource.includes('setTimeout'), 'Contact form must require real backend acceptance');
