@@ -441,10 +441,6 @@
       "destination": "/prerender/contact/index.html"
     },
     {
-      "source": "/content-strategy",
-      "destination": "/app-shell.html"
-    },
-    {
       "source": "/content-studio",
       "destination": "/app-shell.html"
     },
@@ -739,38 +735,6 @@
     {
       "source": "/services",
       "destination": "/prerender/services/index.html"
-    },
-    {
-      "source": "/services/business-website-design",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/services/custom-website-development",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/services/ecommerce-website-development",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/services/landing-page-design",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/services/seo-website-design",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/services/website-development",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/services/website-development/book-meeting",
-      "destination": "/app-shell.html"
-    },
-    {
-      "source": "/services/website-development/request",
-      "destination": "/app-shell.html"
     },
     {
       "source": "/settings/preferences",
@@ -1118,6 +1082,51 @@
     {
       "source": "/directory",
       "destination": "/sitemap",
+      "permanent": true
+    },
+    {
+      "source": "/services/website-development",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/services/seo-website-design",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/services/ecommerce-website-development",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/services/landing-page-design",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/services/website-development/book-meeting",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/services/business-website-design",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/services/custom-website-development",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/services/website-development/request",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/content-strategy",
+      "destination": "/seo-assistant",
       "permanent": true
     }
   ],
