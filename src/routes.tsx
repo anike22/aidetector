@@ -39,6 +39,7 @@ const CustomerIntelligencePage = lazy(() => import('./pages/admin/CustomerIntell
 const PrivacyControlsPage = lazy(() => import('./pages/account/PrivacyControlsPage'));
 const ContentHubPage = lazy(() => import('./pages/ContentHubPage'));
 const ArticlePage = lazy(() => import('./pages/ArticlePage'));
+const AIDetectionAccuracyTestsPage = lazy(() => import('./pages/blog/AIDetectionAccuracyTestsPage'));
 const DualEngineDetectionMethodologyPage = lazy(() => import('./pages/research/DualEngineDetectionMethodologyPage'));
 const EducationAIDetectionStudyPage = lazy(() => import('./pages/research/EducationAIDetectionStudyPage'));
 const GonePage = lazy(() => import('./pages/GonePage'));
@@ -695,6 +696,12 @@ export const routes: RouteConfig[] = [
     name: 'Guides',
     path: '/guides',
     element: <FeatureGate featureSlug="blog"><ContentHubPage hub="guides" /></FeatureGate>,
+    public: true,
+  },
+  {
+    name: 'AI Detection Accuracy Tests',
+    path: '/research/ai-detection-accuracy-tests',
+    element: <AIDetectionAccuracyTestsPage />,
     public: true,
   },
   {
