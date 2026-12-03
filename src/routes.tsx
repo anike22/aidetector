@@ -98,6 +98,8 @@ const AffiliateHubPage = lazy(() => import('./pages/affiliate/AffiliateHubPage')
 const AffiliateAgreementPage = lazy(() => import('./pages/legal/AffiliateAgreementPage'));
 
 // Team Workspace & Collaboration
+const OrganizationsLandingPage = lazy(() => import('./pages/team/OrganizationsLandingPage'));
+const OrganizationAuthGate = lazy(() => import('./components/team/OrganizationAuthGate'));
 const OrganizationsPage = lazy(() => import('./pages/team/OrganizationsPage'));
 const OrganizationDashboardPage = lazy(() => import('./pages/team/OrganizationDashboardPage'));
 const AcceptInvitationPage = lazy(() => import('./pages/team/AcceptInvitationPage'));
@@ -1140,17 +1142,23 @@ export const routes: RouteConfig[] = [
   {
     name: 'Organizations',
     path: '/organizations',
-    element: <OrganizationsPage />,
+    element: <OrganizationsLandingPage />,
+    public: true,
+  },
+  {
+    name: 'Manage Organizations',
+    path: '/organizations/manage',
+    element: <OrganizationAuthGate><OrganizationsPage /></OrganizationAuthGate>,
   },
   {
     name: 'Organization Dashboard',
     path: '/organizations/:orgId',
-    element: <OrganizationDashboardPage />,
+    element: <OrganizationAuthGate><OrganizationDashboardPage /></OrganizationAuthGate>,
   },
   {
     name: 'Workspace Dashboard',
     path: '/workspaces/:workspaceId',
-    element: <WorkspaceDashboardPage />,
+    element: <OrganizationAuthGate><WorkspaceDashboardPage /></OrganizationAuthGate>,
   },
   {
     name: 'Shared Reports',
@@ -1181,17 +1189,17 @@ export const routes: RouteConfig[] = [
   {
     name: 'Classrooms',
     path: '/organizations/:orgId/classrooms',
-    element: <ClassroomsPage />,
+    element: <OrganizationAuthGate><ClassroomsPage /></OrganizationAuthGate>,
   },
   {
     name: 'Classroom Detail',
     path: '/classrooms/:classroomId',
-    element: <ClassroomDetailPage />,
+    element: <OrganizationAuthGate><ClassroomDetailPage /></OrganizationAuthGate>,
   },
   {
     name: 'Client Workspaces',
     path: '/organizations/:orgId/clients',
-    element: <ClientWorkspacesPage />,
+    element: <OrganizationAuthGate><ClientWorkspacesPage /></OrganizationAuthGate>,
   },
 
   // Phase 8 - Referral, Affiliate & Rewards Ecosystem

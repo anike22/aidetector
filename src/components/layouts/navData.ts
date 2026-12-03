@@ -145,11 +145,13 @@ export const navStructure: NavGroup[] = [
         title: 'Agency Services',
         items: [
           { label: 'All Services', href: '/services', icon: Briefcase, desc: 'Explore AI detection, writing and SEO tools' },
+          { label: 'AI Detection for Organizations', href: '/organizations', icon: Building2, desc: 'Content integrity for teams and institutions' },
         ],
       },
     ],
     items: [
       { label: 'All Services', href: '/services', icon: Briefcase, desc: 'Explore AI detection, writing and SEO tools' },
+          { label: 'AI Detection for Organizations', href: '/organizations', icon: Building2, desc: 'Content integrity for teams and institutions' },
     ],
   },
   {
@@ -293,7 +295,7 @@ export const mobileAuthGroups: NavGroup[] = [
       { label: 'Author Profile & Attestation', href: '/verified-authorship/profile', icon: UserIcon, desc: 'Author identity & attestation credentials' },
       { label: 'Essay Studio', href: '/essay-studio', icon: GraduationCap, desc: 'Academic writing workspace' },
       { label: 'Teacher Mode', href: '/essay-studio/teacher/assignments', icon: ClipboardList, desc: 'Manage student assignments' },
-      { label: 'Organizations', href: '/organizations', icon: Building2, desc: 'Team seats & credit pools' },
+      { label: 'Organizations', href: '/organizations/manage', icon: Building2, desc: 'Manage organizations and workspaces' },
       { label: 'Shared Reports', href: '/reports/shared', icon: FolderOpen, desc: 'Collaborative reports' },
       { label: 'Notifications', href: '/notifications', icon: Bell, desc: 'Alerts and updates' },
     ],
