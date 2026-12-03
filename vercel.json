@@ -900,7 +900,7 @@
     },
     {
       "source": "/prospecting/projects/new",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
@@ -1208,7 +1208,16 @@
       ]
     },
     {
-      "source": "/prospecting/:path*",
+      "source": "/prospecting",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/prospecting/:path((?!projects/new(?:/)?$).*)",
       "headers": [
         {
           "key": "X-Robots-Tag",
