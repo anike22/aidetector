@@ -1,0 +1,30 @@
+name: Chrome extension detailed-results package
+on:
+  pull_request:
+    paths:
+      - 'public/chrome-extension/**'
+      - 'scripts/chrome-extension/**'
+      - '.github/workflows/chrome-extension-detailed-results.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/chrome-extension/build-detailed-results.mjs
+      - run: unzip -t dist-extension/aidetector-chrome.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aidetector-chrome-1.0.11
+          path: dist-extension/aidetector-chrome.zip
+          if-no-files-found: error

@@ -155,6 +155,264 @@ document.addEventListener('DOMContentLoaded', () => {
     return message || `Request failed (HTTP ${response.status}). Please try again.`;
   };
 
+  // Display only data from the completed detector request. Never synthesize scores.
+  const renderDetectionDetails = (data) => {
+    const make = (tag, className, content) => {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (content !== undefined) element.textContent = String(content);
+      return element;
+    };
+    const validScore = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100;
+    const panel = make('div', 'detection-details');
+    const overview = make('div', 'detection-overview');
+    overview.append(make('span', 'detection-label', 'AI Probability'));
+    const score = make('strong', 'detection-score', data.aiProbability + '%');
+    score.style.color = data.aiProbability > 50 ? '#b91c1c' : '#047857';
+    overview.append(score);
+    panel.append(overview);
+
+    const metrics = make('dl', 'detection-metrics');
+    const metric = (label, value) => {
+      if (value === undefined || value === null) return;
+      const item = make('div', 'detection-metric');
+      item.append(make('dt', '', label), make('dd', '', value));
+      metrics.append(item);
+    };
+    if (validScore(data.confidenceScore)) metric('Confidence', data.confidenceScore + '%');
+    if (typeof data.riskLevel === 'string' && data.riskLevel.trim()) metric('Risk level', data.riskLevel);
+    const sentences = Array.isArray(data.sentences) ? data.sentences.filter(item => item && typeof item.text === 'string' && item.text.trim()) : [];
+    // The existing API may repeat its document-level metrics in every sentence.
+    // Show these as reported metrics, not independently calculated sentence scores.
+    for (const [label, key] of [['Perplexity score', 'perplexityScore'], ['Burstiness score', 'burstinessScore']]) {
+      if (validScore(data[key])) metric(label, data[key] + ' / 100');
+      else if (sentences.length && sentences.every(item => validScore(item[key]) && item[key] === sentences[0][key])) {
+        metric(label, sentences[0][key] + ' / 100');
+      }
+    }
+    if (metrics.children.length) panel.append(metrics);
+
+    const evidence = (label, value) => {
+      if (!value || typeof value !== 'object') return;
+      const indicators = Array.isArray(value.indicators) ? value.indicators.filter(item => typeof item === 'string' && item.trim()) : [];
+      if (!validScore(value.score) && !indicators.length) return;
+      const section = make('section', 'detection-section');
+      section.append(make('h3', '', label));
+      if (validScore(value.score)) section.append(make('p', 'detection-evidence-score', 'Reported score: ' + value.score + '%'));
+      if (indicators.length) {
+        const list = make('ul', 'detection-evidence');
+        for (const indicator of indicators) list.append(make('li', '', indicator));
+        section.append(list);
+      }
+      panel.append(section);
+    };
+    evidence('Human-writing evidence', data.humanEvidence);
+    evidence('AI-writing evidence', data.aiEvidence);
+
+    if (sentences.length) {
+      const section = make('details', 'detection-section detection-sentences');
+      section.append(make('summary', '', 'Sentence details (' + sentences.length + ')'));
+      const shared = sentences.every(item => validScore(item.aiProbability) && item.aiProbability === data.aiProbability);
+      if (shared) section.append(make('p', 'detection-note', 'The API reports the overall AI probability for each sentence, not an independent sentence-level assessment.'));
+      const list = make('ol', 'detection-sentence-list');
+      for (const item of sentences) {
+        const row = make('li', 'detection-sentence');
+        row.append(make('p', '', item.text.trim()));
+        const scores = [];
+        if (validScore(item.aiProbability)) scores.push((shared ? 'Overall AI probability: ' : 'Reported AI probability: ') + item.aiProbability + '%');
+        if (validScore(item.perplexityScore)) scores.push('Perplexity: ' + item.perplexityScore);
+        if (validScore(item.burstinessScore)) scores.push('Burstiness: ' + item.burstinessScore);
+        if (scores.length) row.append(make('div', 'detection-note', scores.join(' · ')));
+        list.append(row);
+      }
+      section.append(list);
+      panel.append(section);
+    }
+    if (!metrics.children.length && panel.children.length === 1) panel.append(make('p', 'detection-note', 'No additional analysis was returned for this check.'));
+    panel.append(make('p', 'detection-note', 'AI detection is an estimate, not proof of authorship.'));
+    resultText.replaceChildren(panel);
+  };
+
+  // Website report: display the exact explanations and scores from the bundled website engines.
+  const renderWebsiteAnalysis = ({ balanced: report, strict }, providerData) => {
+    const node = (tag, cls, text) => {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (text !== undefined) el.textContent = String(text);
+      return el;
+    };
+    const panel = node('div', 'detection-details');
+    const section = (title, expandable = false) => {
+      const el = node(expandable ? 'details' : 'section', 'detection-section');
+      el.append(node(expandable ? 'summary' : 'h3', '', title));
+      panel.append(el);
+      return el;
+    };
+    const paragraph = (parent, text, cls = '') => {
+      if (typeof text === 'string' && text.trim()) parent.append(node('p', cls, text));
+    };
+    const bullets = (parent, items) => {
+      if (!Array.isArray(items) || !items.length) return;
+      const ul = node('ul', 'detection-evidence');
+      for (const item of items) if (typeof item === 'string') ul.append(node('li', '', item));
+      parent.append(ul);
+    };
+    const valid = n => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 100;
+    const metric = (parent, label, value, suffix = '') => {
+      if (value === undefined || value === null) return;
+      const row = node('div', 'detection-metric');
+      row.append(node('dt', '', label), node('dd', '', String(value) + suffix));
+      parent.append(row);
+    };
+    const bar = (parent, label, value, color) => {
+      if (!valid(value)) return;
+      const line = node('div', 'website-score-line');
+      line.append(node('span', '', label), node('strong', '', value + '%'));
+      const track = node('div', 'website-score-track');
+      const fill = node('div', 'website-score-fill');
+      fill.style.width = value + '%';
+      fill.style.backgroundColor = color;
+      track.append(fill);
+      parent.append(line, track);
+    };
+    const humanColor = '#047857', aiColor = '#b91c1c', mixedColor = '#b45309';
+    const pretty = value => typeof value === 'string' ? value.replace(/-/g, ' ') : '';
+    const overall = report.overall;
+    const balanced = section('Balanced Detector — Recommended');
+    paragraph(balanced, 'Calibrated for balanced accuracy and reduced false positives.', 'detection-note');
+    const hero = node('div', 'detection-overview');
+    hero.append(node('span', 'detection-label', 'AI Probability'), node('strong', 'detection-score', overall.aiProbability + '%'), node('strong', '', overall.verdictLabel || pretty(overall.verdict)));
+    balanced.append(hero);
+    bar(balanced, 'AI', overall.aiProbability, aiColor);
+    bar(balanced, 'Human', overall.humanProbability, humanColor);
+    bar(balanced, 'Mixed', overall.mixedProbability, mixedColor);
+    const metrics = node('dl', 'detection-metrics');
+    metric(metrics, 'Risk level', overall.riskLevel);
+    metric(metrics, 'Confidence', overall.confidence, '%');
+    metric(metrics, 'Confidence level', overall.confidenceLevel);
+    metric(metrics, 'Language', report.language?.primary?.name);
+    metric(metrics, 'Content type', report.contentType);
+    metric(metrics, 'Word count', report.textSufficiency?.wordCount);
+    balanced.append(metrics);
+    if (report.textSufficiency?.status && report.textSufficiency.status !== 'ok') paragraph(balanced, 'Text is ' + report.textSufficiency.status + '. Min recommended: ' + report.textSufficiency.minRecommended + ' words.', 'detection-note');
+
+    const high = section('High-Sensitivity Analysis — Strict');
+    paragraph(high, 'Stricter screen flagging weaker AI-like patterns. Not inherently more accurate.', 'detection-note');
+    bar(high, 'AI', strict.ai, aiColor);
+    bar(high, 'Human', strict.human, humanColor);
+    paragraph(high, strict.risk + ' Risk');
+    paragraph(high, 'This detector is intentionally more sensitive and may flag polished, formal or heavily edited human writing.', 'detection-note');
+    if (strict.recommendations?.length) {
+      high.append(node('strong', '', 'Engine Signals'));
+      bullets(high, strict.recommendations);
+    }
+    const diff = Math.abs(overall.aiProbability - strict.ai);
+    const bHuman = overall.aiProbability < 40, bAi = overall.aiProbability >= 65;
+    const aHuman = strict.ai < 40, aAi = strict.ai >= 65;
+    const humanVerdicts = ['likely-human', 'mostly-human-ai-assisted'];
+    const aiVerdicts = ['likely-ai', 'mostly-ai-human-edited'];
+    if (diff >= 25 || (bHuman && aAi) || (bAi && aHuman) || (humanVerdicts.includes(overall.verdict) && strict.ai >= 60) || (aiVerdicts.includes(overall.verdict) && aHuman) || (overall.verdict === 'mixed' && aAi)) {
+      const disagreement = section('Detectors reached different conclusions');
+      paragraph(disagreement, 'The detectors reached different conclusions because they use different scoring and calibration methods.');
+      paragraph(disagreement, 'Use the Balanced Detector as the primary result. Treat High-Sensitivity Analysis — Strict as an additional warning signal rather than conclusive proof.');
+    }
+    if (report.warnings?.length) {
+      const warnings = section('Warnings');
+      bullets(warnings, report.warnings.map(w => w.message));
+    }
+    const explanations = section('Result Explanation & Factors');
+    explanations.append(node('h3', '', 'Simple Overview'));
+    paragraph(explanations, report.explanation.simple);
+    const technical = node('details', 'detection-section');
+    technical.append(node('summary', '', 'Technical Details'));
+    paragraph(technical, report.explanation.technical || 'Technical details are not available for this result.');
+    explanations.append(technical);
+    if (report.explanation.factors?.length) {
+      const factors = node('ul', 'detection-evidence');
+      for (const f of report.explanation.factors) {
+        const li = node('li', '', f.label + ' · ' + f.impact);
+        li.style.color = f.direction === 'ai' ? aiColor : f.direction === 'human' ? humanColor : mixedColor;
+        factors.append(li);
+      }
+      explanations.append(factors);
+    }
+    if (report.linguisticProfile && report.statisticalProfile) {
+      const linguistic = section('Linguistic Metrics', true);
+      const lp = report.linguisticProfile, sp = report.statisticalProfile;
+      // Exact display formulas from AITextDetector.tsx, not detection recalibration.
+      const readability = Math.min(100, Math.max(20, Math.round(60 - lp.avgSentenceLength * 1.5 + lp.lexicalDiversity * 40)));
+      const stats = [['Readability', readability], ['Burstiness (Human trait)', Math.round(sp.burstiness * 100)], ['Predictability (AI trait)', Math.round(sp.tokenPredictability * 100)], ['Complexity variance', Math.min(100, Math.round(lp.sentenceLengthVariance * 3))]];
+      const dl = node('dl', 'detection-metrics');
+      for (const [label, value] of stats) if (valid(value)) metric(dl, label, value, '/100');
+      linguistic.append(dl);
+    }
+    const pattern = section('Pattern Profile', true);
+    const family = report.modelFamilies?.[0];
+    if (family) {
+      paragraph(pattern, family.family + ' · ' + family.probability + '% Match');
+      paragraph(pattern, family.signals?.[0]);
+    } else paragraph(pattern, 'No strong pattern signal detected.');
+    if (report.humanization) {
+      const humanization = section('Humanization Signal', true);
+      paragraph(humanization, report.humanization.detected ? report.humanization.confidence + '%' : 'None');
+      paragraph(humanization, report.humanization.explanation);
+    }
+    if (report.paragraphs?.length) {
+      const timeline = section('Paragraph Timeline', true);
+      report.paragraphs.forEach((p, i) => bar(timeline, 'Paragraph ' + (i + 1) + ': ' + pretty(p.verdict), p.aiProbability, p.verdict === 'likely-ai' || p.verdict === 'mostly-ai-human-edited' ? aiColor : p.verdict === 'mixed' ? mixedColor : humanColor));
+    }
+    const flagged = section('Flagged Passages', true);
+    if (report.highlights?.length) for (const h of report.highlights.slice(0, 6)) {
+      const row = node('div', 'detection-sentence');
+      row.append(node('strong', '', pretty(h.verdict) + ' · ' + h.confidence + '% confidence'));
+      paragraph(row, h.text);
+      paragraph(row, h.reason, 'detection-note');
+      flagged.append(row);
+    } else paragraph(flagged, 'No passages have sufficiently strong local evidence to highlight confidently. The sentence and paragraph analysis remains available above.');
+    if (report.limitations?.length) {
+      const limits = section('Limitations & Interpretation');
+      bullets(limits, report.limitations);
+    }
+    if (Array.isArray(report.sentences)) {
+      const sentences = section('Sentence-Level Analysis (' + report.sentences.length + ')', true);
+      const filter = node('select', 'website-sentence-filter');
+      filter.setAttribute('aria-label', 'Filter sentences');
+      for (const [value, label] of [['all', 'All sentences'], ['likely-human', 'Likely human'], ['mixed', 'Mixed'], ['likely-ai', 'Likely AI']]) {
+        const option = node('option', '', label + ' (' + (value === 'all' ? report.sentences.length : report.sentences.filter(x => x.verdict === value).length) + ')');
+        option.value = value;
+        filter.append(option);
+      }
+      sentences.append(filter);
+      const list = node('div', '');
+      const renderSentences = () => {
+        list.replaceChildren();
+        for (const item of report.sentences.filter(x => filter.value === 'all' || x.verdict === filter.value)) {
+          const row = node('div', 'detection-sentence');
+          const highlight = node('p', 'website-sentence-highlight', item.text);
+          highlight.dataset.verdict = item.verdict;
+          row.append(highlight, node('strong', '', pretty(item.verdict)));
+          paragraph(row, item.explanation);
+          paragraph(row, 'AI: ' + item.aiProbability + '% · Human: ' + item.humanProbability + '% · Mixed: ' + item.mixedProbability + '%', 'detection-note');
+          list.append(row);
+        }
+        if (!list.children.length) paragraph(list, 'No sentences match the selected filter.');
+      };
+      filter.value = 'all';
+      filter.addEventListener('change', renderSentences);
+      renderSentences();
+      sentences.append(list);
+    }
+    // The existing provider score is retained, never merged with website scores.
+    renderDetectionDetails(providerData);
+    const providerPanel = resultText.firstElementChild;
+    if (providerPanel) {
+      const provider = section('Separate API analysis', true);
+      paragraph(provider, 'This is the original extension API response, not part of the website engine scores.', 'detection-note');
+      provider.append(...Array.from(providerPanel.children));
+    }
+    resultText.replaceChildren(panel);
+  };
+
   const processApi = async (action, text) => {
     resultBox.classList.remove('visible');
     if (countWords(text) > MAX_WORDS) {
@@ -176,6 +434,17 @@ document.addEventListener('DOMContentLoaded', () => {
     btnCopy.style.display = 'none';
 
     try {
+      let websiteReport;
+      if (action === 'detect') {
+        // Bundle is packaged locally (Manifest V3); no remote script or additional provider call.
+        const { analyzeWebsiteText } = await import('./website-analysis.js');
+        websiteReport = await analyzeWebsiteText(text);
+        const overall = websiteReport?.balanced?.overall;
+        const validScore = n => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 100;
+        if (!overall || ![overall.aiProbability, overall.humanProbability, overall.mixedProbability, overall.confidence, websiteReport.strict?.ai, websiteReport.strict?.human].every(validScore) || typeof websiteReport.balanced.explanation?.simple !== 'string') {
+          throw new Error('Detailed analysis unavailable. No detection result was generated.');
+        }
+      }
       const endpoint = action === 'detect' ? `${API_URL}/run-detector` : `${API_URL}/run-humanizer`;
       const res = await fetch(endpoint, {
         method: 'POST',
@@ -210,8 +479,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (data.success !== true || typeof data.aiProbability !== 'number' || !Number.isFinite(data.aiProbability) || data.aiProbability < 0 || data.aiProbability > 100) {
           throw new Error(data.error || 'AI analysis unavailable. No detection result was generated.');
         }
-        resultTitle.textContent = "AI Detection Score";
-        resultText.innerHTML = `<strong>AI Probability:</strong> <span style="font-size: 18px; color: ${data.aiProbability > 50 ? '#ef4444' : '#10b981'};">${data.aiProbability}%</span>`;
+        resultTitle.textContent = "AI Detection Analysis";
+        renderWebsiteAnalysis(websiteReport, data);
         resultBox.classList.add('visible');
       } else if (action === 'humanize') {
         // Humanize returns SSE stream, but for extension popup we can just read the whole stream easily or read it chunk by chunk
