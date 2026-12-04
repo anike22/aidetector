@@ -155,6 +155,84 @@ document.addEventListener('DOMContentLoaded', () => {
     return message || `Request failed (HTTP ${response.status}). Please try again.`;
   };
 
+  // Display only data from the completed detector request. Never synthesize scores.
+  const renderDetectionDetails = (data) => {
+    const make = (tag, className, content) => {
+      const element = document.createElement(tag);
+      if (className) element.className = className;
+      if (content !== undefined) element.textContent = String(content);
+      return element;
+    };
+    const validScore = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100;
+    const panel = make('div', 'detection-details');
+    const overview = make('div', 'detection-overview');
+    overview.append(make('span', 'detection-label', 'AI Probability'));
+    const score = make('strong', 'detection-score', data.aiProbability + '%');
+    score.style.color = data.aiProbability > 50 ? '#b91c1c' : '#047857';
+    overview.append(score);
+    panel.append(overview);
+
+    const metrics = make('dl', 'detection-metrics');
+    const metric = (label, value) => {
+      if (value === undefined || value === null) return;
+      const item = make('div', 'detection-metric');
+      item.append(make('dt', '', label), make('dd', '', value));
+      metrics.append(item);
+    };
+    if (validScore(data.confidenceScore)) metric('Confidence', data.confidenceScore + '%');
+    if (typeof data.riskLevel === 'string' && data.riskLevel.trim()) metric('Risk level', data.riskLevel);
+    const sentences = Array.isArray(data.sentences) ? data.sentences.filter(item => item && typeof item.text === 'string' && item.text.trim()) : [];
+    // The existing API may repeat its document-level metrics in every sentence.
+    // Show these as reported metrics, not independently calculated sentence scores.
+    for (const [label, key] of [['Perplexity score', 'perplexityScore'], ['Burstiness score', 'burstinessScore']]) {
+      if (validScore(data[key])) metric(label, data[key] + ' / 100');
+      else if (sentences.length && sentences.every(item => validScore(item[key]) && item[key] === sentences[0][key])) {
+        metric(label, sentences[0][key] + ' / 100');
+      }
+    }
+    if (metrics.children.length) panel.append(metrics);
+
+    const evidence = (label, value) => {
+      if (!value || typeof value !== 'object') return;
+      const indicators = Array.isArray(value.indicators) ? value.indicators.filter(item => typeof item === 'string' && item.trim()) : [];
+      if (!validScore(value.score) && !indicators.length) return;
+      const section = make('section', 'detection-section');
+      section.append(make('h3', '', label));
+      if (validScore(value.score)) section.append(make('p', 'detection-evidence-score', 'Reported score: ' + value.score + '%'));
+      if (indicators.length) {
+        const list = make('ul', 'detection-evidence');
+        for (const indicator of indicators) list.append(make('li', '', indicator));
+        section.append(list);
+      }
+      panel.append(section);
+    };
+    evidence('Human-writing evidence', data.humanEvidence);
+    evidence('AI-writing evidence', data.aiEvidence);
+
+    if (sentences.length) {
+      const section = make('details', 'detection-section detection-sentences');
+      section.append(make('summary', '', 'Sentence details (' + sentences.length + ')'));
+      const shared = sentences.every(item => validScore(item.aiProbability) && item.aiProbability === data.aiProbability);
+      if (shared) section.append(make('p', 'detection-note', 'The API reports the overall AI probability for each sentence, not an independent sentence-level assessment.'));
+      const list = make('ol', 'detection-sentence-list');
+      for (const item of sentences) {
+        const row = make('li', 'detection-sentence');
+        row.append(make('p', '', item.text.trim()));
+        const scores = [];
+        if (validScore(item.aiProbability)) scores.push((shared ? 'Overall AI probability: ' : 'Reported AI probability: ') + item.aiProbability + '%');
+        if (validScore(item.perplexityScore)) scores.push('Perplexity: ' + item.perplexityScore);
+        if (validScore(item.burstinessScore)) scores.push('Burstiness: ' + item.burstinessScore);
+        if (scores.length) row.append(make('div', 'detection-note', scores.join(' · ')));
+        list.append(row);
+      }
+      section.append(list);
+      panel.append(section);
+    }
+    if (!metrics.children.length && panel.children.length === 1) panel.append(make('p', 'detection-note', 'No additional analysis was returned for this check.'));
+    panel.append(make('p', 'detection-note', 'AI detection is an estimate, not proof of authorship.'));
+    resultText.replaceChildren(panel);
+  };
+
   const processApi = async (action, text) => {
     resultBox.classList.remove('visible');
     if (countWords(text) > MAX_WORDS) {
@@ -210,8 +288,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (data.success !== true || typeof data.aiProbability !== 'number' || !Number.isFinite(data.aiProbability) || data.aiProbability < 0 || data.aiProbability > 100) {
           throw new Error(data.error || 'AI analysis unavailable. No detection result was generated.');
         }
-        resultTitle.textContent = "AI Detection Score";
-        resultText.innerHTML = `<strong>AI Probability:</strong> <span style="font-size: 18px; color: ${data.aiProbability > 50 ? '#ef4444' : '#10b981'};">${data.aiProbability}%</span>`;
+        resultTitle.textContent = "AI Detection Analysis";
+        renderDetectionDetails(data);
         resultBox.classList.add('visible');
       } else if (action === 'humanize') {
         // Humanize returns SSE stream, but for extension popup we can just read the whole stream easily or read it chunk by chunk
