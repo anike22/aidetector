@@ -58,6 +58,24 @@
     .result.visible { display: block; }
     .result-title { font-weight: bold; margin-bottom: 4px; font-size: 14px; }
     .result-text { font-size: 13px; color: #475569; line-height: 1.4; white-space: pre-wrap; }
+    /* Detailed detector result only; existing Humanizer and popup controls are unchanged. */
+    .detection-details { white-space: normal; overflow-wrap: anywhere; max-height: 340px; overflow-y: auto; padding-right: 4px; }
+    .detection-overview { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 8px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
+    .detection-label { font-size: 12px; font-weight: 600; color: #475569; }
+    .detection-score { font-size: 32px; line-height: 1.15; }
+    .detection-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+    .detection-metric { background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 8px; }
+    .detection-metric dt { font-size: 11px; color: #475569; }
+    .detection-metric dd { font-weight: 700; color: #1e293b; margin: 3px 0 0; font-size: 14px; }
+    .detection-section { border-top: 1px solid #e2e8f0; padding-top: 9px; margin-top: 9px; }
+    .detection-section h3, .detection-section summary { font-size: 13px; font-weight: 700; color: #1e293b; margin: 0 0 4px; }
+    .detection-section summary { cursor: pointer; padding: 4px 0; }
+    .detection-evidence-score { margin: 4px 0; font-size: 12px; }
+    .detection-evidence, .detection-sentence-list { padding-left: 20px; margin: 5px 0; }
+    .detection-evidence li { margin-bottom: 4px; }
+    .detection-sentence { border-bottom: 1px solid #e2e8f0; padding: 6px 0; }
+    .detection-sentence p { margin: 0 0 4px; white-space: pre-wrap; }
+    .detection-note { color: #475569; font-size: 11px; line-height: 1.5; margin: 7px 0; }
     .footer { text-align: center; font-size: 12px; color: #64748b; margin-top: 16px; }
     #loading { display: none; text-align: center; padding: 10px; color: #64748b; font-size: 14px; }
     #error { display: none; color: #ef4444; background: #fef2f2; border: 1px solid #fecaca; padding: 8px; border-radius: 6px; font-size: 13px; margin-bottom: 12px; }
