@@ -1,0 +1,135 @@
+name: AITDNA recorded human-AI collaboration corpus audit
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['.github/workflows/aitdna-corpus-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: website-detector-cross-corpus-integrity
+          run-id: 47510264996
+          github-token: ${{ github.token }}
+          path: aitdna-input
+      - name: Retrieve pinned public span annotations only
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p aitdna-work aitdna-out
+          python3 -m pip install --quiet pyarrow==20.0.0
+          base=https://huggingface.co/datasets/UKPLab/AITDNA/resolve/dd53b4300d97f103815e057db0cf679fa1457502
+          curl --fail --location --retry 2 --proto '=https' --max-time 90 --max-filesize 500000 https://huggingface.co/datasets/UKPLab/AITDNA/resolve/dd53b4300d97f103815e057db0cf679fa1457502/README.md -o aitdna-work/README.md
+          curl --fail --location --retry 2 --proto '=https' --max-time 180 --max-filesize 30000000 "$base/span/test-00000-of-00001.parquet" -o aitdna-work/span.parquet
+      - name: Audit provenance and exact reconstructed source spans
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import collections,hashlib,json,pathlib,re,unicodedata
+          import pyarrow.parquet as pq
+          out=pathlib.Path('aitdna-out')
+          work=pathlib.Path('aitdna-work')
+          def h(t):return hashlib.sha256(t.encode()).hexdigest()
+          def norm(t):return ' '.join(unicodedata.normalize('NFKC',t).casefold().split())
+          def u16(t):return len(t.encode('utf-16-le'))//2
+          def rank(g):return h('aitdna-participant-v1|'+g)
+          def split(g):
+              x=int(rank(g)[:8],16)/2**32
+              return 'development' if x<.5 else 'calibration' if x<.75 else 'reserved_evaluation'
+          def sha(p):return hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+          readme=(work/'README.md').read_text()
+          # The dataset card contains conflicting license statements; preserve
+          # that unresolved question. No transfer to any inference provider.
+          assert 'Span-level' in readme or 'span-level' in readme
+          table=pq.read_table(work/'span.parquet',columns=['data','metadata'])
+          assert table.num_rows==362, 'Unexpected published row count'
+          ep=list(pathlib.Path('aitdna-input').rglob('eligible-manifest.jsonl'))
+          assert len(ep)==1
+          assert sha(ep[0])=='e2ab92e9240b96469d79685cf01d745e60b060accc8daa387719226e13da58c7'
+          old=[json.loads(l) for l in ep[0].read_text().splitlines()]
+          assert len(old)==6585
+          known={r['normalized_sha256'] for r in old}
+          rows=table.to_pylist()
+          candidates=[];reject=collections.Counter();labels=collections.Counter();tasks=collections.Counter();models=collections.Counter();groups=set();all_groups=set()
+          for i,row in enumerate(rows):
+              md=row['metadata']; data=row['data']
+              if not isinstance(md,dict) or not isinstance(data,list) or not data:
+                  reject['schema']+=1;continue
+              author=md.get('author')
+              if not isinstance(author,str) or not author.strip() or type(md.get('human_only')) is not bool:
+                  reject['missing_participant_or_condition']+=1;continue
+              group=h('aitdna-participant-v1|'+author)
+              all_groups.add(group)
+              # Do not export pseudonyms, prompts, queries or raw text.
+              spans=[];parts=[];offset=0;bad=False
+              for p in data:
+                  if not isinstance(p,dict) or not isinstance(p.get('text'),str) or p.get('author') not in ('User','Bot'):
+                      bad=True;break
+                  t=p['text'];origin={'User':'human','Bot':'ai'}[p['author']]
+                  labels[origin]+=1
+                  if not t:continue
+                  n=u16(t)
+                  if spans and spans[-1]['origin']==origin:
+                      spans[-1]['end']+=n
+                  else:spans.append({'start':offset,'end':offset+n,'origin':origin})
+                  parts.append(t);offset+=n
+              if bad:reject['unsupported_span_label_or_schema']+=1;continue
+              text=''.join(parts)
+              if not text.strip() or offset!=u16(text):reject['empty_or_invalid_reconstruction']+=1;continue
+              n=len(text.split())
+              if not 80<=n<=1200:reject['outside_word_range']+=1;continue
+              counts=collections.Counter()
+              for s in spans:counts[s['origin']]+=s['end']-s['start']
+              assert sum(counts.values())==offset
+              if md['human_only'] and counts['ai']:
+                  reject['human_only_condition_contains_bot_span']+=1;continue
+              category='human_only_control' if md['human_only'] else 'mixed_collaboration' if counts['human'] and counts['ai'] else 'assisted_condition_human_origin_only' if counts['human'] else 'assisted_condition_ai_origin_only'
+              fingerprint=h(norm(text))
+              if fingerprint in known:reject['normalized_duplicate']+=1;continue
+              known.add(fingerprint)
+              groups.add(group)
+              task=md.get('task')
+              # Only allow the published task categories; do not expose free-form strings.
+              task=task if task in ('Argumentative Writing','Creative Writing','Explanatory Writing') else 'other'
+              tasks[task]+=1
+              model=md.get('model')
+              # Model labels are limited to ordinary identifiers; no participant fields.
+              model=model if isinstance(model,str) and len(model)<=80 and re.fullmatch(r'[A-Za-z0-9_.:/-]*',model) else 'unspecified'
+              models[model or 'none']+=1
+              candidates.append({'id':h('aitdna-span-dd53b43|'+str(i)),'row_index':i,'group':group,'split':split(group),'source_split':'test','source':'UKPLab/AITDNA span','revision':'dd53b4300d97f103815e057db0cf679fa1457502','language':'en','task':task,'condition':'human_only' if md['human_only'] else 'ai_assisted','category':category,'publisher_model':model or None,'words':n,'sha256':h(text),'normalized_sha256':fingerprint,'utf16_chars':offset,'human_chars':counts['human'],'ai_chars':counts['ai'],'spans':spans,'offset_unit':'UTF-16 code units','provenance':'publisher-recorded author of surviving span; not independently authenticated'})
+          assert len(candidates)+sum(reject.values())==len(rows)
+          assert len({r['normalized_sha256'] for r in candidates})==len(candidates)
+          partition=collections.defaultdict(set)
+          for r in candidates:partition[r['group']].add(r['split'])
+          assert all(len(x)==1 for x in partition.values())
+          p=out/'candidate-manifest.jsonl'
+          p.write_text(''.join(json.dumps(r,sort_keys=True)+'\n' for r in candidates))
+          summary={'status':'candidate_only_pending_license_consent_and_near_duplicate_review','source':'https://huggingface.co/datasets/UKPLab/AITDNA','university_record':'https://tudatalib.ulb.tu-darmstadt.de/items/2e79dc82-bd23-49ed-be63-0274dd349a2b','citation':'Dycke, Sakharova, Daheim and Gurevych (2026), Your AI Text is not Mine, arXiv:2606.04906','revision':'dd53b4300d97f103815e057db0cf679fa1457502','source_sha256':sha(work/'span.parquet'),'readme_sha256':sha(work/'README.md'),'source_rows':len(rows),'source_participant_groups':len(all_groups),'candidate_records':len(candidates),'candidate_participant_groups':len(groups),'rejections':dict(reject),'counts_by_category':dict(collections.Counter(r['category'] for r in candidates)),'counts_by_split_category':{'|'.join(k):v for k,v in collections.Counter((r['split'],r['category']) for r in candidates).items()},'span_labels_observed':dict(labels),'task_counts':dict(tasks),'publisher_model_counts':dict(models),'manifest_sha256':sha(p),'license_review':{'card_mentions_cc_by_sa':'cc-by-sa-4.0' in readme.lower(),'card_mentions_gpl':'gpl-2.0' in readme.lower(),'decision':'No provider transmission. Resolve conflicting card license terms and participant consent scope before commercial use.'},'limitations':['Publisher reports anonymized recorded user-study data. No independent authorship authentication.','Concatenation preserves publisher span strings without adding separators; future verification against full document representation needed.','Participant-group split prevents same participant appearing in multiple local partitions, not semantic or cross-dataset overlap.','Mixed collaboration is not necessarily human-edited AI; final spans alone do not show edit direction.','No raw text, participant names, prompts or query histories exported. No paid inference. No detection accuracy claims.']}
+          (out/'summary.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n')
+          print('AITDNA_AUDIT '+json.dumps(summary,sort_keys=True))
+          assert candidates,'No eligible candidates'
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aitdna-candidate-metadata
+          path: aitdna-out/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove downloaded data
+        if: always()
+        run: rm -rf aitdna-work
+      - name: Verify existing engine source preserved
+        if: always()
+        run: git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
