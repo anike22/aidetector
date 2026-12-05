@@ -106,9 +106,13 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: website-detector-raid-pilot-metadata
-          path: .corpus-out/
+          path: |
+            .corpus-out/corpus-manifest.jsonl
+            .corpus-out/summary.json
+            .corpus-out/source-sha256.txt
+          include-hidden-files: true
           retention-days: 30
-          if-no-files-found: warn
+          if-no-files-found: error
       - name: Remove raw source
         if: always()
         run: rm -rf .corpus-work
