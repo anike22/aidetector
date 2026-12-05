@@ -1,0 +1,119 @@
+name: Website integration boundary and frozen-source regression
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['lab/detector/websiteBoundaryRehearsal.ts','.github/workflows/website-boundary-rehearsal.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Check exact website source boundaries and SEO isolation
+        run: |
+          set -euo pipefail
+          mkdir -p website-lab-out
+          python3 - <<'PY'
+          import pathlib, subprocess, json
+          base='461e78d6009d3a5b1d0ff2b5c52221b85e112486'
+          def git(*a):return subprocess.check_output(['git',*a],text=True).strip()
+          paths={
+              'src/pages/HomePage.tsx':'7b9050e858b275458185aee4a5004623552e11da',
+              'src/components/home/HeroSection.tsx':'48ab0742279c0ace84fd67c54fe6ab6758eaec26',
+              'src/pages/DetectorPage.tsx':'4717bb0fb562392196410a9c8bc9fd57ed0be137',
+              'src/pages/detector/AITextDetector.tsx':'7b653ec3ad90ac598cdde4c005e1ac992c96d21c',
+              'src/pages/StandaloneEmbedDetector.tsx':'2424c3716fd9c90778f3b442f0e272ef58654873',
+              'src/lib/detection/detectorApi.ts':'380d10909675873c71178d471afb32c71ad59626',
+              'src/lib/detection/balancedDetectorService.ts':'8a6a50407572f2b557bc3de9f527835835e68b24',
+              'src/lib/detection/aggressiveDetectorService.ts':'1347f03314f2a2e7e2d10ecb5feb737ff369b262',
+              'src/lib/detection/storage.ts':'14e07662819a9c4c0f66d211e8286fe353af8b4b',
+              'src/lib/textDetectorLimits.ts':'d47bea842ada8e0d58b9c51c6dcde910c380526a',
+          }
+          for p,sha in paths.items():assert git('hash-object',p)==sha,p
+          changed=git('diff','--name-only',base,'HEAD').splitlines()
+          unexpected=[p for p in changed if not (p.startswith('lab/') or p.startswith('.github/workflows/') or p=='vercel.json')]
+          assert not unexpected,unexpected
+          old=json.loads(git('show',base+':vercel.json'))
+          new=json.loads(pathlib.Path('vercel.json').read_text())
+          assert new.pop('git')=={'deploymentEnabled':{'lab/**':False}}
+          assert old==new,'non-laboratory Vercel config changed'
+          def read(p):return pathlib.Path(p).read_text()
+          home=read('src/components/home/HeroSection.tsx')
+          page=read('src/pages/detector/AITextDetector.tsx')
+          embed=read('src/pages/StandaloneEmbedDetector.tsx')
+          api=read('src/lib/detection/detectorApi.ts')
+          assert 'const bPromise = runBalancedDetector(content)' in home
+          assert 'runAggressiveDetector(content' in home
+          assert 'const balancedPromise = runBalancedDetector(textToAnalyze' in page
+          assert 'const aggressivePromise = runAggressiveDetector(textToAnalyze)' in page
+          assert 'const handleBalancedRetry' in page and 'const handleAggressiveRetry' in page
+          assert 'await runBalancedDetector(text' in embed and 'runAggressiveDetector' not in embed
+          assert "supabase.rpc('reserve_entitlement_and_credits'" in api and 'await analyzeAdvancedText(text' in api
+          assert 'if (reservationError)' in api and 'if (reservation.allowed === false)' in api
+          report={'source_commit':base,'pinned_source_files':paths,'changed_files':len(changed),'unexpected_production_changes':unexpected,'vercel_lab_guard':True,'surface_contracts':{'homepage':['balanced','high_sensitivity'],'detector':['balanced','high_sensitivity'],'embed':['balanced']},'release_blockers':['Existing checked-in detectorApi logs reservation RPC error then can proceed to local analysis unless allowed is explicitly false; runtime entitlement enforcement must be independently verified. Enhanced route must require a confirmed server-side reservation.','Existing page starts native modes independently and has separate retry paths. Enhanced mode needs a single server-authoritative submission with both mandatory provider observations.','Current limits are 1200 guest words and 20000 registered words; provider laboratory input ceiling is 18000 UTF-16 code units. Preserve native limits; no silent truncation. Long-input enhanced strategy not validated.','Enhanced response provenance, calibrated scores, credit settlement, privacy and stale-result handling require actual route integration and approval.','Homepage SEO and embed compatibility must be preserved; no new public routes or UI integration performed.'],'production_authorized':False}
+          pathlib.Path('website-lab-out/source-audit.json').write_text(json.dumps(report,indent=2)+'\n')
+          print('WEBSITE_SOURCE_AUDIT '+json.dumps(report))
+          PY
+      - name: Rehearse original result isolation without API or database calls
+        run: |
+          set -euo pipefail
+          mkdir -p website-lab-work
+          cat > website-lab-work/test.ts <<'TS'
+          import assert from 'node:assert/strict';
+          import {writeFileSync} from 'node:fs';
+          import {WebsiteBoundaryRehearsal} from '../lab/detector/websiteBoundaryRehearsal';
+          import {analyzeAdvancedText} from '../src/lib/detection/engine';
+          import {runAggressiveDetector} from '../src/lib/detection/aggressiveDetectorService';
+          let network=0;
+          globalThis.fetch=async()=>{network++;throw Error('Offline rehearsal only')};
+          const tests:string[]=[];
+          const test=async(name:string,f:()=>void|Promise<void>)=>{await f();tests.push(name)};
+          const start=(g:WebsiteBoundaryRehearsal,s:'homepage'|'detector'|'embed'='detector')=>{
+            const r=g.begin(s,'original');assert.ok(r.status==='original_path_only');return r.ticket;
+          };
+          const result=(ticket:ReturnType<typeof start>,mode:'balanced'|'high_sensitivity'='balanced')=>({mode,origin:'original' as const,revision:ticket.revision});
+          await test('homepage preserves two original mode destinations',()=>{const g=new WebsiteBoundaryRehearsal();assert.deepEqual(start(g,'homepage').modes,['balanced','high_sensitivity'])});
+          await test('detector preserves separate native mode destinations',()=>{const g=new WebsiteBoundaryRehearsal();assert.deepEqual(start(g).modes,['balanced','high_sensitivity'])});
+          await test('embed preserves Balanced only',()=>{const g=new WebsiteBoundaryRehearsal();const t=start(g,'embed');assert.deepEqual(t.modes,['balanced']);assert.equal(g.accept(t,result(t,'high_sensitivity')),false)});
+          await test('unapproved enhanced request blocks without fallback or score',()=>{const g=new WebsiteBoundaryRehearsal();const r=g.begin('homepage','enhanced');assert.equal(r.status,'blocked');assert.equal(r.score,null);assert.equal(r.verdict,null);assert.equal(g.snapshot().activeSurface,null)});
+          await test('wrong origin cannot be rendered as original',()=>{const g=new WebsiteBoundaryRehearsal();const t=start(g);assert.equal(g.accept(t,{...result(t),origin:'enhanced'} as any),false)});
+          await test('forged or cloned ticket rejected',()=>{const g=new WebsiteBoundaryRehearsal();const t=start(g);assert.equal(g.accept({...t},result(t)),false)});
+          await test('duplicate completion ignored',()=>{const g=new WebsiteBoundaryRehearsal();const t=start(g);assert.equal(g.accept(t,result(t)),true);assert.equal(g.accept(t,result(t)),false)});
+          await test('two mode completions accepted independently in reverse order',()=>{const g=new WebsiteBoundaryRehearsal();const t=start(g);assert.equal(g.accept(t,result(t,'high_sensitivity')),true);assert.equal(g.accept(t,result(t)),true);assert.deepEqual(g.snapshot().completedModes,['high_sensitivity','balanced'])});
+          await test('new submission invalidates earlier result',()=>{const g=new WebsiteBoundaryRehearsal();const old=start(g);const fresh=start(g);assert.equal(g.accept(old,result(old)),false);assert.equal(g.accept(fresh,result(fresh)),true)});
+          await test('input or identity change invalidates pending result',()=>{const g=new WebsiteBoundaryRehearsal();const t=start(g);g.invalidate();assert.equal(g.accept(t,result(t)),false)});
+          await test('rollback invalidates pending results and blocks enhanced',()=>{const g=new WebsiteBoundaryRehearsal();const t=start(g);g.activateRollback();assert.equal(g.accept(t,result(t)),false);const r=g.begin('detector','enhanced');assert.equal(r.status,'blocked');assert.equal(r.reason,'enhanced_emergency_stop');assert.equal(r.score,null)});
+          await test('explicit original request still possible after rollback',()=>{const g=new WebsiteBoundaryRehearsal();g.activateRollback();const t=start(g);assert.equal(g.accept(t,result(t)),true);assert.equal(g.snapshot().enhancedAvailable,false)});
+          await test('invalid surface or intent rejected',()=>{const g=new WebsiteBoundaryRehearsal();assert.equal(g.begin('other' as any,'original').status,'blocked');assert.equal(g.begin('homepage','other' as any).status,'blocked')});
+          await test('actual frozen algorithms execute separately with unchanged outputs',async()=>{
+            const text='The greenhouse stood near the end of the garden path. A caretaker inspected the latch in the morning, wrote down the repairs and returned the spare hinges to a small wooden box. Several entries remained in the notebook after the inspection.';
+            const [b,s]=await Promise.all([analyzeAdvancedText(text),runAggressiveDetector(text)]);
+            const g=new WebsiteBoundaryRehearsal();const t=start(g);
+            assert.ok(g.accept(t,result(t)));assert.ok(g.accept(t,result(t,'high_sensitivity')));
+            const [again,strictAgain]=await Promise.all([analyzeAdvancedText(text),runAggressiveDetector(text)]);
+            assert.deepEqual(again.overall,b.overall);assert.deepEqual(strictAgain,s);
+            assert.ok(!('mixed' in s));assert.equal(s.ai+s.human,100);
+          });
+          assert.equal(network,0);
+          const report={scope:'Unwired UI routing rehearsal with actual frozen local engine regression; no calibrated scores, live website execution, customer billing or provider requests',testsPassed:tests.length,tests,realNetworkAttempts:network,enhancedAvailable:false,productionAuthorized:false};
+          writeFileSync('website-lab-out/rehearsal.json',JSON.stringify(report,null,2)+'\n');
+          console.log('WEBSITE_REHEARSAL '+JSON.stringify(report));
+          TS
+          npm exec --yes --package=esbuild@0.25.0 -- esbuild website-lab-work/test.ts --bundle --platform=node --format=esm --outfile=website-lab-work/test.mjs
+          node website-lab-work/test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website-boundary-rehearsal-report
+          path: website-lab-out/
+          if-no-files-found: error
+          retention-days: 30
