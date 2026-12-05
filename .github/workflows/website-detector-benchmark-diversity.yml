@@ -1,0 +1,352 @@
+name: Website detector multilingual and mixed challenge panels
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['.github/workflows/website-detector-benchmark-diversity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  corpus:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve publisher's labeled clean RAID partition
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .corpus-work .corpus-out
+          curl --fail --location --retry 2 --connect-timeout 20 --max-time 420 --max-filesize 1800000000 https://dataset.raid-bench.xyz/train_none.csv -o .corpus-work/train_none.csv
+          sha256sum .corpus-work/train_none.csv | awk '{print $1}' > .corpus-out/source-sha256.txt
+      - name: Retrieve publisher's multilingual extra partition
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --connect-timeout 20 --max-time 420 --max-filesize 700000000 https://dataset.raid-bench.xyz/extra_none.csv -o .corpus-work/extra_none.csv
+          sha256sum .corpus-work/extra_none.csv | awk '{print $1}' > .corpus-out/extra-source-sha256.txt
+      - name: Prepare deterministic paired metadata manifest (no raw text output)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import csv, hashlib, json, re, collections, pathlib, unicodedata
+          source=pathlib.Path('.corpus-work/train_none.csv')
+          out=pathlib.Path('.corpus-out')
+          csv.field_size_limit(10000000)
+          domains={'abstracts','books','news','wiki'}
+          models={'chatgpt','gpt4','gpt3','gpt2','llama-chat','mistral','mistral-chat','mpt','mpt-chat','cohere','cohere-chat'}
+          seed='aidetector-raidsource-pilot-v1-20261205'
+          def h(s): return hashlib.sha256(s.encode('utf-8')).hexdigest()
+          def rank(s): return h(seed+'|'+s)
+          def normalize(t): return ' '.join(unicodedata.normalize('NFKC',t).casefold().split())
+          def split(group):
+              x=int(rank('group|'+group)[:8],16)/2**32
+              return 'development' if x<.5 else 'calibration' if x<.75 else 'reserved_evaluation'
+          groups={}
+          rows_read=0
+          with source.open(encoding='utf-8',newline='') as f:
+              reader=csv.DictReader(f)
+              required={'id','source_id','model','attack','domain','generation'}
+              if not required.issubset(reader.fieldnames or []): raise RuntimeError('Unexpected publisher dataset schema')
+              for r in reader:
+                  rows_read+=1
+                  domain=(r['domain'] or '').strip().lower()
+                  model=(r['model'] or '').strip().lower()
+                  attack=(r['attack'] or '').strip().lower()
+                  if domain not in domains or model not in models|{'human'} or attack not in {'','none','no_attack','no attack','nan'}: continue
+                  text=r['generation'] or ''
+                  n=len(text.split())
+                  if not 80<=n<=1200: continue
+                  rid=(r['id'] or '').strip()
+                  group=(r['source_id'] or '').strip()
+                  if model=='human': group=rid
+                  if not rid or not group or group.lower() in {'nan','none'}: continue
+                  rec={'id':rid,'group':group,'domain':domain,'model':model,'label':'human' if model=='human' else 'ai','attack':'none','decoding':r.get('decoding',''),'repetition_penalty':r.get('repetition_penalty',''),'words':n,'sha256':h(text),'normalized_sha256':h(normalize(text))}
+                  key=(domain,group)
+                  candidates=groups.setdefault(key,{})
+                  prior=candidates.get(model)
+                  if prior is None or rank(rid)<rank(prior['id']): candidates[model]=rec
+          eligible=collections.Counter()
+          selected=[]; seen=set(); selected_groups=set(); model_counts=collections.Counter()
+          quotas={'development':150,'calibration':75,'reserved_evaluation':75}
+          shortages=[]
+          for d in sorted(domains):
+              for s,quota in quotas.items():
+                  pool=[(g,c) for (domain,g),c in groups.items() if domain==d and split(g)==s and 'human' in c and any(m in c for m in models)]
+                  eligible[d+'|'+s]=len(pool)
+                  chosen=0
+                  for g,c in sorted(pool,key=lambda x:rank('order|'+x[0])):
+                      if chosen>=quota: break
+                      human=c['human']
+                      if g in selected_groups or human['normalized_sha256'] in seen: continue
+                      candidates=[v for m,v in c.items() if m in models and v['normalized_sha256'] not in seen and v['normalized_sha256']!=human['normalized_sha256']]
+                      if not candidates: continue
+                      ai=min(candidates,key=lambda x:(model_counts[(s,x['model'])],rank(x['id'])))
+                      selected_groups.add(g)
+                      for r in (human,ai):
+                          seen.add(r['normalized_sha256'])
+                          selected.append({**r,'split':s,'language':'en','source':'RAID labeled train_none','provenance':'publisher label; not independently re-annotated'})
+                      model_counts[(s,ai['model'])]+=1
+                      chosen+=1
+                  if chosen<quota: shortages.append({'domain':d,'split':s,'target_pairs':quota,'actual_pairs':chosen})
+          # Only publish metadata, not dataset passages, prompts, titles or source text.
+          assert len({r['id'] for r in selected})==len(selected)
+          assert len({r['normalized_sha256'] for r in selected})==len(selected)
+          group_splits=collections.defaultdict(set)
+          for r in selected: group_splits[r['group']].add(r['split'])
+          assert all(len(x)==1 for x in group_splits.values())
+          counts=collections.Counter((r['split'],r['label']) for r in selected)
+          manifest=out/'corpus-manifest.jsonl'
+          manifest.write_text(''.join(json.dumps(r,sort_keys=True,ensure_ascii=False)+'\n' for r in selected),encoding='utf-8')
+          report={'source_url':'https://dataset.raid-bench.xyz/train_none.csv','source_sha256':(out/'source-sha256.txt').read_text().strip(),'citation':'https://aclanthology.org/2024.acl-long.674/','dataset_card':'https://huggingface.co/datasets/liamdugan/raid','dataset_card_license':'MIT; underlying source rights require separate review before redistribution or provider submission','rows_read':rows_read,'eligible_pairs_by_domain_split':dict(eligible),'sample_count':len(selected),'group_count':len(group_splits),'counts_by_split_label':{'|'.join(k):v for k,v in counts.items()},'models_by_split':{'|'.join(k):v for k,v in model_counts.items()},'domains':sorted(domains),'shortages':shortages,'manifest_sha256':hashlib.sha256(manifest.read_bytes()).hexdigest(),'limitations':['This is a public labeled RAID training partition re-split locally, NOT official RAID test or a private blind set.','Training overlap with existing model packages cannot be excluded because their original training corpus is missing.','No near-duplicate similarity check yet; exact normalized-text duplicates rejected.','No current Gemini, Claude, Grok, DeepSeek or humanization panels in this clean pilot.','No customer text, no provider calls, no accuracy measurement.']}
+          (out/'summary.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+          print(json.dumps(report,indent=2,sort_keys=True))
+          if shortages or len(selected)!=2400: raise RuntimeError('Pilot target incomplete: inspect actual counts; do not claim completion.')
+          # Reproduce and verify the original pilot before selecting any supplement.
+          expected_manifest='77ff2aa179b8c3e17d6095e29e4f28d690772ee4043c6676db171a39613a4ac0'
+          expected_source='c5467bca6fc7f5c728c676450c7f84ce401df6c6ccc6d82c47e3b5f3c6d6fce4'
+          if report['manifest_sha256']!=expected_manifest or report['source_sha256']!=expected_source:
+              raise RuntimeError('Pinned pilot source or manifest differs; do not replace the original corpus.')
+          pilot=list(selected)
+          supplement=[]
+          more_quotas={'development':100,'calibration':50,'reserved_evaluation':50}
+          supplement_shortages=[]
+          for d in sorted(domains):
+              for s,quota in more_quotas.items():
+                  pool=[(g,c) for (domain,g),c in groups.items() if domain==d and split(g)==s and 'human' in c and any(m in c for m in models)]
+                  chosen=0
+                  for g,c in sorted(pool,key=lambda x:rank('order|'+x[0])):
+                      if chosen>=quota: break
+                      human=c['human']
+                      if g in selected_groups or human['normalized_sha256'] in seen: continue
+                      candidates=[v for m,v in c.items() if m in models and v['normalized_sha256'] not in seen and v['normalized_sha256']!=human['normalized_sha256']]
+                      if not candidates: continue
+                      ai=min(candidates,key=lambda x:(model_counts[(s,x['model'])],rank(x['id'])))
+                      selected_groups.add(g)
+                      for r in (human,ai):
+                          seen.add(r['normalized_sha256'])
+                          supplement.append({**r,'split':s,'language':'en','source':'RAID labeled train_none','provenance':'publisher label; not independently re-annotated'})
+                      model_counts[(s,ai['model'])]+=1
+                      chosen+=1
+                  if chosen<quota: supplement_shortages.append({'domain':d,'split':s,'target_pairs':quota,'actual_pairs':chosen})
+          all_rows=pilot+supplement
+          assert len({r['id'] for r in all_rows})==len(all_rows)
+          assert len({r['normalized_sha256'] for r in all_rows})==len(all_rows)
+          group_splits=collections.defaultdict(set)
+          for r in all_rows: group_splits[r['group']].add(r['split'])
+          assert all(len(v)==1 for v in group_splits.values())
+          if supplement_shortages or len(supplement)!=1600: raise RuntimeError('Supplement target incomplete: '+str(supplement_shortages))
+          # Retrieve only the chosen rows, verify original text hashes, and perform
+          # exact Jaccard comparison of normalized word 5-shingle sets. Prefix
+          # filtering is a lossless candidate pruning method at the chosen threshold.
+          selected_by_id={r['id']:r for r in all_rows}
+          shingles={}
+          import math
+          def shingle_set(text):
+              tokens=re.findall(r"\w+",unicodedata.normalize('NFKC',text).casefold(),flags=re.UNICODE)
+              return {hashlib.blake2b(' '.join(tokens[i:i+5]).encode(),digest_size=16).digest() for i in range(len(tokens)-4)}
+          with source.open(encoding='utf-8',newline='') as f:
+              for r in csv.DictReader(f):
+                  rid=(r['id'] or '').strip()
+                  if rid in selected_by_id:
+                      text=r['generation'] or ''
+                      assert h(text)==selected_by_id[rid]['sha256']
+                      assert rid not in shingles
+                      shingles[rid]=shingle_set(text)
+          assert len(shingles)==len(all_rows)
+          threshold=.8
+          prefix_index=collections.defaultdict(list)
+          conflicts=[]
+          quarantine=set()
+          comparisons=0
+          for row in all_rows:
+              rid=row['id']; words=shingles[rid]
+              if not words:
+                  quarantine.add(row['group'])
+                  continue
+              prefix=sorted(words)[:len(words)-math.ceil(threshold*len(words))+1]
+              candidates=set()
+              for token in prefix: candidates.update(prefix_index[token])
+              for other_id in sorted(candidates):
+                  other=selected_by_id[other_id]
+                  if other['split']==row['split']: continue
+                  other_words=shingles[other_id]
+                  if min(len(words),len(other_words))<threshold*max(len(words),len(other_words)): continue
+                  comparisons+=1
+                  common=len(words & other_words)
+                  union=len(words)+len(other_words)-common
+                  if common/union>=threshold:
+                      conflicts.append({'id_a':other_id,'id_b':rid,'split_a':other['split'],'split_b':row['split'],'jaccard':round(common/union,6)})
+                      quarantine.update((other['group'],row['group']))
+              for token in prefix: prefix_index[token].append(rid)
+          clean=[r for r in all_rows if r['group'] not in quarantine]
+          def write_jsonl(name,rows):
+              p=out/name
+              p.write_text(''.join(json.dumps(r,sort_keys=True,ensure_ascii=False)+'\n' for r in rows),encoding='utf-8')
+              return hashlib.sha256(p.read_bytes()).hexdigest()
+          supplement_sha=write_jsonl('supplement-manifest.jsonl',supplement)
+          clean_sha=write_jsonl('eligible-after-audit.jsonl',clean)
+          counts=collections.Counter((r['split'],r['label']) for r in clean)
+          info={'original_manifest_sha256':report['manifest_sha256'],'source_sha256':report['source_sha256'],'supplement_manifest_sha256':supplement_sha,'eligible_manifest_sha256':clean_sha,'original_samples':len(pilot),'supplement_samples':len(supplement),'total_before_quarantine':len(all_rows),'eligible_samples':len(clean),'eligible_groups':len({r['group'] for r in clean}),'quarantined_groups':len(quarantine),'quarantined_records':len(all_rows)-len(clean),'cross_split_conflicts':len(conflicts),'exact_comparisons':comparisons,'shingle_words':5,'jaccard_threshold':threshold,'counts_by_split_label':{'|'.join(k):v for k,v in counts.items()},'limitations':['Public historical RAID labels only; not a private blind test.','Lexical near-duplicates only; paraphrased/semantic overlap and historic classifier training contamination remain unverified.','No customer data or external inference calls.','Quarantine applies to entire source groups, not individual records.','Pilot manifest unchanged; no accuracy scores calculated.']}
+          (out/'near-duplicate-audit.json').write_text(json.dumps(info,indent=2,sort_keys=True)+'\n')
+          (out/'conflicts.json').write_text(json.dumps(conflicts,indent=2,sort_keys=True)+'\n')
+          print('EXPANSION_AUDIT '+json.dumps(info,sort_keys=True))
+          if clean_sha!='cb1123a347cfdebbff082ea96e862c2b7e3e842b1d9425e10053cb02a233d1f7':
+              raise RuntimeError('Historical benchmark manifest changed')
+          # Mixed challenge uses development groups only; preserve actual word
+          # origins from two already paired sources. Do not count as independent.
+          by_group=collections.defaultdict(dict)
+          for r in clean:
+              if r['split']=='development': by_group[r['group']][r['label']]=r
+          mix_groups=sorted((g for g,v in by_group.items() if set(v)=={'human','ai'}),key=lambda g:rank('mixed|'+g))[:500]
+          assert len(mix_groups)==500
+          ids={v['id'] for g in mix_groups for v in by_group[g].values()}
+          texts={}
+          with source.open(encoding='utf-8',newline='') as f:
+              for r in csv.DictReader(f):
+                  rid=(r['id'] or '').strip()
+                  if rid in ids:
+                      t=r['generation'] or ''
+                      assert h(t)==selected_by_id[rid]['sha256']
+                      texts[rid]=t
+          assert len(texts)==1000
+          mixed=[]
+          for g in mix_groups:
+              pair=by_group[g]
+              for first,second in [('human','ai'),('ai','human')]:
+                  a,b=pair[first],pair[second]
+                  aw=texts[a['id']].split(); bw=texts[b['id']].split()
+                  # Deterministic normalized construction, not naturally collaborative text.
+                  left=' '.join(aw[:len(aw)//2]); right=' '.join(bw[len(bw)//2:])
+                  t=left+'\n\n'+right
+                  boundary=len(left)+2
+                  nleft=len(left.split()); nright=len(right.split())
+                  mixed.append({'id':h('mixed|'+g+'|'+first),'group':g,'split':'development','language':'en','label':'constructed_mixed','source_ids':[a['id'],b['id']],'generator':pair['ai']['model'],'construction':'first half of first source + second half of second source; normalized whitespace','sha256':h(t),'words':nleft+nright,'ai_word_fraction':(nleft if first=='ai' else nright)/(nleft+nright),'spans':[{'start':0,'end':len(left),'origin':first},{'start':boundary,'end':len(t),'origin':second}],'offset_unit':'Unicode code points; convert for JS UTF-16 if necessary'})
+          assert len({r['id'] for r in mixed})==1000
+          mixed_sha=write_jsonl('mixed-development-challenge.jsonl',mixed)
+          # External multilingual partition: paired groups, separate from existing
+          # English corpus. Fail closed if actual publisher domains are unexpected.
+          extra=pathlib.Path('.corpus-work/extra_none.csv')
+          extra_domains=collections.Counter(); extra_groups={}
+          extra_rows_read=0
+          langmap={'german':'de','de':'de','czech':'cs','cs':'cs'}
+          with extra.open(encoding='utf-8',newline='') as f:
+              reader=csv.DictReader(f)
+              assert required.issubset(reader.fieldnames or [])
+              for r in reader:
+                  extra_rows_read+=1
+                  d=(r['domain'] or '').strip().lower()
+                  extra_domains[d]+=1
+                  lang=langmap.get(d)
+                  model=(r['model'] or '').strip().lower()
+                  attack=(r['attack'] or '').strip().lower()
+                  if not lang or model not in models|{'human'} or attack not in {'','none','no_attack','no attack','nan'}: continue
+                  t=r['generation'] or ''; n=len(t.split())
+                  if not 80<=n<=1200: continue
+                  rid=(r['id'] or '').strip()
+                  g=rid if model=='human' else (r['source_id'] or '').strip()
+                  if not rid or not g or g.lower() in {'none','nan'}: continue
+                  rec={'id':rid,'group':g,'domain':d,'language':lang,'model':model,'label':'human' if model=='human' else 'ai','attack':'none','decoding':r.get('decoding',''),'words':n,'sha256':h(t),'normalized_sha256':h(normalize(t)),'source':'RAID labeled extra_none','provenance':'publisher label; not independently re-annotated'}
+                  c=extra_groups.setdefault((lang,g),{})
+                  if model not in c or rank(rid)<rank(c[model]['id']): c[model]=rec
+          multi=[]; multi_counts=collections.Counter(); multi_short=[]
+          quotas={'development':100,'calibration':50,'reserved_evaluation':50}
+          all_ids={r['id'] for r in clean}
+          all_groups={r['group'] for r in clean}
+          all_norm={r['normalized_sha256'] for r in clean}
+          for lang in ['de','cs']:
+              for s,quota in quotas.items():
+                  pool=[(g,c) for (l,g),c in extra_groups.items() if l==lang and split(g)==s and 'human' in c and any(m in c for m in models)]
+                  chosen=0
+                  for g,c in sorted(pool,key=lambda x:rank('multi|'+x[0])):
+                      if chosen>=quota: break
+                      if g in all_groups: continue
+                      human=c['human']
+                      if human['id'] in all_ids or human['normalized_sha256'] in all_norm: continue
+                      choices=[v for m,v in c.items() if m in models and v['id'] not in all_ids and v['normalized_sha256'] not in all_norm and v['normalized_sha256']!=human['normalized_sha256']]
+                      if not choices: continue
+                      ai=min(choices,key=lambda x:(multi_counts[(lang,s,x['model'])],rank(x['id'])))
+                      all_groups.add(g)
+                      for r in (human,ai):
+                          all_ids.add(r['id']); all_norm.add(r['normalized_sha256'])
+                          multi.append({**r,'split':s})
+                      multi_counts[(lang,s,ai['model'])]+=1
+                      chosen+=1
+                  if chosen<quota: multi_short.append({'language':lang,'split':s,'target_pairs':quota,'actual_pairs':chosen})
+          # Audit lexical cross-split similarity within the new languages and
+          # against the English panel using the same lossless prefix procedure.
+          mby={r['id']:r for r in multi}
+          with extra.open(encoding='utf-8',newline='') as f:
+              for r in csv.DictReader(f):
+                  rid=(r['id'] or '').strip()
+                  if rid in mby:
+                      t=r['generation'] or ''
+                      assert h(t)==mby[rid]['sha256']
+                      assert rid not in shingles
+                      shingles[rid]=shingle_set(t)
+          assert all(r['id'] in shingles for r in multi)
+          all_selected=clean+multi
+          row_by_id={r['id']:r for r in all_selected}
+          idx=collections.defaultdict(list)
+          conflicts2=[]; quarantine2=set(); comparisons2=0
+          for row in all_selected:
+              rid=row['id']; words=shingles[rid]
+              if not words:
+                  quarantine2.add(row['group']); continue
+              prefix=sorted(words)[:len(words)-math.ceil(threshold*len(words))+1]
+              candidates=set()
+              for token in prefix: candidates.update(idx[token])
+              for other_id in sorted(candidates):
+                  other=row_by_id[other_id]
+                  if other['split']==row['split']: continue
+                  if rid not in mby and other_id not in mby: continue
+                  ow=shingles[other_id]
+                  if min(len(words),len(ow))<threshold*max(len(words),len(ow)): continue
+                  comparisons2+=1
+                  j=len(words & ow)/len(words | ow)
+                  if j>=threshold:
+                      conflicts2.append({'id_a':other_id,'id_b':rid,'jaccard':round(j,6)})
+                      quarantine2.update((other['group'],row['group']))
+              for token in prefix: idx[token].append(rid)
+          # Never silently remove or reassign frozen English groups. If an
+          # overlap touches them, quarantine new source groups, report conflicts.
+          multi_clean=[r for r in multi if r['group'] not in quarantine2]
+          combined=clean+multi_clean
+          multi_sha=write_jsonl('multilingual-panel.jsonl',multi_clean)
+          combined_sha=write_jsonl('historical-combined-manifest.jsonl',combined)
+          counts3=collections.Counter((r['language'],r['split'],r['label']) for r in combined)
+          divers={'english_manifest_sha256':clean_sha,'extra_source_sha256':(out/'extra-source-sha256.txt').read_text().strip(),'extra_rows_read':extra_rows_read,'extra_domains':dict(extra_domains),'multilingual_selected':len(multi),'multilingual_eligible':len(multi_clean),'multilingual_shortages':multi_short,'cross_split_conflicts':len(conflicts2),'exact_comparisons':comparisons2,'multilingual_quarantined':len(multi)-len(multi_clean),'independent_source_records':len(combined),'independent_source_groups':len({r['group'] for r in combined}),'constructed_mixed_challenges':len(mixed),'mixed_source_groups':len(mix_groups),'mixed_challenge_split':'development only','mixed_manifest_sha256':mixed_sha,'multilingual_manifest_sha256':multi_sha,'combined_manifest_sha256':combined_sha,'counts_by_language_split_label':{'|'.join(k):v for k,v in counts3.items()},'limitations':['Mixed challenge derived from existing pairs; not independent human collaboration or human editing.','German and Czech only, historical publisher labels.','No training overlap or semantic similarity guarantee.','No raw text uploaded, no customer data, no external inference.','New multilingual groups quarantined on lexical conflict; frozen English manifest retained.']}
+          (out/'diversity-audit.json').write_text(json.dumps(divers,indent=2,sort_keys=True)+'\n')
+          (out/'multilingual-conflicts.json').write_text(json.dumps(conflicts2,indent=2,sort_keys=True)+'\n')
+          print('DIVERSITY_AUDIT '+json.dumps(divers,sort_keys=True))
+          if multi_short or len(multi_clean)!=800: raise RuntimeError('Multilingual quota incomplete; report actual records')
+          PY
+      - name: Upload metadata only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-detector-diversity-metadata
+          path: |
+            .corpus-out/corpus-manifest.jsonl
+            .corpus-out/summary.json
+            .corpus-out/source-sha256.txt
+            .corpus-out/supplement-manifest.jsonl
+            .corpus-out/eligible-after-audit.jsonl
+            .corpus-out/near-duplicate-audit.json
+            .corpus-out/conflicts.json
+            .corpus-out/extra-source-sha256.txt
+            .corpus-out/mixed-development-challenge.jsonl
+            .corpus-out/multilingual-panel.jsonl
+            .corpus-out/historical-combined-manifest.jsonl
+            .corpus-out/diversity-audit.json
+            .corpus-out/multilingual-conflicts.json
+          include-hidden-files: true
+          retention-days: 30
+          if-no-files-found: error
+      - name: Remove raw source
+        if: always()
+        run: rm -rf .corpus-work
