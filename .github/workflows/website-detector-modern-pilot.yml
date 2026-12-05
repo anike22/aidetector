@@ -1,0 +1,111 @@
+name: Website detector modern multilingual and refined-text pilot
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['.github/workflows/website-detector-modern-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  pilot:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve frozen historical manifest
+        uses: actions/download-artifact@v4
+        with:
+          name: website-detector-diversity-metadata
+          run-id: 47504696715
+          github-token: ${{ github.token }}
+          path: historical-metadata
+      - name: Retrieve pinned public DetectRL-X ternary partition
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p modern-work modern-out
+          python3 -m pip install --quiet ijson==3.4.0
+          curl --fail --location --retry 2 --connect-timeout 20 --max-time 600 --max-filesize 2500000000 \
+            'https://huggingface.co/datasets/WUJUNCHAO/DetectRL-X/resolve/ccc9a0a74793dd3448e0da1650b430f5df1b0402/Ternary/trinary_decoder_paraphrasing_open.json' \
+            -o modern-work/source.json
+          sha256sum modern-work/source.json | awk '{print $1}' > modern-out/source-sha256.txt
+      - name: Select matched multilingual source triples with publisher provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import collections, hashlib, ijson, json, pathlib, unicodedata
+          out=pathlib.Path('modern-out')
+          candidates=list(pathlib.Path('historical-metadata').rglob('historical-combined-manifest.jsonl'))
+          assert len(candidates)==1, 'Historical manifest unavailable'
+          p=candidates[0]
+          oldsha=hashlib.sha256(p.read_bytes()).hexdigest()
+          assert oldsha=='d8dddfe53b5c2a1c53379fb7189b27c06e8e4ab6f0749c3d79898455a271d5c7',oldsha
+          old=[json.loads(l) for l in p.read_text().splitlines()]
+          assert len(old)==4800
+          def h(t): return hashlib.sha256(t.encode('utf-8')).hexdigest()
+          def norm(t): return ' '.join(unicodedata.normalize('NFKC',t).casefold().split())
+          def rank(t): return h('aidetector-detectrlx-pilot-v1|'+t)
+          def split(g):
+              u=int(rank('group|'+g)[:8],16)/2**32
+              return 'development' if u<.5 else 'calibration' if u<.75 else 'reserved_evaluation'
+          langmap={'arabic':'ar','spanish':'es','english':'en'}
+          models={'deepseek-v3','gemini-2.5-flash','gpt-4o','qwen-max'}
+          fields={'human':'human_written_text','ai':'llm_generated_text','model_refined_ai':'llm_refined_text'}
+          buckets=collections.defaultdict(list); row_count=0; observations=collections.Counter()
+          with open('modern-work/source.json','rb') as f:
+              for i,r in enumerate(ijson.items(f,'item')):
+                  row_count+=1
+                  l=str(r.get('lang','')).lower(); m=str(r.get('model','')).lower(); orig=str(r.get('split','')).lower()
+                  observations[(l,m,orig)]+=1
+                  if l not in langmap or m not in models or orig!='test': continue
+                  vals={k:r.get(v) for k,v in fields.items()}
+                  if not all(isinstance(t,str) and 80<=len(t.split())<=1200 for t in vals.values()): continue
+                  norms={k:h(norm(t)) for k,t in vals.items()}
+                  if len(set(norms.values()))!=3: continue
+                  g=norms['human']; s=split(g)
+                  records=[{'id':h('detectrlx|'+str(i)+'|'+k),'row_index':i,'group':g,'language':langmap[l],'domain':str(r.get('domain','')),'generator':None if k=='human' else m,'matched_generator':m,'label':k,'source_split':'test','split':s,'strategy':'decoder_paraphrasing','words':len(t.split()),'sha256':h(t),'normalized_sha256':norms[k],'source_revision':'ccc9a0a74793dd3448e0da1650b430f5df1b0402','source_file':'Ternary/trinary_decoder_paraphrasing_open.json','provenance':'publisher labels; model-refined text is not human-edited'} for k,t in vals.items()]
+                  buckets[(langmap[l],m,s)].append((rank(g+'|'+str(i)),g,records))
+          assert row_count>0,'Empty source'
+          seen={r['normalized_sha256'] for r in old}
+          groups=set(); selected=[]; shortages=[]; counts=collections.Counter()
+          # 50 matched triples per language/model, using only public test partition.
+          quotas={'development':25,'calibration':12,'reserved_evaluation':13}
+          for lang in sorted(langmap.values()):
+              for m in sorted(models):
+                  for s,q in quotas.items():
+                      chosen=0
+                      for _,g,rows in sorted(buckets[(lang,m,s)],key=lambda x:x[0]):
+                          if chosen>=q: break
+                          if g in groups or any(r['normalized_sha256'] in seen for r in rows): continue
+                          groups.add(g); selected.extend(rows); seen.update(r['normalized_sha256'] for r in rows)
+                          chosen+=1
+                          counts[(lang,m,s)]+=1
+                      if chosen<q: shortages.append({'language':lang,'model':m,'split':s,'target_triples':q,'actual_triples':chosen})
+          assert len({r['id'] for r in selected})==len(selected)
+          assert len({r['normalized_sha256'] for r in selected})==len(selected)
+          group_splits=collections.defaultdict(set)
+          for r in selected: group_splits[r['group']].add(r['split'])
+          assert all(len(s)==1 for s in group_splits.values())
+          manifest=out/'modern-panel.jsonl'
+          manifest.write_text(''.join(json.dumps(r,sort_keys=True,ensure_ascii=False)+'\n' for r in selected),encoding='utf-8')
+          summary={'source':'https://huggingface.co/datasets/WUJUNCHAO/DetectRL-X','paper':'https://aclanthology.org/2026.acl-long.1773/','publisher_license':'MIT; underlying text rights need review before redistribution or provider submission','revision':'ccc9a0a74793dd3448e0da1650b430f5df1b0402','source_sha256':(out/'source-sha256.txt').read_text().strip(),'prior_manifest_sha256':oldsha,'source_rows_examined':row_count,'observed_lang_model_split':{'|'.join(k):v for k,v in observations.items()},'groups':len(groups),'records':len(selected),'counts_by_label':dict(collections.Counter(r['label'] for r in selected)),'counts_by_language':dict(collections.Counter(r['language'] for r in selected)),'triples_by_language_model_split':{'|'.join(k):v for k,v in counts.items()},'shortages':shortages,'manifest_sha256':hashlib.sha256(manifest.read_bytes()).hexdigest(),'limitations':['Public benchmark test partition, not private blind set.','Exact normalized duplicate check against historical manifest; cross-panel lexical/semantic near-duplicate audit pending.','No model-refined records counted as independently sourced human edits or independent source groups.','Model versions are publisher reported, not newest releases or independently authenticated.','No raw text exported; no customer data or paid inference.']}
+          (out/'summary.json').write_text(json.dumps(summary,indent=2,sort_keys=True)+'\n')
+          print('MODERN_AUDIT '+json.dumps({k:v for k,v in summary.items() if k!='observed_lang_model_split'},sort_keys=True))
+          if shortages or len(selected)!=1800: raise RuntimeError('Panel target incomplete; preserve actual results and report shortages')
+          PY
+      - name: Upload metadata only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-detector-modern-metadata
+          path: modern-out/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Remove source files
+        if: always()
+        run: rm -rf modern-work
