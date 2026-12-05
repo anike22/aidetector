@@ -1,0 +1,198 @@
+name: Website detector preliminary development accuracy
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['.github/workflows/website-detector-baseline-evaluation.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: website-detector-diversity-metadata
+          run-id: 47504696715
+          github-token: ${{ github.token }}
+          path: audit-input/historical
+      - uses: actions/download-artifact@v4
+        with:
+          name: website-detector-modern-metadata
+          run-id: 47505336209
+          github-token: ${{ github.token }}
+          path: audit-input/modern
+      - uses: actions/download-artifact@v4
+        with:
+          name: website-detector-cross-corpus-integrity
+          run-id: 47510264996
+          github-token: ${{ github.token }}
+          path: audit-input/eligible
+      - name: Retrieve and verify pinned public datasets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit-work audit-out
+          python3 -m pip install --quiet ijson==3.4.0
+          curl --fail --location --retry 2 --max-time 600 --max-filesize 1800000000 https://dataset.raid-bench.xyz/train_none.csv -o audit-work/train_none.csv
+          curl --fail --location --retry 2 --max-time 600 --max-filesize 700000000 https://dataset.raid-bench.xyz/extra_none.csv -o audit-work/extra_none.csv
+          curl --fail --location --retry 2 --max-time 600 --max-filesize 2500000000 'https://huggingface.co/datasets/WUJUNCHAO/DetectRL-X/resolve/ccc9a0a74793dd3448e0da1650b430f5df1b0402/Ternary/trinary_decoder_paraphrasing_open.json' -o audit-work/modern.json
+          printf '%s\n' \
+            'c5467bca6fc7f5c728c676450c7f84ce401df6c6ccc6d82c47e3b5f3c6d6fce4  audit-work/train_none.csv' \
+            '5bdf82a6ed1e8eb071d4573d8e39d327332cab1dc30ed62e27a832dc6b522c8f  audit-work/extra_none.csv' \
+            '1d605500fb0f22241b5bcf6fbfd4fc58491f5eb9d3e164f192f285ab24989b89  audit-work/modern.json' | sha256sum --check
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection
+      - name: Prepare eligible development texts only
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import collections,csv,hashlib,ijson,json,pathlib
+          p=list(pathlib.Path('audit-input/eligible').rglob('eligible-manifest.jsonl'))
+          assert len(p)==1
+          b=p[0].read_bytes()
+          assert hashlib.sha256(b).hexdigest()=='e2ab92e9240b96469d79685cf01d745e60b060accc8daa387719226e13da58c7'
+          rows=[json.loads(l) for l in b.splitlines()]
+          assert len(rows)==6585
+          dev=[r for r in rows if r['split']=='development']
+          assert len(dev)==3294
+          assert collections.Counter(r['label'] for r in dev)=={'human':1498,'ai':1498,'model_refined_ai':298}
+          byid={r['id']:r for r in dev}; assert len(byid)==len(dev)
+          texts={}
+          def put(rid,t):
+              assert rid not in texts
+              assert hashlib.sha256(t.encode()).hexdigest()==byid[rid]['sha256']
+              texts[rid]=t
+          csv.field_size_limit(10000000)
+          for name in ['train_none.csv','extra_none.csv']:
+              with open('audit-work/'+name,encoding='utf-8',newline='') as f:
+                  for r in csv.DictReader(f):
+                      rid=r['id'].strip()
+                      if rid in byid and byid[rid]['panel']=='historical': put(rid,r['generation'])
+          field={'human':'human_written_text','ai':'llm_generated_text','model_refined_ai':'llm_refined_text'}
+          mi=collections.defaultdict(list)
+          for r in dev:
+              if r['panel']=='modern': mi[r['row_index']].append(r)
+          with open('audit-work/modern.json','rb') as f:
+              for i,r in enumerate(ijson.items(f,'item')):
+                  for m in mi.get(i,[]): put(m['id'],r[field[m['label']]])
+          assert len(texts)==len(dev)
+          with open('audit-work/dev.jsonl','w',encoding='utf-8') as f:
+              for r in dev:
+                  f.write(json.dumps({'id':r['id'],'text':texts[r['id']],'group':r['panel']+'|'+r['group'],'panel':r['panel'],'language':r['language'],'label':r['label'],'generator':r.get('generator') or r.get('model') or 'human','words':r['words']},ensure_ascii=False)+'\n')
+          print('DEVELOPMENT_ONLY',len(dev),'reserved and calibration never passed to engine')
+          PY
+      - name: Evaluate unchanged website algorithms offline
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > audit-work/evaluate.ts <<'TS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {performance} from 'node:perf_hooks';
+          import {analyzeAdvancedText,DETECTOR_VERSION} from '../src/lib/detection/engine';
+          import {runAggressiveDetector} from '../src/lib/detection/aggressiveDetectorService';
+          let networkAttempts=0;
+          globalThis.fetch=async()=>{networkAttempts++;throw new Error('Offline only');};
+          assert.equal(DETECTOR_VERSION,'2.5.1');
+          const inputs=readFileSync('audit-work/dev.jsonl','utf8').trim().split('\n').map(l=>JSON.parse(l));
+          const result=[];
+          const aiV=new Set(['likely-ai','mostly-ai-human-edited']);
+          const humanV=new Set(['likely-human','mostly-human-ai-assisted']);
+          for(const {text,...meta} of inputs){
+            const row:any={...meta};
+            try{
+              const t=performance.now();
+              const b=await analyzeAdvancedText(text);
+              row.balancedMs=performance.now()-t;
+              const o=b.overall;
+              for(const n of [o.aiProbability,o.humanProbability,o.mixedProbability,o.confidence]) assert.ok(Number.isFinite(n)&&n>=0&&n<=100);
+              assert.ok(Math.abs(o.aiProbability+o.humanProbability+o.mixedProbability-100)<=2);
+              row.balanced={score:o.aiProbability,verdict:o.verdict,confidence:o.confidence,decision:aiV.has(o.verdict)?'ai':humanV.has(o.verdict)?'human':'abstain',sentenceCount:b.sentences.length,paragraphCount:b.paragraphs.length};
+            }catch{row.balanced={decision:'error'};}
+            try{
+              const t=performance.now();
+              const s=await runAggressiveDetector(text);
+              row.strictMs=performance.now()-t;
+              for(const n of [s.ai,s.human]) assert.ok(Number.isFinite(n)&&n>=0&&n<=100);
+              assert.equal(s.ai+s.human,100);
+              row.strict={score:s.ai,risk:s.risk,decision:s.risk==='High'?'ai':s.risk==='Low'?'human':'abstain'};
+            }catch{row.strict={decision:'error'};}
+            result.push(row);
+          }
+          assert.equal(networkAttempts,0);
+          writeFileSync('audit-out/development-predictions.jsonl',result.map(r=>JSON.stringify(r)).join('\n')+'\n');
+          console.log('BASELINE_EXECUTION '+JSON.stringify({records:result.length,balancedErrors:result.filter(r=>r.balanced.decision==='error').length,strictErrors:result.filter(r=>r.strict.decision==='error').length,networkAttempts}));
+          TS
+          npm exec --yes --package=esbuild@0.25.0 -- esbuild audit-work/evaluate.ts --bundle --platform=node --format=esm --outfile=audit-work/evaluate.mjs
+          node audit-work/evaluate.mjs
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection
+      - name: Compute reproducible preliminary metrics
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import collections,hashlib,json,math,pathlib,random,statistics
+          p=pathlib.Path('audit-out/development-predictions.jsonl')
+          rows=[json.loads(l) for l in p.read_text().splitlines()]
+          assert len(rows)==3294
+          def div(a,b): return a/b if b else None
+          def auc(rs,mode):
+              vals=sorted((r[mode]['score'],r['label']!='human') for r in rs if 'score' in r[mode])
+              pos=sum(y for x,y in vals); neg=len(vals)-pos
+              if not pos or not neg:return None
+              credit=0; lower_neg=0;i=0
+              while i<len(vals):
+                  j=i+1
+                  while j<len(vals) and vals[j][0]==vals[i][0]:j+=1
+                  pp=sum(y for x,y in vals[i:j]);nn=j-i-pp
+                  credit+=pp*(lower_neg+nn*.5);lower_neg+=nn;i=j
+              return credit/(pos*neg)
+          def stats(rs,mode):
+              c=collections.Counter(('human' if r['label']=='human' else 'ai',r[mode]['decision']) for r in rs)
+              n=len(rs);h=sum(v for (a,b),v in c.items() if a=='human');a=n-h
+              tp=c['ai','ai'];fp=c['human','ai'];tn=c['human','human'];fn=c['ai','human'];ab=sum(v for (a,b),v in c.items() if b=='abstain');err=sum(v for (a,b),v in c.items() if b=='error')
+              return {'n':n,'human':h,'ai':a,'tp':tp,'fp':fp,'tn':tn,'fn_explicit':fn,'ai_abstain':c['ai','abstain'],'human_abstain':c['human','abstain'],'ai_errors':c['ai','error'],'human_errors':c['human','error'],'recall_all_ai':div(tp,a),'false_positive_rate_all_human':div(fp,h),'explicit_false_negative_rate':div(fn,a),'missed_ai_including_abstentions_errors':div(a-tp,a),'precision':div(tp,tp+fp),'coverage':div(n-ab-err,n),'accuracy_all':div(tp+tn,n),'accuracy_decided':div(tp+tn,n-ab-err),'auc_valid_scores':auc(rs,mode)}
+          clean=[r for r in rows if r['label'] in ['human','ai']]
+          refined=[r for r in rows if r['label']=='model_refined_ai']
+          def panel(rs):return {m:stats(rs,m) for m in ['balanced','strict']}
+          groups=collections.defaultdict(list)
+          for r in clean:groups[r['group']].append(r)
+          keys=sorted(groups)
+          rng=random.Random(20261205)
+          boots={m:{k:[] for k in ('recall','fpr')} for m in ['balanced','strict']}
+          # Resample matched source groups, not related records individually.
+          for _ in range(500):
+              sample=[r for _ in keys for r in groups[rng.choice(keys)]]
+              for m in boots:
+                  h=[r for r in sample if r['label']=='human'];a=[r for r in sample if r['label']=='ai']
+                  boots[m]['recall'].append(sum(r[m]['decision']=='ai' for r in a)/len(a))
+                  boots[m]['fpr'].append(sum(r[m]['decision']=='ai' for r in h)/len(h))
+          ci={m:{k:[sorted(v)[int(.025*len(v))],sorted(v)[min(len(v)-1,int(.975*len(v)))]] for k,v in d.items()} for m,d in boots.items()}
+          bylang={l:panel([r for r in clean if r['language']==l]) for l in sorted({r['language'] for r in clean})}
+          bygen={g:panel([r for r in clean if r['label']=='ai' and r['generator']==g]) for g in sorted({r['generator'] for r in clean if r['label']=='ai'})}
+          refgen={g:panel([r for r in refined if r['generator']==g]) for g in sorted({r['generator'] for r in refined})}
+          report={'scope':'preliminary development partition only; publisher labels; not blind accuracy or release evidence','source_commit':'461e78d6009d3a5b1d0ff2b5c52221b85e112486','records':len(rows),'clean':panel(clean),'refined':panel(refined),'all_including_refined':panel(rows),'by_language':bylang,'original_ai_by_generator':bygen,'refined_by_generator':refgen,'group_bootstrap_95pct_approximate':ci,'bootstrap_replicates':500,'clean_source_groups':len(keys),'prediction_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'rules':{'balanced':'likely-ai or mostly-ai-human-edited = AI; likely-human or mostly-human-ai-assisted = human; other = abstain','strict':'High = AI; Low = human; Medium = abstain','errors':'separate from abstentions, included in all-sample denominators','refined':'AI-origin; not genuine human editing','auc':'raw AI score, ties half credit, excludes errors','intervals':'group-resampled descriptive intervals, not population guarantees'},'limitations':['Historical classifier training overlap unknown. Public labels not independently authenticated.','No calibration or reserved-evaluation predictions executed.','Mixed challenges and genuinely human-edited samples excluded.','No accuracy claim for the proposed enhanced engine.']}
+          pathlib.Path('audit-out/development-metrics.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+          print('BASELINE_METRICS '+json.dumps({k:report[k] for k in ['records','clean','refined','by_language','group_bootstrap_95pct_approximate','original_ai_by_generator','refined_by_generator']},sort_keys=True))
+          PY
+      - name: Upload preliminary evidence without source text
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-detector-development-baseline
+          path: audit-out/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove raw source and inputs
+        if: always()
+        run: rm -rf audit-work
