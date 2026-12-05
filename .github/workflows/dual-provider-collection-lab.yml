@@ -1,0 +1,125 @@
+name: Dual-provider laboratory evidence collection contracts
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['lab/detector/collectDualProviderEvidence.ts','.github/workflows/dual-provider-collection-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify original engine and independent providers unchanged
+        run: |
+          set -euo pipefail
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
+          test "$(git hash-object lab/detector/geminiEvidence.ts)" = "0a8b96ea1e1da34913adc7bdd38182d9540fa8cc"
+          test "$(git hash-object lab/detector/openaiEvidence.ts)" = "3b6b3e85750c3cf7b6535abe9c755fc066427274"
+          test "$(git hash-object lab/detector/sentenceOffsetMapping.ts)" = "1c3fc0a3e79a6992dc5575e3b1405af3d7c56dd1"
+      - name: Test mandatory dual-provider collection without external inference
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p lab-test
+          cat > lab-test/dual.ts <<'TS'
+          import assert from 'node:assert/strict';
+          import {writeFileSync} from 'node:fs';
+          import {collectDualProviderEvidence,MAX_LAB_CHARS} from '../lab/detector/collectDualProviderEvidence';
+          import {analyzeAdvancedText} from '../src/lib/detection/engine';
+          import {runAggressiveDetector} from '../src/lib/detection/aggressiveDetectorService';
+          const text=' \nThe greenhouse door stood open when the caretaker arrived in the morning. Three spare hinges were lying on the shelf beside a broken latch. The team took notes and checked the repairs again the following afternoon. Each item was entered in a notebook before the tools were returned. ';
+          const quote='Three spare hinges';
+          let realNetwork=0;
+          globalThis.fetch=async()=>{realNetwork++;throw Error('External inference prohibited')};
+          let calls={gemini:0,openai:0};
+          const requests:{provider:string;text:string;system:string}[]=[];
+          const auth={enabled:true,purpose:'synthetic' as const,transmissionAuthorized:true};
+          type V='ai'|'human'|'mixed'|'inconclusive';
+          function assessment(verdict:V){
+            return {verdict,ai_likelihood:verdict==='ai'?83:verdict==='human'?17:50,strength:verdict==='inconclusive'?'weak':'moderate',evidence:verdict==='inconclusive'?[]:[{cue:'specific_context',direction:verdict,segment_id:0,quote}]};
+          }
+          function transport(provider:'gemini'|'openai',verdict:V='ai',options:{http?:number;wrongModel?:boolean;badQuote?:boolean;networkError?:boolean;delayCheck?:()=>void}={}):typeof fetch{
+            return async(url,req)=>{
+              calls[provider]++;
+              const body=JSON.parse(String(req?.body));
+              const gem=provider==='gemini';
+              assert.equal(String(url),gem?'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent':'https://api.openai.com/v1/chat/completions');
+              const doc=JSON.parse(gem?body.contents[0].parts[0].text:body.messages[1].content);
+              assert.deepEqual(Object.keys(doc),['document_segments']);
+              for(const s of doc.document_segments)assert.deepEqual(Object.keys(s).sort(),['segment_id','text']);
+              requests.push({provider,text:doc.document_segments.map((s:any)=>s.text).join(''),system:gem?body.systemInstruction.parts[0].text:body.messages[0].content});
+              if(!gem)assert.equal(body.store,false);
+              options.delayCheck?.();
+              if(options.networkError)throw Error('private transport exception');
+              const value=assessment(verdict);
+              if(options.badQuote)value.evidence[0].quote='not in the source document';
+              const model=options.wrongModel?'wrong-model':gem?'gemini-3.5-flash-lite':'gpt-4o-mini-2024-07-18';
+              const envelope=gem?{modelVersion:model,candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(value)}]}}],usageMetadata:{promptTokenCount:20,candidatesTokenCount:10,totalTokenCount:30}}:{model,choices:[{finish_reason:'stop',message:{content:JSON.stringify(value),refusal:null}}],usage:{prompt_tokens:20,completion_tokens:10,total_tokens:30}};
+              return new Response(JSON.stringify(envelope),{status:options.http??200});
+            };
+          }
+          const cfg={authorization:auth,geminiKey:'GEMINI_TEST_FIXTURE',openaiKey:'OPENAI_TEST_FIXTURE'};
+          const passed:string[]=[];
+          const test=async(name:string,fn:()=>void|Promise<void>)=>{calls={gemini:0,openai:0};requests.length=0;await fn();passed.push(name)};
+          const invoke=(g=transport('gemini'),o=transport('openai'))=>collectDualProviderEvidence(text,{...cfg,geminiTransport:g,openaiTransport:o});
+          const noCombined=(r:any)=>{assert.equal(r.combinedScore,null);assert.equal(r.combinedVerdict,null);assert.equal(r.calibrationAuthorized,false);assert.equal(r.productionAuthorized,false)};
+          const failClosed=(r:any,reason:string)=>{assert.equal(r.status,'blocked');assert.equal(r.reason,reason);noCombined(r);for(const k of ['local','gemini','openai','sentenceEvidence','directions'])assert.ok(!(k in r))};
+          const assertBoth=()=>assert.deepEqual(calls,{gemini:1,openai:1});
+          await test('both providers receive identical full original document and prompt',async()=>{const r=await invoke();assert.equal(r.status,'observations_only');assertBoth();assert.equal(requests.length,2);assert.ok(requests.every(x=>x.text===text));assert.equal(requests[0].system,requests[1].system);noCombined(r)});
+          await test('actual preserved local engines return identical original scores',async()=>{const b=await analyzeAdvancedText(text);const s=await runAggressiveDetector(text);const r=await invoke();assert.ok(r.status==='observations_only');assert.deepEqual(r.local.balanced,{ai:b.overall.aiProbability,human:b.overall.humanProbability,mixed:b.overall.mixedProbability,verdict:b.overall.verdict});assert.deepEqual(r.local.strict,{ai:s.ai,human:s.human,risk:s.risk});assert.equal(r.sentenceEvidence.length,b.sentences.length);for(let i=0;i<b.sentences.length;i++){const x=r.sentenceEvidence[i];assert.equal(text.slice(x.start,x.end),b.sentences[i].text);assert.equal(x.localAiScore,b.sentences[i].aiProbability);assert.equal(x.localVerdict,b.sentences[i].verdict)}});
+          await test('exact provider evidence mapped to original sentence coordinates',async()=>{const r=await invoke();assert.ok(r.status==='observations_only');const start=text.indexOf(quote);assert.equal(r.gemini.evidence[0].start,start);assert.equal(r.openai.evidence[0].start,start);const s=r.sentenceEvidence.find(x=>x.start<=start&&x.end>=start+quote.length);assert.ok(s);assert.equal(s.gemini[0].overlapChars,quote.length);assert.equal(s.openai[0].overlapChars,quote.length)});
+          await test('opposing decisive providers are disagreement, not mixed verdict',async()=>{const r=await invoke(transport('gemini','ai'),transport('openai','human'));assert.ok(r.status==='observations_only');assert.equal(r.disagreement,true);noCombined(r)});
+          await test('reverse provider disagreement treated identically',async()=>{const r=await invoke(transport('gemini','human'),transport('openai','ai'));assert.ok(r.status==='observations_only');assert.equal(r.disagreement,true);noCombined(r)});
+          await test('both human verdicts do not authorize a combined human verdict',async()=>{const r=await invoke(transport('gemini','human'),transport('openai','human'));assert.equal(r.status,'observations_only');noCombined(r)});
+          await test('both AI verdicts do not authorize a combined AI verdict',async()=>{const r=await invoke();assert.equal(r.status,'observations_only');noCombined(r)});
+          await test('inconclusive provider is retained without fabricated decision',async()=>{const r=await invoke(transport('gemini','inconclusive'));assert.ok(r.status==='observations_only');assert.equal(r.hasInconclusive,true);assert.equal(r.gemini.verdict,'inconclusive');assert.equal(r.gemini.evidence.length,0);noCombined(r)});
+          await test('mixed provider result retained without document-level inference',async()=>{const r=await invoke(transport('gemini','mixed'));assert.ok(r.status==='observations_only');assert.equal(r.directions.gemini,'mixed');noCombined(r)});
+          await test('provider A quota failure does not permit provider B fallback',async()=>{const r=await invoke(transport('gemini','ai',{http:429}));failClosed(r,'provider_failure');assertBoth();assert.equal(r.failures[0].layer,'gemini');assert.equal(r.failures[0].code,'provider_quota')});
+          await test('provider B quota failure does not permit provider A fallback',async()=>{const r=await invoke(transport('gemini'),transport('openai','ai',{http:429}));failClosed(r,'provider_failure');assertBoth();assert.equal(r.failures[0].layer,'openai')});
+          await test('both failures recorded with no retries',async()=>{const r=await invoke(transport('gemini','ai',{http:503}),transport('openai','ai',{http:401}));failClosed(r,'provider_failure');assertBoth();assert.equal(r.failures.length,2)});
+          await test('provider model drift blocks collection',async()=>{const r=await invoke(transport('gemini','ai',{wrongModel:true}));failClosed(r,'provider_failure');assertBoth();assert.equal(r.failures[0].code,'model_drift')});
+          await test('fabricated provider quote blocks collection',async()=>{const r=await invoke(transport('gemini'),transport('openai','ai',{badQuote:true}));failClosed(r,'provider_failure');assertBoth();assert.equal(r.failures[0].code,'invalid_response')});
+          await test('network failure no sensitive exception or partial score',async()=>{const r=await invoke(transport('gemini','ai',{networkError:true}));failClosed(r,'provider_failure');assertBoth();assert.ok(!JSON.stringify(r).includes('private transport exception'))});
+          await test('both requests must settle before returning',async()=>{let done=false;const o=transport('openai');const r=await invoke(transport('gemini','ai',{http:503}),async(u,q)=>{await new Promise(resolve=>setTimeout(resolve,15));done=true;return o(u,q)});assert.equal(done,true);assertBoth();failClosed(r,'provider_failure')});
+          await test('disabled authorization makes zero provider requests',async()=>{const r=await collectDualProviderEvidence(text,{...cfg,authorization:{...auth,enabled:false},geminiTransport:transport('gemini'),openaiTransport:transport('openai')});failClosed(r,'disabled');assert.deepEqual(calls,{gemini:0,openai:0})});
+          await test('unauthorized transmission makes zero provider requests',async()=>{const r=await collectDualProviderEvidence(text,{...cfg,authorization:{...auth,transmissionAuthorized:false},geminiTransport:transport('gemini'),openaiTransport:transport('openai')});failClosed(r,'unauthorized');assert.deepEqual(calls,{gemini:0,openai:0})});
+          await test('customer purpose prohibited before provider calls',async()=>{const r=await collectDualProviderEvidence(text,{...cfg,authorization:{...auth,purpose:'customer' as any},geminiTransport:transport('gemini'),openaiTransport:transport('openai')});failClosed(r,'unauthorized');assert.deepEqual(calls,{gemini:0,openai:0})});
+          await test('missing either credential blocks before any request',async()=>{for(const c of [{...cfg,geminiKey:''},{...cfg,openaiKey:''}]){const r=await collectDualProviderEvidence(text,{...c,geminiTransport:transport('gemini'),openaiTransport:transport('openai')});failClosed(r,'missing_credentials')}assert.deepEqual(calls,{gemini:0,openai:0})});
+          await test('short document rejected',async()=>{const r=await collectDualProviderEvidence('too short',{...cfg,geminiTransport:transport('gemini'),openaiTransport:transport('openai')});failClosed(r,'invalid_input');assert.deepEqual(calls,{gemini:0,openai:0})});
+          await test('oversize document rejected without truncation',async()=>{const r=await collectDualProviderEvidence('word '.repeat(MAX_LAB_CHARS),{...cfg,geminiTransport:transport('gemini'),openaiTransport:transport('openai')});failClosed(r,'input_limit');assert.deepEqual(calls,{gemini:0,openai:0})});
+          await test('returned metadata contains no source quotes or API keys',async()=>{const r=await invoke();assert.equal(r.status,'observations_only');const out=JSON.stringify(r);for(const t of [quote,'greenhouse door','GEMINI_TEST_FIXTURE','OPENAI_TEST_FIXTURE','"quote"','"text"'])assert.ok(!out.includes(t),t)});
+          assert.equal(realNetwork,0);
+          const report={scope:'Actual preserved local algorithms and controlled provider transport fixtures. NOT real provider accuracy, NOT combined scoring.',passed:passed.length,tests:passed,realProviderCalls:0,calibrationAuthorized:false,productionAuthorized:false};
+          writeFileSync('lab-test/report.json',JSON.stringify(report,null,2)+'\n');
+          console.log('DUAL_CONTRACT '+JSON.stringify(report));
+          TS
+          npm exec --yes --package=esbuild@0.25.0 -- esbuild lab-test/dual.ts --bundle --platform=node --format=esm --outfile=lab-test/dual.mjs
+          node lab-test/dual.mjs
+      - name: Verify live observations gate still blocks calibration
+        run: |
+          python3 lab/detector/audit_provider_pilot.py --out lab-test/provider-readiness.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open('lab-test/provider-readiness.json'))
+          assert r['status']=='blocked_missing_openai_observations'
+          assert r['combined_score'] is None and r['calibration_authorized'] is False
+          PY
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dual-provider-collection-contract-report
+          path: |
+            lab-test/report.json
+            lab-test/provider-readiness.json
+          if-no-files-found: error
+          retention-days: 30
