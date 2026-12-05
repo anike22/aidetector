@@ -1352,5 +1352,10 @@
       ]
     }
   ],
-  "trailingSlash": false
+  "trailingSlash": false,
+  "git": {
+    "deploymentEnabled": {
+      "lab/**": false
+    }
+  }
 }
