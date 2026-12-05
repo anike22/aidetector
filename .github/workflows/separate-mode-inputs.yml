@@ -1,0 +1,122 @@
+name: Separate mode calibration input contracts
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['lab/detector/prepareSeparateModeInputs.ts','.github/workflows/separate-mode-inputs.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify original engine and independent providers unchanged
+        run: |
+          set -euo pipefail
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
+          test "$(git hash-object lab/detector/geminiEvidence.ts)" = "0a8b96ea1e1da34913adc7bdd38182d9540fa8cc"
+          test "$(git hash-object lab/detector/openaiEvidence.ts)" = "3b6b3e85750c3cf7b6535abe9c755fc066427274"
+          test "$(git hash-object lab/detector/sentenceOffsetMapping.ts)" = "1c3fc0a3e79a6992dc5575e3b1405af3d7c56dd1"
+      - name: Test separate untrained mode inputs without external inference
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p lab-test
+          cat > lab-test/dual.ts <<'TS'
+          import assert from 'node:assert/strict';
+          import {prepareSeparateModeInputs} from '../lab/detector/prepareSeparateModeInputs';
+          import {writeFileSync} from 'node:fs';
+          import {collectDualProviderEvidence,MAX_LAB_CHARS} from '../lab/detector/collectDualProviderEvidence';
+          import {analyzeAdvancedText} from '../src/lib/detection/engine';
+          import {runAggressiveDetector} from '../src/lib/detection/aggressiveDetectorService';
+          const text=' \nThe greenhouse door stood open when the caretaker arrived in the morning. Three spare hinges were lying on the shelf beside a broken latch. The team took notes and checked the repairs again the following afternoon. Each item was entered in a notebook before the tools were returned. ';
+          const quote='Three spare hinges';
+          let realNetwork=0;
+          globalThis.fetch=async()=>{realNetwork++;throw Error('External inference prohibited')};
+          let calls={gemini:0,openai:0};
+          const requests:{provider:string;text:string;system:string}[]=[];
+          const auth={enabled:true,purpose:'synthetic' as const,transmissionAuthorized:true};
+          type V='ai'|'human'|'mixed'|'inconclusive';
+          function assessment(verdict:V){
+            return {verdict,ai_likelihood:verdict==='ai'?83:verdict==='human'?17:50,strength:verdict==='inconclusive'?'weak':'moderate',evidence:verdict==='inconclusive'?[]:[{cue:'specific_context',direction:verdict,segment_id:0,quote}]};
+          }
+          function transport(provider:'gemini'|'openai',verdict:V='ai',options:{http?:number;wrongModel?:boolean;badQuote?:boolean;networkError?:boolean;delayCheck?:()=>void}={}):typeof fetch{
+            return async(url,req)=>{
+              calls[provider]++;
+              const body=JSON.parse(String(req?.body));
+              const gem=provider==='gemini';
+              assert.equal(String(url),gem?'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent':'https://api.openai.com/v1/chat/completions');
+              const doc=JSON.parse(gem?body.contents[0].parts[0].text:body.messages[1].content);
+              assert.deepEqual(Object.keys(doc),['document_segments']);
+              for(const s of doc.document_segments)assert.deepEqual(Object.keys(s).sort(),['segment_id','text']);
+              requests.push({provider,text:doc.document_segments.map((s:any)=>s.text).join(''),system:gem?body.systemInstruction.parts[0].text:body.messages[0].content});
+              if(!gem)assert.equal(body.store,false);
+              options.delayCheck?.();
+              if(options.networkError)throw Error('private transport exception');
+              const value=assessment(verdict);
+              if(options.badQuote)value.evidence[0].quote='not in the source document';
+              const model=options.wrongModel?'wrong-model':gem?'gemini-3.5-flash-lite':'gpt-4o-mini-2024-07-18';
+              const envelope=gem?{modelVersion:model,candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(value)}]}}],usageMetadata:{promptTokenCount:20,candidatesTokenCount:10,totalTokenCount:30}}:{model,choices:[{finish_reason:'stop',message:{content:JSON.stringify(value),refusal:null}}],usage:{prompt_tokens:20,completion_tokens:10,total_tokens:30}};
+              return new Response(JSON.stringify(envelope),{status:options.http??200});
+            };
+          }
+          const cfg={authorization:auth,geminiKey:'GEMINI_TEST_FIXTURE',openaiKey:'OPENAI_TEST_FIXTURE'};
+          const captured=await collectDualProviderEvidence(text,{...cfg,geminiTransport:transport('gemini','ai'),openaiTransport:transport('openai','human')});
+          assert.ok(captured.status==='observations_only');
+          assert.deepEqual(calls,{gemini:1,openai:1});
+          const tests:string[]=[];
+          const test=(name:string,fn:()=>void)=>{fn();tests.push(name)};
+          const r=prepareSeparateModeInputs(captured);
+          assert.ok(r.status==='untrained_inputs_only');
+          const noScore=(x:any)=>{assert.equal(x.combinedScore,null);assert.equal(x.combinedVerdict,null);assert.equal(x.calibrationAuthorized,false);assert.equal(x.productionAuthorized,false);if(x.status==='untrained_inputs_only')for(const v of [x.balanced,x.highSensitivity]){assert.equal(v.score,null);assert.equal(v.verdict,null);assert.equal(v.parameters,null)}};
+          const reject=(x:any,reason:string)=>{const z=prepareSeparateModeInputs(x);assert.equal(z.status,'blocked');assert.equal(z.reason,reason);assert.equal(z.balanced,null);assert.equal(z.highSensitivity,null);noScore(z)};
+          const mutate=(fn:(x:any)=>void)=>{const x=structuredClone(captured);fn(x);return x};
+          test('separate native mode inputs preserved',()=>{assert.equal(r.balanced.local.ai,captured.local.balanced.ai);assert.equal(r.highSensitivity.local.ai,captured.local.strict.ai);assert.notEqual(r.balanced.contract,r.highSensitivity.contract)});
+          test('High-Sensitivity uses no invented mixed or Balanced sentence scores',()=>assert.deepEqual(Object.keys(r.highSensitivity.local).sort(),['ai','human','risk']));
+          test('Balanced retains its native mixed and sentence observations',()=>{assert.equal(r.balanced.local.mixed,captured.local.balanced.mixed);assert.equal(r.balanced.local.sentenceCount,captured.sentenceEvidence.length);assert.ok(r.balanced.local.sentenceCoverage>0&&r.balanced.local.sentenceCoverage<=1)});
+          test('identical Gemini and OpenAI observations available to both modes',()=>{for(const k of ['gemini','openai'] as const){assert.deepEqual(r.balanced[k],r.highSensitivity[k]);assert.notEqual(r.balanced[k],r.highSensitivity[k]);assert.equal(r.balanced[k].provisionalAiLikelihood,captured[k].provisionalAiLikelihood)}});
+          test('provider opposition recorded without choosing winner',()=>{assert.equal(r.balanced.providerDisagreement,true);assert.equal(r.highSensitivity.providerDisagreement,true);noScore(r)});
+          test('no fitted weights, final score, verdict or release permission',()=>noScore(r));
+          test('missing Gemini cannot be substituted by OpenAI',()=>reject(mutate(x=>delete x.gemini),'invalid_provider_observations'));
+          test('missing OpenAI cannot be substituted by Gemini',()=>reject(mutate(x=>delete x.openai),'invalid_provider_observations'));
+          test('swapped provider rejected',()=>reject(mutate(x=>x.gemini=x.openai),'invalid_provider_observations'));
+          test('model drift rejected',()=>reject(mutate(x=>x.openai.returnedModel='unapproved-model'),'invalid_provider_observations'));
+          test('prompt drift rejected',()=>reject(mutate(x=>x.gemini.promptVersion='wrong'),'invalid_provider_observations'));
+          test('preexisting combined score rejected',()=>reject(mutate(x=>x.combinedScore=50),'unexpected_collection_version_or_state'));
+          test('premature production authorization rejected',()=>reject(mutate(x=>x.productionAuthorized=true),'unexpected_collection_version_or_state'));
+          test('invalid local score rejected',()=>reject(mutate(x=>x.local.balanced.ai=101),'invalid_local_observations'));
+          test('missing local sentence observations rejected',()=>reject(mutate(x=>x.sentenceEvidence=[]),'missing_sentence_observations'));
+          test('incorrect sentence ranges rejected',()=>reject(mutate(x=>x.sentenceEvidence[0].end=x.documentChars+1),'invalid_sentence_observations'));
+          test('duplicate evidence range rejected',()=>reject(mutate(x=>x.gemini.evidence.push({...x.gemini.evidence[0]})),'invalid_provider_observations'));
+          test('overlapping quote coverage counted once',()=>{const x=mutate(x=>{const e=x.gemini.evidence[0];x.gemini.evidence.push({...e,start:e.start+1,end:e.end+1,cue:'repetition'})});const z=prepareSeparateModeInputs(x);assert.ok(z.status==='untrained_inputs_only');assert.equal(z.balanced.gemini.aiQuoteCoverage,(quote.length+1)/text.length);noScore(z)});
+          test('decisive verdict without supporting quote rejected',()=>reject(mutate(x=>x.gemini.evidence=[]),'invalid_provider_observations'));
+          test('blocked collection rejected without any mode input',()=>reject({status:'blocked'},'incomplete_observations'));
+          test('no raw text or credentials in prepared inputs',()=>{const s=JSON.stringify(r);for(const v of [quote,'greenhouse door','GEMINI_TEST_FIXTURE','OPENAI_TEST_FIXTURE','"quote"','"text"'])assert.ok(!s.includes(v))});
+          assert.equal(realNetwork,0);
+          const report={scope:'Actual original local engine execution and synthetic provider responses; separate calibration input contracts only; no fit or accuracy claim',testsPassed:tests.length,tests,providerCalls:realNetwork,distinctModeContracts:[r.balanced.contract,r.highSensitivity.contract],calibrationAuthorized:false,productionAuthorized:false};
+          writeFileSync('lab-test/report.json',JSON.stringify(report,null,2)+'\n');
+          console.log('MODE_CONTRACT '+JSON.stringify(report));
+          TS
+          npm exec --yes --package=esbuild@0.25.0 -- esbuild lab-test/dual.ts --bundle --platform=node --format=esm --outfile=lab-test/dual.mjs
+          node lab-test/dual.mjs
+      - name: Verify actual provider readiness and source preservation
+        run: |
+          python3 lab/detector/audit_provider_pilot.py --out lab-test/provider-readiness.json
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
+      - uses: actions/upload-artifact@v4
+        with:
+          name: separate-mode-input-contract-report
+          path: |
+            lab-test/report.json
+            lab-test/provider-readiness.json
+          if-no-files-found: error
+          retention-days: 30
