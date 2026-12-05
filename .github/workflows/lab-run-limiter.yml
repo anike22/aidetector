@@ -1,0 +1,119 @@
+name: Laboratory dual-provider request and budget limits
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['lab/detector/labRunLimiter.ts','.github/workflows/lab-run-limiter.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify original engine and independent providers unchanged
+        run: |
+          set -euo pipefail
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
+          test "$(git hash-object lab/detector/geminiEvidence.ts)" = "0a8b96ea1e1da34913adc7bdd38182d9540fa8cc"
+          test "$(git hash-object lab/detector/openaiEvidence.ts)" = "3b6b3e85750c3cf7b6535abe9c755fc066427274"
+          test "$(git hash-object lab/detector/sentenceOffsetMapping.ts)" = "1c3fc0a3e79a6992dc5575e3b1405af3d7c56dd1"
+      - name: Test reservations and bounded transport without external inference
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p lab-test
+          cat > lab-test/dual.ts <<'TS'
+          import assert from 'node:assert/strict';
+          import {LabRunLimiter} from '../lab/detector/labRunLimiter';
+          import {writeFileSync} from 'node:fs';
+          import {collectDualProviderEvidence,MAX_LAB_CHARS} from '../lab/detector/collectDualProviderEvidence';
+          import {analyzeAdvancedText} from '../src/lib/detection/engine';
+          import {runAggressiveDetector} from '../src/lib/detection/aggressiveDetectorService';
+          const text=' \nThe greenhouse door stood open when the caretaker arrived in the morning. Three spare hinges were lying on the shelf beside a broken latch. The team took notes and checked the repairs again the following afternoon. Each item was entered in a notebook before the tools were returned. ';
+          const quote='Three spare hinges';
+          let realNetwork=0;
+          globalThis.fetch=async()=>{realNetwork++;throw Error('External inference prohibited')};
+          let calls={gemini:0,openai:0};
+          const requests:{provider:string;text:string;system:string}[]=[];
+          const auth={enabled:true,purpose:'synthetic' as const,transmissionAuthorized:true};
+          type V='ai'|'human'|'mixed'|'inconclusive';
+          function assessment(verdict:V){
+            return {verdict,ai_likelihood:verdict==='ai'?83:verdict==='human'?17:50,strength:verdict==='inconclusive'?'weak':'moderate',evidence:verdict==='inconclusive'?[]:[{cue:'specific_context',direction:verdict,segment_id:0,quote}]};
+          }
+          function transport(provider:'gemini'|'openai',verdict:V='ai',options:{http?:number;wrongModel?:boolean;badQuote?:boolean;networkError?:boolean;delayCheck?:()=>void}={}):typeof fetch{
+            return async(url,req)=>{
+              calls[provider]++;
+              const body=JSON.parse(String(req?.body));
+              const gem=provider==='gemini';
+              assert.equal(String(url),gem?'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent':'https://api.openai.com/v1/chat/completions');
+              const doc=JSON.parse(gem?body.contents[0].parts[0].text:body.messages[1].content);
+              assert.deepEqual(Object.keys(doc),['document_segments']);
+              for(const s of doc.document_segments)assert.deepEqual(Object.keys(s).sort(),['segment_id','text']);
+              requests.push({provider,text:doc.document_segments.map((s:any)=>s.text).join(''),system:gem?body.systemInstruction.parts[0].text:body.messages[0].content});
+              if(!gem)assert.equal(body.store,false);
+              options.delayCheck?.();
+              if(options.networkError)throw Error('private transport exception');
+              const value=assessment(verdict);
+              if(options.badQuote)value.evidence[0].quote='not in the source document';
+              const model=options.wrongModel?'wrong-model':gem?'gemini-3.5-flash-lite':'gpt-4o-mini-2024-07-18';
+              const envelope=gem?{modelVersion:model,candidates:[{finishReason:'STOP',content:{parts:[{text:JSON.stringify(value)}]}}],usageMetadata:{promptTokenCount:20,candidatesTokenCount:10,totalTokenCount:30}}:{model,choices:[{finish_reason:'stop',message:{content:JSON.stringify(value),refusal:null}}],usage:{prompt_tokens:20,completion_tokens:10,total_tokens:30}};
+              return new Response(JSON.stringify(envelope),{status:options.http??200});
+            };
+          }
+          const cfg={authorization:auth,geminiKey:'GEMINI_TEST_FIXTURE',openaiKey:'OPENAI_TEST_FIXTURE'};
+          const policy={maxPairs:3,maxConcurrentPairs:1,maxReservedNanoUsd:30_000_000,timeoutMs:1000,maxResponseBytes:16000,gemini:{inputNanoUsdPerToken:100,outputNanoUsdPerToken:400,reservedInputTokens:24000,maxRequestBytes:20000},openai:{inputNanoUsdPerToken:150,outputNanoUsdPerToken:600,reservedInputTokens:24000,maxRequestBytes:20000}};
+          const reserve=24000*100+1600*400+24000*150+1600*600;
+          const passed:string[]=[];
+          const test=async(name:string,fn:()=>void|Promise<void>)=>{calls={gemini:0,openai:0};requests.length=0;await fn();passed.push(name)};
+          const run=(l:LabRunLimiter,g=transport('gemini'),o=transport('openai'),input=text,config=cfg)=>l.collect(input,{...config,geminiTransport:g,openaiTransport:o});
+          const blocked=(r:any,reason:string)=>{assert.equal(r.status,'blocked');assert.equal(r.reason,reason);assert.equal(r.combinedScore,null);assert.equal(r.combinedVerdict,null);assert.ok(!('observations' in r));assert.equal(r.productionAuthorized,false)};
+          await test('explicit policy and finite numeric bounds required',()=>{for(const p of [{...policy,maxPairs:0},{...policy,timeoutMs:Infinity},{...policy,gemini:{...policy.gemini,reservedInputTokens:10}},{...policy,openai:{...policy.openai,inputNanoUsdPerToken:-1}},{...policy,maxConcurrentPairs:4}])assert.throws(()=>new LabRunLimiter(p))});
+          await test('reserve both providers before collection and retain reservation',async()=>{const l=new LabRunLimiter(policy);const r=await run(l,transport('gemini','ai',{delayCheck:()=>assert.equal(l.snapshot().reservedNanoUsd,reserve)}),transport('openai','human'));assert.equal(r.status,'observations_only');assert.equal(r.combinedScore,null);assert.equal(l.snapshot().reservedNanoUsd,reserve);assert.deepEqual(l.snapshot().attempts,{gemini:1,openai:1});assert.equal(l.snapshot().activePairs,0);assert.equal(l.snapshot().billingVerified,false)});
+          await test('insufficient paired reservation prevents both calls',async()=>{const l=new LabRunLimiter({...policy,maxReservedNanoUsd:reserve-1});blocked(await run(l),'reservation_limit');assert.deepEqual(calls,{gemini:0,openai:0});assert.equal(l.snapshot().reservedNanoUsd,0)});
+          await test('reservation limit enforced across admitted checks',async()=>{const l=new LabRunLimiter({...policy,maxReservedNanoUsd:reserve});assert.equal((await run(l)).status,'observations_only');blocked(await run(l),'reservation_limit');assert.deepEqual(calls,{gemini:1,openai:1})});
+          await test('pair count limit prevents extra calls',async()=>{const l=new LabRunLimiter({...policy,maxPairs:1});assert.equal((await run(l)).status,'observations_only');blocked(await run(l),'pair_limit');assert.deepEqual(calls,{gemini:1,openai:1})});
+          await test('concurrent admission cannot oversubscribe reservation',async()=>{const l=new LabRunLimiter({...policy,maxReservedNanoUsd:reserve,maxConcurrentPairs:2});const [a,b]=await Promise.all([run(l),run(l)]);assert.equal(a.status,'observations_only');blocked(b,'reservation_limit');assert.equal(l.snapshot().admittedPairs,1);assert.deepEqual(calls,{gemini:1,openai:1})});
+          await test('concurrency cap enforced synchronously',async()=>{const l=new LabRunLimiter(policy);const [a,b]=await Promise.all([run(l),run(l)]);assert.equal(a.status,'observations_only');blocked(b,'concurrency_limit');assert.equal(l.snapshot().activePairs,0)});
+          await test('unauthorized caller never reserves or transmits',async()=>{const l=new LabRunLimiter(policy);blocked(await run(l,transport('gemini'),transport('openai'),text,{...cfg,authorization:{...auth,transmissionAuthorized:false}}),'unauthorized');assert.equal(l.snapshot().admittedPairs,0);assert.deepEqual(calls,{gemini:0,openai:0})});
+          await test('missing provider credential never reserves',async()=>{const l=new LabRunLimiter(policy);blocked(await run(l,transport('gemini'),transport('openai'),text,{...cfg,openaiKey:''}),'missing_credentials');assert.equal(l.snapshot().admittedPairs,0)});
+          await test('invalid input never reserves',async()=>{const l=new LabRunLimiter(policy);blocked(await run(l,transport('gemini'),transport('openai'),'too short'),'invalid_input');assert.equal(l.snapshot().reservedNanoUsd,0)});
+          await test('quota failure stops run without retry or refund assumption',async()=>{const l=new LabRunLimiter(policy);blocked(await run(l,transport('gemini','ai',{http:429})),'collection_failure');assert.equal(l.snapshot().reservedNanoUsd,reserve);assert.deepEqual(calls,{gemini:1,openai:1});blocked(await run(l),'run_stopped');assert.deepEqual(calls,{gemini:1,openai:1})});
+          await test('oversized serialized request blocked before its transport',async()=>{const l=new LabRunLimiter({...policy,gemini:{...policy.gemini,maxRequestBytes:10}});blocked(await run(l),'transport_guard_failure');assert.equal(calls.gemini,0);assert.equal(l.snapshot().stopped,true);assert.equal(l.snapshot().reservedNanoUsd,reserve)});
+          await test('oversize response header rejected without score',async()=>{const l=new LabRunLimiter(policy);blocked(await run(l,async()=>new Response('{}',{headers:{'content-length':'999999'}})),'transport_guard_failure');assert.equal(l.snapshot().stopReason,'response_byte_limit')});
+          await test('oversize streamed response rejected without relying on headers',async()=>{const l=new LabRunLimiter(policy);blocked(await run(l,async()=>new Response('x'.repeat(policy.maxResponseBytes+1))),'transport_guard_failure');assert.equal(l.snapshot().stopReason,'response_byte_limit')});
+          await test('transport that never settles is bounded and aborted',async()=>{const l=new LabRunLimiter({...policy,timeoutMs:35});let signal:AbortSignal|null|undefined;const t:typeof fetch=async(_u,i)=>{signal=i?.signal;return new Promise<Response>(()=>{})};blocked(await run(l,t),'transport_guard_failure');assert.ok(signal?.aborted);assert.equal(l.snapshot().stopReason,'deadline_exceeded');assert.equal(l.snapshot().activePairs,0);assert.equal(l.snapshot().reservedNanoUsd,reserve)});
+          await test('stalled response stream is bounded and aborted',async()=>{const l=new LabRunLimiter({...policy,timeoutMs:35});let signal:AbortSignal|null|undefined;const t:typeof fetch=async(_u,i)=>{signal=i?.signal;return new Response(new ReadableStream({start(c){c.enqueue(new Uint8Array([123]));}}))};blocked(await run(l,transport('gemini'),t),'transport_guard_failure');assert.ok(signal?.aborted);assert.equal(l.snapshot().stopReason,'deadline_exceeded')});
+          const withUsage=(patch:any):typeof fetch=>async(u,i)=>{const r=await transport('openai')(u,i);const v=await r.json();v.usage={...v.usage,...patch};return new Response(JSON.stringify(v))};
+          await test('unknown token usage stops the run and preserves reservation',async()=>{const l=new LabRunLimiter(policy);blocked(await run(l,transport('gemini'),withUsage({total_tokens:null})),'usage_unverified');assert.equal(l.snapshot().reservedNanoUsd,reserve);assert.equal(l.snapshot().stopped,true)});
+          await test('reported tokens above reservation stop further admissions',async()=>{const l=new LabRunLimiter(policy);blocked(await run(l,transport('gemini'),withUsage({prompt_tokens:24001,total_tokens:24011})),'usage_unverified');blocked(await run(l),'run_stopped')});
+          await test('usage totals must be consistent',async()=>{const l=new LabRunLimiter(policy);blocked(await run(l,transport('gemini'),withUsage({total_tokens:999})),'usage_unverified')});
+          await test('explicit emergency stop blocks before admission',async()=>{const l=new LabRunLimiter(policy);l.stop('operator_stop');blocked(await run(l),'run_stopped');assert.equal(l.snapshot().admittedPairs,0)});
+          await test('policy and snapshot mutation do not alter reserved budget',async()=>{const p=structuredClone(policy);const l=new LabRunLimiter(p);p.gemini.reservedInputTokens=1;p.maxPairs=100;l.snapshot().attempts.gemini=999;assert.equal((await run(l)).status,'observations_only');assert.equal(l.snapshot().reservedNanoUsd,reserve);assert.equal(l.snapshot().attempts.gemini,1)});
+          assert.equal(realNetwork,0);
+          const report={scope:'Actual preserved local engines with controlled transport responses only. Illustrative tariff inputs, not actual API prices or billed cost.',testsPassed:passed.length,tests:passed,realProviderCalls:realNetwork,examplePairReservationNanoUsd:reserve,productionAuthorized:false,limitations:['Single-process only; no durable/distributed quota enforcement.','Aborting transport cannot guarantee a provider stopped billing.','Input token reservations and supplied rates are planning assumptions, not independently verified prices.','Reservations retained on success or failure; no automatic refund.','Live provider tests deferred by owner.']};
+          writeFileSync('lab-test/report.json',JSON.stringify(report,null,2)+'\n');
+          console.log('LIMITER_CONTRACT '+JSON.stringify(report));
+          TS
+          npm exec --yes --package=esbuild@0.25.0 -- esbuild lab-test/dual.ts --bundle --platform=node --format=esm --outfile=lab-test/dual.mjs
+          node lab-test/dual.mjs
+      - name: Verify provider readiness and original source
+        run: |
+          python3 lab/detector/audit_provider_pilot.py --out lab-test/provider-readiness.json
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lab-run-limiter-contract-report
+          path: |
+            lab-test/report.json
+            lab-test/provider-readiness.json
+          if-no-files-found: error
+          retention-days: 30
