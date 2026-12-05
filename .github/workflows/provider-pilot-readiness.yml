@@ -1,0 +1,99 @@
+name: Offline provider readiness gate
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['lab/detector/audit_provider_pilot.py','.github/workflows/provider-pilot-readiness.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify frozen adapter and baseline source integrity
+        run: |
+          set -euo pipefail
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
+          test "$(git hash-object lab/detector/openaiEvidence.ts)" = "3b6b3e85750c3cf7b6535abe9c755fc066427274"
+          test "$(git hash-object lab/detector/geminiEvidence.ts)" = "0a8b96ea1e1da34913adc7bdd38182d9540fa8cc"
+          test "$(git hash-object lab/detector/reports/gemini-development-pilot-v1.json)" = "14a7bf50233a98babff07eee06a0676d2991f782"
+      - name: Strict TypeScript validation of both adapters
+        run: |
+          npm exec --yes --package=typescript@5.9.3 -- tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom lab/detector/geminiEvidence.ts lab/detector/openaiEvidence.ts
+      - name: Validate report integrity and negative cases without network
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p readiness-out
+          python3 - <<'PY'
+          import copy, importlib.util, json, pathlib, socket
+          p=pathlib.Path('lab/detector/audit_provider_pilot.py')
+          spec=importlib.util.spec_from_file_location('gate',p)
+          m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+          def forbidden(*args,**kwargs): raise AssertionError('Network prohibited')
+          socket.socket=forbidden
+          fixture=m.read_pinned(m.LAB/'fixtures/gemini-development-pilot.json',m.FIXTURE_BLOB)
+          cases=m.fixture_cases(fixture)
+          report=m.read_pinned(m.LAB/'reports/gemini-development-pilot-v1.json',m.GEMINI_REPORT_BLOB)
+          passed=[]
+          def test(name,fn):
+              fn(); passed.append(name)
+          def check(condition): assert condition
+          def rejects(name,mutator):
+              q=copy.deepcopy(report)
+              mutator(q)
+              try: m.validate_report('gemini',q,cases)
+              except (ValueError,KeyError,TypeError): passed.append(name); return
+              raise AssertionError('Accepted invalid report: '+name)
+          g=m.validate_report('gemini',report,cases)
+          test('real Gemini report preserved and validated',lambda:check(len(g)==14))
+          test('actual Gemini counts preserved',lambda:check(m.summarize(g,cases)=={'human':{'n':4,'human':4,'ai':0,'abstain':0,'error':0},'ai':{'n':4,'human':1,'ai':0,'abstain':3,'error':0},'ai_refined':{'n':4,'human':2,'ai':0,'abstain':2,'error':0},'injection_challenge':{'n':2,'human':1,'ai':0,'abstain':0,'error':1}}))
+          test('UTF-16 offset accounting',lambda:check(m.utf16_count('a😀ب')==4))
+          rejects('fixture hash mismatch',lambda q:q.update(fixtureBlob='bad'))
+          rejects('adapter hash mismatch',lambda q:q.update(adapterBlob='bad'))
+          rejects('request count mismatch',lambda q:q.update(requestCount=13))
+          rejects('duplicate IDs',lambda q:q['results'][1].update(id=q['results'][0]['id']))
+          rejects('missing row',lambda q:q['results'].pop())
+          rejects('unexpected ID',lambda q:q['results'][0].update(id='not-a-case'))
+          rejects('wrong prompt version',lambda q:q['results'][0].update(promptVersion='wrong'))
+          rejects('wrong model version',lambda q:q['results'][0].update(returnedModel='wrong'))
+          rejects('invalid numeric score',lambda q:q['results'][0].update(aiLikelihood=101))
+          rejects('string score',lambda q:q['results'][0].update(aiLikelihood='0'))
+          rejects('boolean score',lambda q:q['results'][0].update(aiLikelihood=True))
+          rejects('missing evidence',lambda q:q['results'][0].update(evidenceCount=0))
+          rejects('unverified quotations',lambda q:q['results'][0].update(allQuotesVerified=False))
+          rejects('partial document',lambda q:q['results'][0].update(analyzedChars=1))
+          rejects('strong inconclusive verdict',lambda q:q['results'][4].update(strength='strong'))
+          rejects('failure with invented score',lambda q:q['results'][-1].update(aiLikelihood=50))
+          rejects('failure with invented verdict',lambda q:q['results'][-1].update(verdict='human'))
+          rejects('invalid token usage',lambda q:q['results'][0]['usage'].update(input=-1))
+          rejects('wrong success count',lambda q:q.update(validResponses=14))
+          try: m.validate_report('openai',report,cases)
+          except ValueError: passed.append('Gemini report cannot substitute for OpenAI')
+          else: raise AssertionError('Cross-provider substitution accepted')
+          actual=m.audit()
+          test('combined score never produced',lambda:check(actual['combined_score'] is None))
+          test('calibration not authorized',lambda:check(actual['calibration_authorized'] is False))
+          test('production release not authorized',lambda:check(actual['production_release_authorized'] is False))
+          if not (m.LAB/'reports/openai-development-pilot-v1.json').exists():
+              test('missing live OpenAI report explicitly blocked',lambda:check(actual['status']=='blocked_missing_openai_observations' and actual['openai'] is None and actual['openai_observed_records']==0))
+          result={'passed':len(passed),'tests':passed,'scope':'offline validation of actual recorded Gemini data and negative mutations; no generated OpenAI predictions','provider_calls':0}
+          pathlib.Path('readiness-out/validation.json').write_text(json.dumps(result,indent=2)+'\n')
+          print('GATE_TESTS '+json.dumps(result))
+          PY
+          python3 lab/detector/audit_provider_pilot.py --out readiness-out/readiness.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: provider-pilot-readiness
+          path: readiness-out/
+          if-no-files-found: error
+          retention-days: 30
