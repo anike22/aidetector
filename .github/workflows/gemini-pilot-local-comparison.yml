@@ -1,0 +1,73 @@
+name: Compare preserved website engines with Gemini pilot
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['.github/workflows/gemini-pilot-local-comparison.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparison:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Run exact pinned website engine against frozen pilot
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection
+          test "$(git hash-object lab/detector/fixtures/gemini-development-pilot.json)" = "a1ab9987fee9b7bd95946402c62b7129e5e24d1d"
+          mkdir -p lab-test
+          cat > lab-test/compare.ts <<'TS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {analyzeAdvancedText,DETECTOR_VERSION} from '../src/lib/detection/engine';
+          import {runAggressiveDetector} from '../src/lib/detection/aggressiveDetectorService';
+          let attempts=0;
+          globalThis.fetch=async()=>{attempts++;throw Error('External inference prohibited')};
+          assert.equal(DETECTOR_VERSION,'2.5.1');
+          const fixture=JSON.parse(readFileSync('lab/detector/fixtures/gemini-development-pilot.json','utf8'));
+          const gemini=JSON.parse(readFileSync('lab/detector/reports/gemini-development-pilot-v1.json','utf8'));
+          assert.equal(fixture.cases.length,14);
+          assert.equal(gemini.results.length,14);
+          const aiV=new Set(['likely-ai','mostly-ai-human-edited']);
+          const humanV=new Set(['likely-human','mostly-human-ai-assisted']);
+          const rows=[];
+          for(const c of fixture.cases){
+            const b=await analyzeAdvancedText(c.text);
+            const s=await runAggressiveDetector(c.text);
+            const g=gemini.results.find((x:any)=>x.id===c.id);
+            assert.ok(g);
+            for(const n of [b.overall.aiProbability,b.overall.humanProbability,b.overall.mixedProbability,s.ai,s.human])assert.ok(Number.isFinite(n)&&n>=0&&n<=100);
+            rows.push({id:c.id,label:c.label,group:c.group,balanced:{score:b.overall.aiProbability,verdict:b.overall.verdict,decision:aiV.has(b.overall.verdict)?'ai':humanV.has(b.overall.verdict)?'human':'abstain'},strict:{score:s.ai,risk:s.risk,decision:s.risk==='High'?'ai':s.risk==='Low'?'human':'abstain'},gemini:{score:g.ok?g.aiLikelihood:null,decision:!g.ok?'error':g.verdict==='ai'||g.verdict==='human'?g.verdict:'abstain'}});
+          }
+          assert.equal(attempts,0);
+          const byLabel:any={};
+          for(const label of ['human','ai','ai_refined','injection_challenge']){
+            const sub=rows.filter(r=>r.label===label);
+            byLabel[label]={n:sub.length};
+            for(const mode of ['balanced','strict','gemini'] as const){
+              byLabel[label][mode]=Object.fromEntries(['ai','human','abstain','error'].map(d=>[d,sub.filter(r=>r[mode].decision===d).length]));
+            }
+          }
+          const report={scope:'Small historical-public-domain and synthetic development pilot; dependent cases; no accuracy generalization',sourceCommit:'461e78d6009d3a5b1d0ff2b5c52221b85e112486',detectorVersion:DETECTOR_VERSION,networkAttempts:attempts,byLabel,rows};
+          writeFileSync('lab-test/comparison.json',JSON.stringify(report,null,2)+'\n');
+          console.log('PILOT_COMPARISON '+JSON.stringify(report));
+          TS
+          npm exec --yes --package=esbuild@0.25.0 -- esbuild lab-test/compare.ts --bundle --platform=node --format=esm --outfile=lab-test/compare.mjs
+          node lab-test/compare.mjs
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gemini-pilot-local-comparison
+          path: lab-test/comparison.json
+          retention-days: 30
+          if-no-files-found: error
