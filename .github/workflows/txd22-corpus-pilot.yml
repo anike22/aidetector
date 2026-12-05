@@ -1,0 +1,137 @@
+name: TXD-22 modern human and generator corpus pilot
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['.github/workflows/txd22-corpus-pilot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  collect:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: website-detector-cross-corpus-integrity
+          run-id: 47510264996
+          github-token: ${{ github.token }}
+          path: txd-input/eligible
+      - name: Retrieve public TXD-22 publisher file listing
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p txd-work txd-out
+          curl --fail --location --proto '=https' --max-time 90 --max-filesize 5000000 'https://data.mendeley.com/public-api/datasets/prcjcggtjf/files?folder_id=root&version=1' -o txd-work/listing.json
+      - name: Download publisher-declared CSV with checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, pathlib, urllib.parse, subprocess, hashlib, re
+          p=pathlib.Path('txd-work/listing.json')
+          raw=json.loads(p.read_text())
+          files=raw if isinstance(raw,list) else raw.get('files',raw.get('results',[]))
+          assert isinstance(files,list),'Unexpected publisher response shape'
+          csvs=[f for f in files if isinstance(f,dict) and str(f.get('filename','')).lower().endswith('.csv')]
+          assert len(csvs)==1,'Expected one publisher CSV; do not guess file'
+          f=csvs[0]; d=f.get('content_details') or {}
+          url=d.get('download_url')
+          assert isinstance(url,str),'Publisher did not return download URL'
+          parsed=urllib.parse.urlparse(url); host=parsed.hostname or ''
+          assert parsed.scheme=='https' and (host=='data.mendeley.com' or host.endswith('.mendeley.com') or host=='mendeley-files.s3.amazonaws.com' or host.endswith('.amazonaws.com') or host.endswith('.elsevier.com')),'Unexpected download host'
+          dest=pathlib.Path('txd-work/source.csv')
+          subprocess.run(['curl','--fail','--location','--proto','=https','--max-time','480','--max-filesize','700000000',url,'-o',str(dest)],check=True)
+          sha=hashlib.file_digest(dest.open('rb'),'sha256').hexdigest()
+          expected=d.get('sha256_hash')
+          if expected:
+              assert re.fullmatch('[a-fA-F0-9]{64}',expected) and sha==expected.lower(),'Publisher checksum mismatch'
+          meta={'doi':'10.17632/prcjcggtjf.1','publisher':'Mendeley Data','filename':f['filename'],'file_id':f.get('id'),'sha256':sha,'publisher_sha256':expected,'bytes':dest.stat().st_size,'license':'CC BY 4.0','citation':'Iqbal, M. S., & Kashem, M. A. (2026). TXD-22, version 1. Mendeley Data. https://doi.org/10.17632/prcjcggtjf.1'}
+          pathlib.Path('txd-out/source-metadata.json').write_text(json.dumps(meta,indent=2)+'\n')
+          print('TXD_SOURCE '+json.dumps(meta))
+          PY
+      - name: Select complete same-question human Claude Grok groups
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import csv,hashlib,json,collections,pathlib,unicodedata,re
+          out=pathlib.Path('txd-out')
+          oldp=list(pathlib.Path('txd-input/eligible').rglob('eligible-manifest.jsonl'))
+          assert len(oldp)==1
+          oldb=oldp[0].read_bytes()
+          assert hashlib.sha256(oldb).hexdigest()=='e2ab92e9240b96469d79685cf01d745e60b060accc8daa387719226e13da58c7'
+          old=[json.loads(l) for l in oldb.splitlines()]
+          assert len(old)==6585
+          def h(t):return hashlib.sha256(t.encode()).hexdigest()
+          def norm(t):return ' '.join(unicodedata.normalize('NFKC',t).casefold().split())
+          def rank(t):return h('txd22-pilot-v1|'+t)
+          def split(g):
+              x=int(rank('group|'+g)[:8],16)/2**32
+              return 'development' if x<.5 else 'calibration' if x<.75 else 'reserved_evaluation'
+          # Explicit publisher-class synonyms, never fuzzy label inference.
+          names={'human':'human','human written':'human','human text':'human','human generated':'human','human authored':'human','human written text':'human','claude':'claude','claude ai':'claude','grok':'grok','grok ai':'grok'}
+          def tag(s):return ' '.join(re.sub(r'[^a-z0-9]+',' ',s.casefold()).split())
+          labels=collections.Counter();groups=collections.defaultdict(dict)
+          rows=0
+          csv.field_size_limit(10000000)
+          with open('txd-work/source.csv',encoding='utf-8-sig',newline='') as f:
+              reader=csv.DictReader(f)
+              cols={x.strip().casefold():x for x in reader.fieldnames or []}
+              assert {'question','answer','source'}.issubset(cols),'Unexpected dataset columns'
+              for i,r in enumerate(reader):
+                  rows+=1
+                  source=r[cols['source']].strip()
+                  labels[source]+=1
+                  m=names.get(tag(source))
+                  if not m:continue
+                  q=r[cols['question']]; t=r[cols['answer']]
+                  n=len(t.split())
+                  if not q.strip() or not 80<=n<=1200:continue
+                  g=h(norm(q))
+                  rec={'id':h('txd22|'+str(i)),'row_index':i,'group':g,'split':split(g),'label':'human' if m=='human' else 'ai','generator':None if m=='human' else m,'publisher_source_label':source,'language':'en','words':n,'sha256':h(t),'normalized_sha256':h(norm(t)),'question_sha256':h(q),'source':'TXD-22 v1','provenance':'publisher label, no independent participant or generator authentication'}
+                  prior=groups[g].get(m)
+                  if prior is None or rank(rec['id'])<rank(prior['id']):groups[g][m]=rec
+          print('TXD_LABEL_COUNTS '+json.dumps(dict(labels),sort_keys=True))
+          quotas={'development':200,'calibration':100,'reserved_evaluation':100}
+          seen={r['normalized_sha256'] for r in old};selected=[];short=[]
+          eligible=collections.Counter()
+          for s,q in quotas.items():
+              pool=[(g,c) for g,c in groups.items() if split(g)==s and set(c)=={'human','claude','grok'}]
+              eligible[s]=len(pool)
+              chosen=0
+              for g,c in sorted(pool,key=lambda x:rank('order|'+x[0])):
+                  if chosen>=q:break
+                  trip=[c[x] for x in ('human','claude','grok')]
+                  ns={x['normalized_sha256'] for x in trip}
+                  if len(ns)!=3 or ns&seen:continue
+                  seen.update(ns);selected+=trip;chosen+=1
+              if chosen<q:short.append({'split':s,'target_groups':q,'selected_groups':chosen})
+          assert len({r['id'] for r in selected})==len(selected)
+          assert len({r['normalized_sha256'] for r in selected})==len(selected)
+          p=out/'txd22-manifest.jsonl'
+          p.write_text(''.join(json.dumps(r,sort_keys=True)+'\n' for r in selected))
+          report={'source':json.loads((out/'source-metadata.json').read_text()),'rows_examined':rows,'publisher_labels':dict(labels),'target_records':1200,'selected_records':len(selected),'question_groups':len({r['group'] for r in selected}),'eligible_complete_groups':dict(eligible),'counts_by_split_label_generator':{'|'.join(k):v for k,v in collections.Counter((r['split'],r['label'],r['generator'] or 'human') for r in selected).items()},'shortages':short,'manifest_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'prior_eligible_manifest_sha256':hashlib.sha256(oldb).hexdigest(),'status':'candidate_only_pending_cross_corpus_near_duplicate_audit','limitations':['Publication reports consented human responses; actual author identities and independent generation provenance cannot be authenticated.','Only Question, Answer and Source columns are expected; participant identity split cannot be guaranteed.','Prompt groups are partition-disjoint; author-level and semantic leakage remain unresolved.','Claude and Grok labels are provider families, not confirmed model snapshots; publisher says generated Jan-Mar 2025.','Cross-corpus exact normalized fingerprint rejection only; near-duplicate audit still required.','No source text uploaded to GitHub or external AI providers. No accuracy scores.']}
+          (out/'summary.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+          print('TXD_PILOT '+json.dumps(report,sort_keys=True))
+          if short or len(selected)!=1200:raise RuntimeError('Collection quota not reached; inspect actual counts')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: txd22-pilot-metadata
+          path: txd-out/
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Remove raw source
+        if: always()
+        run: rm -rf txd-work
+      - name: Confirm original production source unchanged
+        if: always()
+        run: git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
