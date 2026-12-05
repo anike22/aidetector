@@ -41,9 +41,9 @@ jobs:
           assert baseline['source_commit']=='461e78d6009d3a5b1d0ff2b5c52221b85e112486'
           rows=[json.loads(l) for l in p.read_text().splitlines()]
           assert len(rows)==3294 and len({r['id'] for r in rows})==3294
-          assert all(r['label'] in ('human','ai','ai_refined') for r in rows)
-          clean=[r for r in rows if r['label']!='ai_refined']
-          refined=[r for r in rows if r['label']=='ai_refined']
+          assert all(r['label'] in ('human','ai','model_refined_ai') for r in rows)
+          clean=[r for r in rows if r['label']!='model_refined_ai']
+          refined=[r for r in rows if r['label']=='model_refined_ai']
           h=[r for r in clean if r['label']=='human']; a=[r for r in clean if r['label']=='ai']
           assert len(h)==len(a)==1498 and len(refined)==298
           modes=('balanced','strict')
@@ -83,7 +83,7 @@ jobs:
                   hh=[r for r in h if r['language']==lang];aa=[r for r in a if r['language']==lang]
                   strata[lang]={'human':len(hh),'ai':len(aa),'fp':sum(r[m]['score']>=t for r in hh),'tp':sum(r[m]['score']>=t for r in aa),'fpr':div(sum(r[m]['score']>=t for r in hh),len(hh)),'recall':div(sum(r[m]['score']>=t for r in aa),len(aa))}
               report['stratified_at_one_percent'][m]={'threshold':t,'by_language':strata}
-          for label in ('human','ai','ai_refined'):
+          for label in ('human','ai','model_refined_ai'):
               subset=[r for r in rows if r['label']==label]
               c=collections.Counter((r['balanced']['decision'],r['strict']['decision']) for r in subset)
               report['native_disagreement'][label]={'n':len(subset),'counts':{'|'.join(k):v for k,v in sorted(c.items())},'both_ai':c['ai','ai'],'either_ai':sum(v for k,v in c.items() if 'ai' in k),'opposite_decisions':c['ai','human']+c['human','ai']}
