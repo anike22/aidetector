@@ -1,0 +1,114 @@
+name: Website detector benchmark corpus pilot
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['.github/workflows/website-detector-benchmark-corpus.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  corpus:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Retrieve publisher's labeled clean RAID partition
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p .corpus-work .corpus-out
+          curl --fail --location --retry 2 --connect-timeout 20 --max-time 420 --max-filesize 1800000000 https://dataset.raid-bench.xyz/train_none.csv -o .corpus-work/train_none.csv
+          sha256sum .corpus-work/train_none.csv | awk '{print $1}' > .corpus-out/source-sha256.txt
+      - name: Prepare deterministic paired metadata manifest (no raw text output)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import csv, hashlib, json, re, collections, pathlib, unicodedata
+          source=pathlib.Path('.corpus-work/train_none.csv')
+          out=pathlib.Path('.corpus-out')
+          csv.field_size_limit(10000000)
+          domains={'abstracts','books','news','wiki'}
+          models={'chatgpt','gpt4','gpt3','gpt2','llama-chat','mistral','mistral-chat','mpt','mpt-chat','cohere','cohere-chat'}
+          seed='aidetector-raidsource-pilot-v1-20261205'
+          def h(s): return hashlib.sha256(s.encode('utf-8')).hexdigest()
+          def rank(s): return h(seed+'|'+s)
+          def normalize(t): return ' '.join(unicodedata.normalize('NFKC',t).casefold().split())
+          def split(group):
+              x=int(rank('group|'+group)[:8],16)/2**32
+              return 'development' if x<.5 else 'calibration' if x<.75 else 'reserved_evaluation'
+          groups={}
+          rows_read=0
+          with source.open(encoding='utf-8',newline='') as f:
+              reader=csv.DictReader(f)
+              required={'id','source_id','model','attack','domain','generation'}
+              if not required.issubset(reader.fieldnames or []): raise RuntimeError('Unexpected publisher dataset schema')
+              for r in reader:
+                  rows_read+=1
+                  domain=(r['domain'] or '').strip().lower()
+                  model=(r['model'] or '').strip().lower()
+                  attack=(r['attack'] or '').strip().lower()
+                  if domain not in domains or model not in models|{'human'} or attack not in {'','none','no_attack','no attack','nan'}: continue
+                  text=r['generation'] or ''
+                  n=len(text.split())
+                  if not 80<=n<=1200: continue
+                  rid=(r['id'] or '').strip()
+                  group=(r['source_id'] or '').strip()
+                  if model=='human': group=rid
+                  if not rid or not group or group.lower() in {'nan','none'}: continue
+                  rec={'id':rid,'group':group,'domain':domain,'model':model,'label':'human' if model=='human' else 'ai','attack':'none','decoding':r.get('decoding',''),'repetition_penalty':r.get('repetition_penalty',''),'words':n,'sha256':h(text),'normalized_sha256':h(normalize(text))}
+                  key=(domain,group)
+                  candidates=groups.setdefault(key,{})
+                  prior=candidates.get(model)
+                  if prior is None or rank(rid)<rank(prior['id']): candidates[model]=rec
+          eligible=collections.Counter()
+          selected=[]; seen=set(); selected_groups=set(); model_counts=collections.Counter()
+          quotas={'development':150,'calibration':75,'reserved_evaluation':75}
+          shortages=[]
+          for d in sorted(domains):
+              for s,quota in quotas.items():
+                  pool=[(g,c) for (domain,g),c in groups.items() if domain==d and split(g)==s and 'human' in c and any(m in c for m in models)]
+                  eligible[d+'|'+s]=len(pool)
+                  chosen=0
+                  for g,c in sorted(pool,key=lambda x:rank('order|'+x[0])):
+                      if chosen>=quota: break
+                      human=c['human']
+                      if g in selected_groups or human['normalized_sha256'] in seen: continue
+                      candidates=[v for m,v in c.items() if m in models and v['normalized_sha256'] not in seen and v['normalized_sha256']!=human['normalized_sha256']]
+                      if not candidates: continue
+                      ai=min(candidates,key=lambda x:(model_counts[(s,x['model'])],rank(x['id'])))
+                      selected_groups.add(g)
+                      for r in (human,ai):
+                          seen.add(r['normalized_sha256'])
+                          selected.append({**r,'split':s,'language':'en','source':'RAID labeled train_none','provenance':'publisher label; not independently re-annotated'})
+                      model_counts[(s,ai['model'])]+=1
+                      chosen+=1
+                  if chosen<quota: shortages.append({'domain':d,'split':s,'target_pairs':quota,'actual_pairs':chosen})
+          # Only publish metadata, not dataset passages, prompts, titles or source text.
+          assert len({r['id'] for r in selected})==len(selected)
+          assert len({r['normalized_sha256'] for r in selected})==len(selected)
+          group_splits=collections.defaultdict(set)
+          for r in selected: group_splits[r['group']].add(r['split'])
+          assert all(len(x)==1 for x in group_splits.values())
+          counts=collections.Counter((r['split'],r['label']) for r in selected)
+          manifest=out/'corpus-manifest.jsonl'
+          manifest.write_text(''.join(json.dumps(r,sort_keys=True,ensure_ascii=False)+'\n' for r in selected),encoding='utf-8')
+          report={'source_url':'https://dataset.raid-bench.xyz/train_none.csv','source_sha256':(out/'source-sha256.txt').read_text().strip(),'citation':'https://aclanthology.org/2024.acl-long.674/','dataset_card':'https://huggingface.co/datasets/liamdugan/raid','dataset_card_license':'MIT; underlying source rights require separate review before redistribution or provider submission','rows_read':rows_read,'eligible_pairs_by_domain_split':dict(eligible),'sample_count':len(selected),'group_count':len(group_splits),'counts_by_split_label':{'|'.join(k):v for k,v in counts.items()},'models_by_split':{'|'.join(k):v for k,v in model_counts.items()},'domains':sorted(domains),'shortages':shortages,'manifest_sha256':hashlib.sha256(manifest.read_bytes()).hexdigest(),'limitations':['This is a public labeled RAID training partition re-split locally, NOT official RAID test or a private blind set.','Training overlap with existing model packages cannot be excluded because their original training corpus is missing.','No near-duplicate similarity check yet; exact normalized-text duplicates rejected.','No current Gemini, Claude, Grok, DeepSeek or humanization panels in this clean pilot.','No customer text, no provider calls, no accuracy measurement.']}
+          (out/'summary.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+          print(json.dumps(report,indent=2,sort_keys=True))
+          if shortages or len(selected)!=2400: raise RuntimeError('Pilot target incomplete: inspect actual counts; do not claim completion.')
+          PY
+      - name: Upload metadata only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-detector-raid-pilot-metadata
+          path: .corpus-out/
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Remove raw source
+        if: always()
+        run: rm -rf .corpus-work
