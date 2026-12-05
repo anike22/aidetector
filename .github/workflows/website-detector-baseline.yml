@@ -1,0 +1,138 @@
+name: Isolated website detector baseline
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['.github/workflows/website-detector-baseline.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  snapshot-and-smoke:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify pinned engine and create restorable source archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          BASE=461e78d6009d3a5b1d0ff2b5c52221b85e112486
+          mkdir -p .baseline-check/out
+          cat > .baseline-check/expected.txt <<'EOF'
+          09711fc05503477fdf89719b0838253adb27a2cc engine.ts
+          23a698ace661ad479cec6372fe33b7209b48fd9b types.ts
+          1dba3c5b9e24a001b7b783d1ac3958d65f94d6ee languageLayer.ts
+          be4390fafe77412ffeb859f4b8071bab024695a9 linguisticLayer.ts
+          b9698148c0ea1d58f0c5d110af6ab7d7e2d4e271 statisticalLayer.ts
+          726f795bb5f7e12a4ab36767e7802b2523092751 ensemble.ts
+          870d5cd768291367a55436a092a2958db02ec8c5 calibration.ts
+          a2a0723ab0e6d6da075d75d974a45307457b072e classifier.ts
+          532a08f55e238f5f29ba103513771f2fecc2a4f3 spanishCalibration.ts
+          f81fab86400c0700406836b3e528d00912a5cf7c arabicCalibration.ts
+          0f2aef69913cd23ce170c16284b9a1c62b8bacf6 medoAggressiveRisk.ts
+          1347f03314f2a2e7e2d10ecb5feb737ff369b262 aggressiveDetectorService.ts
+          8a6a50407572f2b557bc3de9f527835835e68b24 balancedDetectorService.ts
+          380d10909675873c71178d471afb32c71ad59626 detectorApi.ts
+          ab0ed6ac328b2e4b9efb74875337c7dafcd2b502 layers/documentPreprocessing.ts
+          f0813141ee478ac57a17c727e34d953d503a4538 layers/passageSegmentation.ts
+          ff4bff7cf87317b24d762ccc03c22c77b41dc6f6 layers/semanticConsistency.ts
+          6e917bf3d9791e97071cd06b3edbbaa96068ead6 layers/humanEditDetection.ts
+          1b31dd5e84391c7a61615a0f1a40af5382e90679 layers/documentConsistency.ts
+          342a717288d3612c20ef0fafb5b3df71f95dc360 models/authorship_classifier_v1.json
+          0fe570af5fde0e6d9007122aa33fcf6774f4e19c models/authorship_classifier_v2.json
+          EOF
+          files=()
+          while read -r expected relative; do
+            path="src/lib/detection/$relative"
+            test "$(git rev-parse "$BASE:$path")" = "$expected"
+            test "$(git hash-object "$path")" = "$expected"
+            printf '%s  %s\n' "$expected" "$path"
+            files+=("$path")
+          done < .baseline-check/expected.txt | tee .baseline-check/out/git-blobs.txt
+          # Reconstruct array in parent shell; pipeline loop runs in a subshell.
+          mapfile -t files < <(awk '{print "src/lib/detection/" $2}' .baseline-check/expected.txt)
+          test "${#files[@]}" -eq 21
+          git diff --exit-code "$BASE" -- "${files[@]}"
+          git archive --format=zip --output=.baseline-check/out/website-engine-source.zip "$BASE" "${files[@]}"
+          sha256sum .baseline-check/out/website-engine-source.zip > .baseline-check/out/archive.sha256
+          echo "$BASE" > .baseline-check/out/source-commit.txt
+          python3 - <<'PY'
+          import hashlib, zipfile
+          from pathlib import Path
+          expected = dict((line.split()[1],line.split()[0]) for line in Path('.baseline-check/expected.txt').read_text().splitlines())
+          with zipfile.ZipFile('.baseline-check/out/website-engine-source.zip') as z:
+              for rel, sha in expected.items():
+                  b=z.read('src/lib/detection/'+rel)
+                  assert hashlib.sha1(b'blob '+str(len(b)).encode()+b'\0'+b).hexdigest()==sha, rel
+          print('Verified archive contains all 21 exact source/model blobs')
+          PY
+      - name: Upload immutable source snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-detector-source-461e78d
+          path: .baseline-check/out/
+          retention-days: 30
+          if-no-files-found: error
+      - name: Compile and exercise exact website engine without network
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > .baseline-check/smoke.ts <<'EOF'
+          import assert from 'node:assert/strict';
+          import { writeFileSync } from 'node:fs';
+          import { analyzeAdvancedText, DETECTOR_VERSION } from '../src/lib/detection/engine';
+          import { runAggressiveDetector } from '../src/lib/detection/aggressiveDetectorService';
+          import { analyzeAIRisk } from '../src/lib/detection/medoAggressiveRisk';
+          let networkAttempts=0;
+          globalThis.fetch=async()=>{networkAttempts++;throw new Error('Network prohibited in offline baseline');};
+          assert.equal(DETECTOR_VERSION,'2.5.1');
+          const cases=[
+            {id:'short',text:'The kettle is warm.'},
+            {id:'english-1',text:'The library opens at nine on weekdays. Visitors can return books at the front desk, ask about the catalogue, or use the reading room. On Tuesdays the staff move the chairs before the evening class. The class ends at seven, so the entrance stays open a little longer. Notices about repairs are posted on the door. Members can also call the desk to reserve a seat.'},
+            {id:'english-2',text:'The following overview describes several considerations for maintaining a garden. First, consider the availability of water and the amount of sunlight. Furthermore, assess the condition of the soil and select appropriate plants. It is important to note that local weather can influence the timing of these tasks. In conclusion, a consistent maintenance schedule can support healthy plant growth.'},
+            {id:'spanish',text:'La biblioteca abre a las nueve durante la semana. Los visitantes pueden devolver libros en el mostrador y consultar el catálogo. El martes se colocan las sillas en la sala para una clase por la tarde. Los avisos de mantenimiento se publican en la entrada.'},
+            {id:'arabic',text:'تفتح المكتبة أبوابها في الساعة التاسعة خلال أيام الأسبوع. يستطيع الزوار إعادة الكتب إلى مكتب الاستقبال والبحث في الفهرس. وفي يوم الثلاثاء يتم ترتيب المقاعد استعدادا للدرس المسائي. تعلق الإعلانات الخاصة بأعمال الصيانة عند المدخل.'}
+          ];
+          const rows=[];
+          for(const {id,text} of cases){
+            const a=await analyzeAdvancedText(text);
+            const b=await analyzeAdvancedText(text);
+            const s=await runAggressiveDetector(text);
+            const raw=analyzeAIRisk(text);
+            assert.deepEqual(a.overall,b.overall,id+' balanced repeatability');
+            assert.deepEqual(a.sentences,b.sentences,id+' sentence repeatability');
+            assert.deepEqual(a.paragraphs,b.paragraphs,id+' paragraph repeatability');
+            assert.deepEqual(s,await runAggressiveDetector(text),id+' strict repeatability');
+            assert.equal(s.ai,raw.aiScore,id+' original MeDo equivalence');
+            assert.equal(s.human,raw.humanScore);
+            assert.equal(s.risk,raw.riskLevel);
+            for(const n of [a.overall.aiProbability,a.overall.humanProbability,a.overall.mixedProbability,a.overall.confidence,s.ai,s.human]) assert.ok(Number.isFinite(n)&&n>=0&&n<=100,id+' finite score');
+            assert.ok(Math.abs(a.overall.aiProbability+a.overall.humanProbability+a.overall.mixedProbability-100)<=2,id+' balanced sum');
+            assert.equal(s.ai+s.human,100);
+            rows.push({id,wordCount:a.textSufficiency.wordCount,language:a.metadata.languageCode,balanced:a.overall,strict:{ai:s.ai,human:s.human,risk:s.risk},sentences:a.sentences.length,paragraphs:a.paragraphs.length});
+          }
+          assert.equal(networkAttempts,0);
+          const report={scope:'Offline smoke checks only; synthetic probes are not independently labelled accuracy data.',sourceCommit:'461e78d6009d3a5b1d0ff2b5c52221b85e112486',detectorVersion:DETECTOR_VERSION,node:process.version,networkAttempts,rows};
+          writeFileSync('.baseline-check/out/smoke-report.json',JSON.stringify(report,null,2)+'\n');
+          console.log(JSON.stringify(report,null,2));
+          EOF
+          npm exec --yes --package=esbuild@0.25.0 -- esbuild .baseline-check/smoke.ts --bundle --platform=node --format=esm --outfile=.baseline-check/smoke.mjs
+          node .baseline-check/smoke.mjs
+          git diff --exit-code -- src/lib/detection
+      - name: Upload reproducible smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-detector-smoke-evidence
+          path: |
+            .baseline-check/smoke.ts
+            .baseline-check/out/smoke-report.json
+          retention-days: 30
+          if-no-files-found: warn
