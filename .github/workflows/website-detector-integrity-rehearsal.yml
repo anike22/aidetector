@@ -1,0 +1,185 @@
+name: Website detector cross-corpus integrity and baseline rehearsal
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['.github/workflows/website-detector-integrity-rehearsal.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: website-detector-diversity-metadata
+          run-id: 47504696715
+          github-token: ${{ github.token }}
+          path: audit-input/historical
+      - uses: actions/download-artifact@v4
+        with:
+          name: website-detector-modern-metadata
+          run-id: 47505336209
+          github-token: ${{ github.token }}
+          path: audit-input/modern
+      - name: Retrieve and verify pinned public datasets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p audit-work audit-out
+          python3 -m pip install --quiet ijson==3.4.0
+          curl --fail --location --retry 2 --max-time 600 --max-filesize 1800000000 https://dataset.raid-bench.xyz/train_none.csv -o audit-work/train_none.csv
+          curl --fail --location --retry 2 --max-time 600 --max-filesize 700000000 https://dataset.raid-bench.xyz/extra_none.csv -o audit-work/extra_none.csv
+          curl --fail --location --retry 2 --max-time 600 --max-filesize 2500000000 'https://huggingface.co/datasets/WUJUNCHAO/DetectRL-X/resolve/ccc9a0a74793dd3448e0da1650b430f5df1b0402/Ternary/trinary_decoder_paraphrasing_open.json' -o audit-work/modern.json
+          printf '%s\n' \
+            'c5467bca6fc7f5c728c676450c7f84ce401df6c6ccc6d82c47e3b5f3c6d6fce4  audit-work/train_none.csv' \
+            '5bdf82a6ed1e8eb071d4573d8e39d327332cab1dc30ed62e27a832dc6b522c8f  audit-work/extra_none.csv' \
+            '1d605500fb0f22241b5bcf6fbfd4fc58491f5eb9d3e164f192f285ab24989b89  audit-work/modern.json' | sha256sum --check
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection
+      - name: Audit all source records and prepare development-only rehearsal
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import collections,csv,hashlib,ijson,json,math,pathlib,re,unicodedata
+          out=pathlib.Path('audit-out')
+          def h(t): return hashlib.sha256(t.encode()).hexdigest()
+          def load(root,name,sha,count):
+              ps=list(pathlib.Path(root).rglob(name)); assert len(ps)==1,name
+              b=ps[0].read_bytes(); assert hashlib.sha256(b).hexdigest()==sha,name
+              rows=[json.loads(l) for l in b.splitlines()]; assert len(rows)==count
+              return rows
+          historical=load('audit-input/historical','historical-combined-manifest.jsonl','d8dddfe53b5c2a1c53379fb7189b27c06e8e4ab6f0749c3d79898455a271d5c7',4800)
+          modern=load('audit-input/modern','modern-panel.jsonl','0bced36aeca67ed0af188f96dc822b2f27ecb5cdc04576d771884ee884ee1da5',1800)
+          rows=[dict(r,panel='historical') for r in historical]+[dict(r,panel='modern') for r in modern]
+          byid={r['id']:r for r in rows}; assert len(byid)==6600
+          assert len({r['normalized_sha256'] for r in rows})==6600
+          texts={}
+          csv.field_size_limit(10000000)
+          for file in ['train_none.csv','extra_none.csv']:
+              with open('audit-work/'+file,encoding='utf-8',newline='') as f:
+                  for r in csv.DictReader(f):
+                      rid=r['id'].strip()
+                      if rid in byid and byid[rid]['panel']=='historical':
+                          t=r['generation']; assert h(t)==byid[rid]['sha256']; assert rid not in texts
+                          texts[rid]=t
+          field={'human':'human_written_text','ai':'llm_generated_text','model_refined_ai':'llm_refined_text'}
+          modern_idx=collections.defaultdict(list)
+          for r in modern: modern_idx[r['row_index']].append(r)
+          with open('audit-work/modern.json','rb') as f:
+              for i,r in enumerate(ijson.items(f,'item')):
+                  for record in modern_idx.get(i,[]):
+                      t=r[field[record['label']]]; assert h(t)==record['sha256']; assert record['id'] not in texts
+                      texts[record['id']]=t
+          assert len(texts)==6600
+          def group(r): return (r['panel'],r['group'])
+          def shingle(t):
+              w=re.findall(r'\w+',unicodedata.normalize('NFKC',t).casefold(),flags=re.UNICODE)
+              return {hashlib.blake2b(' '.join(w[i:i+5]).encode(),digest_size=16).digest() for i in range(len(w)-4)}
+          sets={rid:shingle(t) for rid,t in texts.items()}
+          # Cross-split comparisons, plus all cross-dataset matches even within
+          # a split. Same-source versions intentionally belong together.
+          idx=collections.defaultdict(list); threshold=.8
+          conflicts=[]; excluded=set(); checks=0
+          for r in rows:
+              rid=r['id']; s=sets[rid]
+              if not s: excluded.add(group(r)); continue
+              prefix=sorted(s)[:len(s)-math.ceil(threshold*len(s))+1]
+              cand=set()
+              for token in prefix: cand.update(idx[token])
+              for oid in sorted(cand):
+                  o=byid[oid]
+                  if group(r)==group(o): continue
+                  if r['panel']==o['panel'] and r['split']==o['split']: continue
+                  q=sets[oid]
+                  if min(len(s),len(q))<threshold*max(len(s),len(q)): continue
+                  checks+=1
+                  j=len(s&q)/len(s|q)
+                  if j>=threshold:
+                      conflicts.append({'id_a':oid,'id_b':rid,'panel_a':o['panel'],'panel_b':r['panel'],'split_a':o['split'],'split_b':r['split'],'jaccard':round(j,6)})
+                      # Quarantine both groups for cross-split conflict. Preserve
+                      # frozen manifests, but mark groups ineligible for metrics.
+                      excluded.update((group(r),group(o)))
+              for token in prefix: idx[token].append(rid)
+          eligible=[r for r in rows if group(r) not in excluded]
+          p=out/'eligible-manifest.jsonl'
+          p.write_text(''.join(json.dumps(r,sort_keys=True,ensure_ascii=False)+'\n' for r in eligible))
+          (out/'conflicts.json').write_text(json.dumps(conflicts,indent=2)+'\n')
+          # Select 2 per available language/panel/label/generator stratum from
+          # development only. No model or label supplied to detector function.
+          strata=collections.defaultdict(list)
+          for r in eligible:
+              if r['split']=='development':
+                  k=(r['panel'],r['language'],r['label'],r.get('generator') or r.get('model') or 'human')
+                  strata[k].append(r)
+          rehearsal=[]
+          for k,rs in sorted(strata.items()):
+              rehearsal+=sorted(rs,key=lambda r:h('rehearsal-v1|'+r['id']))[:2]
+          with open('audit-work/rehearsal.jsonl','w',encoding='utf-8') as f:
+              for r in rehearsal: f.write(json.dumps({'id':r['id'],'text':texts[r['id']],'panel':r['panel'],'language':r['language'],'label':r['label']},ensure_ascii=False)+'\n')
+          report={'input_records':len(rows),'text_hashes_verified':len(texts),'eligible_records':len(eligible),'eligible_source_groups':len({group(r) for r in eligible}),'quarantined_records':len(rows)-len(eligible),'quarantined_groups':len(excluded),'lexical_conflicts':len(conflicts),'exact_candidate_comparisons':checks,'jaccard_threshold':threshold,'word_shingle_size':5,'eligible_manifest_sha256':hashlib.sha256(p.read_bytes()).hexdigest(),'rehearsal_records':len(rehearsal),'rehearsal_partition':'development only','counts_by_panel_split_label':{'|'.join(k):v for k,v in collections.Counter((r['panel'],r['split'],r['label']) for r in eligible).items()},'limits':['No semantic duplicate or historical training-overlap guarantee.','Public source labels, not private blind data.','Mixed derived challenges excluded from this audit and rehearsal.','No raw text exported. No external model calls.']}
+          (out/'integrity-summary.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+          print('INTEGRITY_AUDIT '+json.dumps(report,sort_keys=True))
+          PY
+      - name: Upload verified corpus eligibility metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-detector-cross-corpus-integrity
+          path: audit-out/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Rehearse offline baseline runner on development samples
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > audit-work/runner.ts <<'TS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {analyzeAdvancedText,DETECTOR_VERSION} from '../src/lib/detection/engine';
+          import {runAggressiveDetector} from '../src/lib/detection/aggressiveDetectorService';
+          let networkAttempts=0;
+          globalThis.fetch=async()=>{networkAttempts++;throw new Error('Offline rehearsal');};
+          assert.equal(DETECTOR_VERSION,'2.5.1');
+          const inputs=readFileSync('audit-work/rehearsal.jsonl','utf8').trim().split('\n').map(l=>JSON.parse(l));
+          const counts:Record<string,number>={};let errors=0;
+          for(const r of inputs){
+            try{
+              const b=await analyzeAdvancedText(r.text);
+              const s=await runAggressiveDetector(r.text);
+              for(const n of [b.overall.aiProbability,b.overall.humanProbability,b.overall.mixedProbability,b.overall.confidence,s.ai,s.human]) assert.ok(Number.isFinite(n)&&n>=0&&n<=100);
+              assert.ok(Math.abs(b.overall.aiProbability+b.overall.humanProbability+b.overall.mixedProbability-100)<=2);
+              assert.equal(s.ai+s.human,100);
+              const k=r.panel+'|'+r.language;
+              counts[k]=(counts[k]||0)+1;
+            }catch{errors++;}
+          }
+          assert.equal(networkAttempts,0);
+          const report={sourceCommit:'461e78d6009d3a5b1d0ff2b5c52221b85e112486',detectorVersion:DETECTOR_VERSION,scope:'development-only runner functionality, not accuracy',inputs:inputs.length,completed:inputs.length-errors,errors,networkAttempts,counts};
+          writeFileSync('audit-out/rehearsal-summary.json',JSON.stringify(report,null,2)+'\n');
+          console.log('REHEARSAL '+JSON.stringify(report));
+          assert.equal(errors,0);
+          TS
+          npm exec --yes --package=esbuild@0.25.0 -- esbuild audit-work/runner.ts --bundle --platform=node --format=esm --outfile=audit-work/runner.mjs
+          node audit-work/runner.mjs
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection
+      - name: Upload rehearsal report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-detector-integrity-rehearsal
+          path: audit-out/rehearsal-summary.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Remove raw source and working input
+        if: always()
+        run: rm -rf audit-work
