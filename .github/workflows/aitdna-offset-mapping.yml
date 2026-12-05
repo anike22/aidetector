@@ -1,0 +1,241 @@
+name: Laboratory original-text sentence offset mapping verification
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['.github/workflows/aitdna-offset-mapping.yml','lab/detector/sentenceOffsetMapping.ts']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - uses: actions/download-artifact@v4
+        with:
+          name: aitdna-candidate-metadata
+          run-id: 47514480994
+          github-token: ${{ github.token }}
+          path: collaboration-input
+      - name: Verify pinned sources and retrieve document representation
+        run: |
+          set -euo pipefail
+          mkdir -p collaboration-work collaboration-out
+          python3 -m pip install --quiet --only-binary=:all: pyarrow==20.0.0
+          base=https://huggingface.co/datasets/UKPLab/AITDNA/resolve/dd53b4300d97f103815e057db0cf679fa1457502
+          for subset in span document; do
+            curl --fail --location --retry 2 --proto '=https' --max-time 180 --max-filesize 30000000 "$base/$subset/test-00000-of-00001.parquet" -o "collaboration-work/$subset.parquet"
+          done
+          echo '4750893d366e51d013ec56445a1de6aa71383c7afcb74f7349de97afce8ce2fb  collaboration-work/span.parquet' | sha256sum --check
+          echo '84be41ef20ed7a13cb9fc0835948b8da2bee67921d39c5894b9fdc524d6d9072  collaboration-work/document.parquet' | sha256sum --check
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
+      - name: Align full documents with frozen span metadata
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import collections, hashlib, json, pathlib, re
+          import pyarrow.parquet as pq
+          work=pathlib.Path('collaboration-work');out=pathlib.Path('collaboration-out')
+          def sha(p):return hashlib.file_digest(p.open('rb'),'sha256').hexdigest()
+          def h(t):return hashlib.sha256(t.encode()).hexdigest()
+          def u16(t):return len(t.encode('utf-16-le'))//2
+          def normalize(t):return ' '.join(t.split())
+          paths=list(pathlib.Path('collaboration-input').rglob('candidate-manifest.jsonl'))
+          assert len(paths)==1
+          assert sha(paths[0])=='5f1abe871dea888f6fa0dcde06fdee4573542ffec0e0b90351233d19cbb901e9'
+          candidates=[json.loads(l) for l in paths[0].read_text().splitlines()]
+          assert len(candidates)==358
+          sp=pq.read_table(work/'span.parquet',columns=['data','metadata']).to_pylist()
+          doc=pq.read_table(work/'document.parquet',columns=['data','metadata']).to_pylist()
+          assert len(sp)==len(doc)==362
+          # Match by full metadata and full text, not by assuming the publisher
+          # uses the same row order across representations. No author/query
+          # fields leave this runner. Whitespace-only differences are recorded
+          # separately, not silently accepted for exact-offset evaluation.
+          index=collections.defaultdict(list); normindex=collections.defaultdict(list)
+          for j,r in enumerate(doc):
+              assert isinstance(r['metadata'],dict)
+              d=r['data']
+              assert isinstance(d,list) and len(d)==1 and isinstance(d[0].get('text'),str),'Unexpected document schema'
+              text=d[0]['text']; key=json.dumps(r['metadata'],sort_keys=True)
+              index[(key,h(text))].append(j)
+              normindex[(key,h(normalize(text)))].append(j)
+          exact=[];counts=collections.Counter();matched=set();mismatches=[]
+          for r in candidates:
+              i=r['row_index']; s=sp[i]
+              text=''.join(p['text'] for p in s['data'])
+              assert h(text)==r['sha256'] and u16(text)==r['utf16_chars']
+              assert h('aitdna-participant-v1|'+s['metadata']['author'])==r['group']
+              key=json.dumps(s['metadata'],sort_keys=True)
+              hits=index[(key,r['sha256'])]
+              if len(hits)==1 and hits[0] not in matched:
+                  j=hits[0];matched.add(j)
+                  assert doc[j]['data'][0]['text']==text
+                  assert r['spans'][0]['start']==0 and r['spans'][-1]['end']==u16(text)
+                  assert all(a['end']==b['start'] for a,b in zip(r['spans'],r['spans'][1:]))
+                  assert all(x['end']>x['start'] and x['origin'] in ('human','ai') for x in r['spans'])
+                  counts['exact']+=1
+                  exact.append((r,text))
+              else:
+                  nh=normindex[(key,h(normalize(text)))]
+                  status='whitespace_only_match' if len(nh)==1 and not hits else 'missing_or_ambiguous_exact_match'
+                  counts[status]+=1
+                  mismatches.append({'id':r['id'],'split':r['split'],'status':status})
+          # Development cases only. Other partition text is never sent to
+          # the detector. Keep withheld rows in the frozen manifest.
+          dev=[(r,t) for r,t in exact if r['split']=='development']
+          assert len(dev)>0
+          with (work/'dev.jsonl').open('w',encoding='utf-8') as f:
+              for r,t in dev:
+                  f.write(json.dumps({'id':r['id'],'text':t,'spans':r['spans'],'category':r['category'],'publisher_model':r['publisher_model'],'task':r['task'],'human_chars':r['human_chars'],'ai_chars':r['ai_chars']},ensure_ascii=False)+'\n')
+          report={'source_rows':len(sp),'candidate_records':len(candidates),'exact_alignment_counts':dict(counts),'exact_matches_by_split':dict(collections.Counter(r['split'] for r,t in exact)),'development_cases':len(dev),'development_categories':dict(collections.Counter(r['category'] for r,t in dev)),'span_sha256':sha(work/'span.parquet'),'document_sha256':sha(work/'document.parquet'),'frozen_manifest_sha256':sha(paths[0]),'rights_review':{'university_record':'https://tudatalib.ulb.tu-darmstadt.de/handle/tudatalib/5170','university_license':'CC BY-SA 4.0 except where otherwise noted','huggingface_body_license':'GPL-2.0','decision':'Internal exploratory offline evaluation only. No external provider transmission, corpus redistribution or commercial release clearance. Consent scope and cross-corpus lexical audit remain open.'},'attribution':'Dycke, Sakharova, Daheim and Gurevych (2026), Your AI Text is not Mine, arXiv:2606.04906'}
+          (out/'alignment.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+          (out/'alignment-exclusions.json').write_text(json.dumps(mismatches,indent=2)+'\n')
+          print('COLLAB_ALIGNMENT '+json.dumps(report,sort_keys=True))
+          PY
+      - name: Verify original-text mapping contract and replay frozen development cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > collaboration-work/offset-test.ts <<'TS'
+          import assert from 'node:assert/strict';
+          import {readFileSync,writeFileSync} from 'node:fs';
+          import {analyzeAdvancedText,DETECTOR_VERSION} from '../src/lib/detection/engine';
+          import {splitSentences} from '../src/lib/detection/linguisticLayer';
+          import {mapTrimmedSentenceRanges,OFFSET_MAPPING_VERSION} from '../lab/detector/sentenceOffsetMapping';
+          let network=0;
+          globalThis.fetch=async()=>{network++;throw Error('Offline only')};
+          const tests:string[]=[];
+          const test=(name:string,fn:()=>void)=>{fn();tests.push(name)};
+          function make(text:string){
+            const trimmed=text.trim();let cursor=0;
+            return splitSentences(trimmed).map((s,i)=>{
+              const start=trimmed.indexOf(s,cursor);assert.ok(start>=0);
+              const end=start+s.length;cursor=end;
+              return {text:s,start,end,aiProbability:i+11,verdict:'inconclusive'};
+            });
+          }
+          function check(text:string){
+            const original=make(text),before=JSON.stringify(original),mapped=mapTrimmedSentenceRanges(text,original);
+            assert.ok(mapped.ok);
+            assert.equal(mapped.sentences.length,original.length);
+            assert.equal(JSON.stringify(original),before);
+            for(let i=0;i<original.length;i++){
+              const {start,end,...rest}=mapped.sentences[i];
+              assert.equal(text.slice(start,end),original[i].text);
+              const {start:a,end:b,...old}=original[i];
+              assert.deepEqual(rest,old);
+              assert.equal(start,a+mapped.leadingOffset);assert.equal(end,b+mapped.leadingOffset);
+            }
+          }
+          test('ordinary text',()=>check('A short first sentence. A different second sentence.'));
+          test('leading whitespace',()=>check('  \t\nA short sentence. Another sentence.'));
+          test('trailing whitespace',()=>check('A short sentence. Another sentence. \n\t'));
+          test('both ends and CRLF',()=>check('\r\n  A short sentence.\r\nAnother sentence.\r\n'));
+          test('repeated identical sentence in sequence',()=>check('  Repeat this. Repeat this. Repeat this. '));
+          test('Arabic and combining accents',()=>check('\u00a0هذه جملة تجريبية. Cafe\u0301 is a second sentence. \n'));
+          test('emoji UTF-16 offsets',()=>check('\n😀 A sample sentence. Another 😀 sentence.'));
+          test('CJK punctuation',()=>check('　第一句。 第二句。　'));
+          test('Unicode whitespace including BOM',()=>check('\ufeff\u2003Sample sentence. Another sentence.\u2029'));
+          test('empty original rejected',()=>assert.equal(mapTrimmedSentenceRanges(' \n',[]).ok,false));
+          test('missing sentence rejected',()=>assert.equal(mapTrimmedSentenceRanges('One sentence. Another sentence.',make('One sentence.')).ok,false));
+          test('non-whitespace skipped inside input rejected',()=>assert.equal(mapTrimmedSentenceRanges('A missing prefix. Last sentence.',[{text:'Last sentence.',start:18,end:32}]).ok,false));
+          test('incorrect coordinate rejected',()=>assert.equal(mapTrimmedSentenceRanges('A test sentence.',[{text:'A test sentence.',start:1,end:17}]).ok,false));
+          test('fabricated text rejected',()=>assert.equal(mapTrimmedSentenceRanges('Actual sentence.',[{text:'Invent sentence.',start:0,end:16}]).ok,false));
+          test('overlap rejected',()=>{const s=make('A sentence.');assert.equal(mapTrimmedSentenceRanges('A sentence.',[...s,...s]).ok,false)});
+          test('surrogate splitting rejected',()=>assert.equal(mapTrimmedSentenceRanges('😀',[{text:'\ud83d',start:0,end:1},{text:'\ude00',start:1,end:2}]).ok,false));
+          test('no partial result on failure',()=>{const r=mapTrimmedSentenceRanges('One sentence. Another sentence.',make('One sentence.'));assert.ok(!r.ok);assert.ok(!('sentences' in r))});
+          assert.equal(DETECTOR_VERSION,'2.5.1');
+          const inputs=readFileSync('collaboration-work/dev.jsonl','utf8').trim().split('\n').map(l=>JSON.parse(l));
+          assert.equal(inputs.length,203);
+          const rows=[];
+          const aiV=new Set(['likely-ai','mostly-ai-human-edited']);
+          const humanV=new Set(['likely-human','mostly-human-ai-assisted']);
+          const decision=(v:string)=>aiV.has(v)?'ai':humanV.has(v)?'human':'abstain';
+          for(const c of inputs){
+            const b=await analyzeAdvancedText(c.text);
+            const before=JSON.stringify(b.sentences);
+            const baselineBad=b.sentences.filter(s=>c.text.slice(s.start,s.end)!==s.text).length;
+            const trimBad=b.sentences.filter(s=>c.text.trim().slice(s.start,s.end)!==s.text).length;
+            const mapped=mapTrimmedSentenceRanges(c.text,b.sentences);
+            assert.equal(JSON.stringify(b.sentences),before);
+            const row:any={id:c.id,category:c.category,leadingWhitespace:c.text.length-c.text.trimStart().length,baselineInvalidSentences:baselineBad,trimmedInvalidSentences:trimBad,ok:mapped.ok,sourceChars:c.text.length,aiChars:c.aiChars??c.ai_chars??0,humanChars:c.humanChars??c.human_chars??0};
+            if(mapped.ok){
+              let covered=0,aiTotal=0,humanTotal=0,aiFlagged=0,humanFlagged=0,pureAI=0,pureHuman=0,pureAICorrect=0,pureHumanFlagged=0,crossed=0;
+              assert.equal(mapped.sentences.length,b.sentences.length);
+              for(let i=0;i<mapped.sentences.length;i++){
+                const s=mapped.sentences[i],old=b.sentences[i];
+                const {start,end,...rest}=s;
+                const {start:a,end:e,...oldRest}=old;
+                assert.deepEqual(rest,oldRest);
+                assert.equal(c.text.slice(start,end),old.text);
+                covered+=end-start;
+                let ac=0,hc=0;
+                for(const span of c.spans){
+                  const n=Math.max(0,Math.min(end,span.end)-Math.max(start,span.start));
+                  if(span.origin==='ai')ac+=n;else hc+=n;
+                }
+                assert.equal(ac+hc,end-start);
+                aiTotal+=ac;humanTotal+=hc;
+                const d=decision(s.verdict);
+                if(d==='ai'){aiFlagged+=ac;humanFlagged+=hc;}
+                if(ac&&hc)crossed++;
+                if(ac&&!hc){pureAI++;if(d==='ai')pureAICorrect++;}
+                if(hc&&!ac){pureHuman++;if(d==='ai')pureHumanFlagged++;}
+              }
+              assert.ok(aiTotal<=row.aiChars&&humanTotal<=row.humanChars);
+              Object.assign(row,{covered,aiTotal,humanTotal,aiFlagged,humanFlagged,pureAI,pureHuman,pureAICorrect,pureHumanFlagged,crossed,preservedSentenceScores:true});
+            }else{row.mappingError=mapped.code;row.errorIndex=mapped.index;}
+            rows.push(row);
+          }
+          assert.equal(network,0);
+          const sum=(key:string,rs=rows)=>rs.reduce((n,r)=>n+(r[key]??0),0);
+          const rate=(a:number,b:number)=>b?a/b:null;
+          function summary(rs:any[]){
+            return {documents:rs.length,baselineInvalidDocuments:rs.filter(r=>r.baselineInvalidSentences>0).length,
+              baselineInvalidSentences:sum('baselineInvalidSentences',rs),trimmedInvalidSentences:sum('trimmedInvalidSentences',rs),
+              mappedDocuments:rs.filter(r=>r.ok).length,rejectedDocuments:rs.filter(r=>!r.ok).length,
+              documentsWithPreservedSentenceScores:rs.filter(r=>r.preservedSentenceScores).length,
+              characterCoverage:rate(sum('covered',rs),sum('sourceChars',rs)),
+              aiCharacterRecall:rate(sum('aiFlagged',rs),sum('aiChars',rs)),
+              humanCharacterFpr:rate(sum('humanFlagged',rs),sum('humanChars',rs)),
+              pureAISentences:sum('pureAI',rs),pureHumanSentences:sum('pureHuman',rs),
+              pureAISentenceRecall:rate(sum('pureAICorrect',rs),sum('pureAI',rs)),
+              pureHumanSentenceFpr:rate(sum('pureHumanFlagged',rs),sum('pureHuman',rs))};
+          }
+          const report={scope:'AITDNA development-only original-coordinate replay; exploratory offline mapping correction, not new detector accuracy',
+            sourceCommit:'461e78d6009d3a5b1d0ff2b5c52221b85e112486',version:OFFSET_MAPPING_VERSION,
+            testsPassed:tests.length,tests,networkCalls:network,overall:summary(rows),
+            byCategory:Object.fromEntries([...new Set(rows.map(r=>r.category))].map(k=>[k,summary(rows.filter(r=>r.category===k))])),
+            originalFailures:rows.filter(r=>r.baselineInvalidSentences>0).map(r=>({id:r.id,leadingWhitespace:r.leadingWhitespace,invalidSentences:r.baselineInvalidSentences,trimmedInvalidSentences:r.trimmedInvalidSentences,mapped:r.ok})),
+            limitations:['No changed score, verdict or sentence text; only UTF-16 coordinate conversion.','Original engine uses trimmed input. No fuzzy re-anchoring; unverifiable mapping is rejected.','No external provider inference or customer data. No authorization for commercial corpus use.','Not a production fix or combined engine evaluation.']};
+          writeFileSync('collaboration-out/offset-report.json',JSON.stringify(report,null,2)+'\n');
+          writeFileSync('collaboration-out/offset-records.jsonl',rows.map(r=>JSON.stringify(r)).join('\n')+'\n');
+          console.log('OFFSET_REPLAY '+JSON.stringify(report));
+          TS
+          npm exec --yes --package=esbuild@0.25.0 -- esbuild collaboration-work/offset-test.ts --bundle --platform=node --format=esm --outfile=collaboration-work/offset-test.mjs
+          node collaboration-work/offset-test.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aitdna-offset-mapping-evidence
+          path: collaboration-out/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Remove raw data
+        if: always()
+        run: rm -rf collaboration-work
+      - name: Verify source preservation
+        if: always()
+        run: git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
