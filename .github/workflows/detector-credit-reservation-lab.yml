@@ -1,0 +1,162 @@
+name: Isolated detector credit reservations PostgreSQL tests
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['lab/detector/creditReservationsLab.sql','.github/workflows/detector-credit-reservation-lab.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  database-contract:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: lab
+          POSTGRES_PASSWORD: disposable_lab_only
+          POSTGRES_DB: detector_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U lab -d detector_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: lab
+      PGPASSWORD: disposable_lab_only
+      PGDATABASE: detector_test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify deployment isolation and original sources
+        run: |
+          set -euo pipefail
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
+          python3 -c 'import json; assert json.load(open("vercel.json"))["git"]["deploymentEnabled"]["lab/**"] is False'
+      - name: Exercise actual transactions in disposable database
+        shell: bash
+        run: |
+          set -euo pipefail
+          psql -X -v ON_ERROR_STOP=1 -f lab/detector/creditReservationsLab.sql
+          mkdir -p credit-lab-out
+          python3 - <<'PY'
+          import subprocess, concurrent.futures, json, time, pathlib
+          def q(sql):
+              return subprocess.check_output(['psql','-X','-A','-t','-v','ON_ERROR_STOP=1','-c','SET search_path=detector_credit_lab,pg_catalog; '+sql],text=True).strip().splitlines()[-1]
+          def reset(credits=10,budget=1000,max_active=2):
+              q('TRUNCATE credit_events,requests,accounts,budgets;')
+              q(f"INSERT INTO accounts VALUES('a',{credits}),('b',10); INSERT INTO budgets(budget_id,limit_nano,gemini_reserve,openai_reserve,max_active) VALUES('pool',{budget},40,60,{max_active});")
+          def reserve(r='r',a='a',mode='balanced',cost=3,lease=60):
+              return q(f"SELECT reserve_check('{r}','{a}','pool','{mode}',{cost},{lease});")
+          def claim(r='r',w='w'):
+              return q(f"SELECT claim_check('{r}','{w}');")
+          def finish(g='true',o='true',v='true',r='r',w='w'):
+              return q(f"SELECT finish_check('{r}','{w}',{g},{o},{v});")
+          def balance(a='a'):
+              return int(q(f"SELECT available FROM accounts WHERE account_id='{a}';"))
+          def pool():
+              return q("SELECT reserved_nano||':'||active FROM budgets WHERE budget_id='pool';")
+          def events():
+              return q("SELECT count(*) FROM credit_events;")
+          tests=[]
+          def check(name,fn):
+              reset();fn();tests.append(name)
+          def first():
+              assert reserve()=='reserved' and balance()==7 and pool()=='100:1' and events()=='1'
+          check('atomic customer hold and both provider reservations',first)
+          def repeat():
+              first();assert reserve()=='existing_held' and balance()==7 and events()=='1'
+          check('identical request is idempotent',repeat)
+          def conflict():
+              first();assert reserve(cost=4)=='idempotency_conflict';assert reserve(a='b')=='idempotency_conflict';assert reserve(mode='high_sensitivity')=='idempotency_conflict';assert balance()==7 and balance('b')==10
+          check('request identity conflict cannot debit another account or mode',conflict)
+          def insufficient():
+              reset(credits=2);assert reserve()=='insufficient_credits' and balance()==2 and pool()=='0:0' and events()=='0'
+          check('insufficient customer credits leave budget intact',insufficient)
+          def budget():
+              reset(budget=99);assert reserve()=='budget_limit' and balance()==10 and events()=='0'
+          check('insufficient paired budget leaves customer credits intact',budget)
+          def cap():
+              reset(max_active=1);first();assert reserve('s')=='concurrency_limit';assert balance()==7 and pool()=='100:1'
+          check('distributed active request limit',cap)
+          def exclusive():
+              first()
+              with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+                  answers=list(ex.map(lambda i:claim(w='w'+str(i)),range(4)))
+              assert answers.count('claimed')==1 and answers.count('not_claimable')==3
+          check('parallel worker claims allow exactly one dispatch',exclusive)
+          def same_id():
+              with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
+                  answers=list(ex.map(lambda _:reserve(),range(5)))
+              assert answers.count('reserved')==1 and answers.count('existing_held')==4 and balance()==7 and events()=='1'
+          check('parallel duplicate reservation debits exactly once',same_id)
+          def concurrent_balance():
+              reset(credits=3,max_active=4)
+              with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+                  answers=list(ex.map(lambda i:reserve('r'+str(i)),range(4)))
+              assert answers.count('reserved')==1 and answers.count('insufficient_credits')==3 and balance()==0 and pool()=='100:1'
+          check('parallel reservations cannot overspend customer balance',concurrent_balance)
+          def concurrent_budget():
+              reset(budget=100,max_active=4)
+              with concurrent.futures.ThreadPoolExecutor(max_workers=4) as ex:
+                  answers=list(ex.map(lambda i:reserve('r'+str(i)),range(4)))
+              assert answers.count('reserved')==1 and answers.count('budget_limit')==3 and balance()==7 and pool()=='100:1'
+          check('parallel reservations cannot overspend paired budget',concurrent_budget)
+          def refund(g='true',o='true',v='true'):
+              first();assert claim()=='claimed';assert finish(g,o,v)=='refunded';assert balance()==10 and pool()=='100:0' and events()=='2';assert finish(g,o,v)=='existing_refunded' and balance()==10
+          check('Gemini failure refunds exactly once',lambda:refund(g='false'))
+          check('OpenAI failure refunds exactly once',lambda:refund(o='false'))
+          check('both provider failures refund exactly once',lambda:refund(g='false',o='false'))
+          check('unverified delivery refunds even when both providers succeed',lambda:refund(v='false'))
+          check('missing provider result refunds instead of charging',lambda:refund(g='null'))
+          def settle():
+              first();assert claim()=='claimed';assert finish()=='settled';assert balance()==7 and pool()=='100:0' and events()=='2';assert finish(g='false')=='existing_settled' and balance()==7
+          check('fixture verified delivery settles once',settle)
+          def wrong_worker():
+              first();assert claim()=='claimed';assert finish(w='other')=='wrong_worker';assert balance()==7 and pool()=='100:1'
+          check('wrong worker cannot settle or refund',wrong_worker)
+          def expired_held():
+              assert reserve(lease=1)=='reserved';time.sleep(1.1);assert claim()=='expired';assert q("SELECT expire_check('r');")=='refunded';assert q("SELECT expire_check('r');")=='existing_refunded';assert balance()==10 and pool()=='100:0'
+          check('abandoned hold expiry refunds and prevents dispatch',expired_held)
+          def expired_running():
+              assert reserve(lease=1)=='reserved';assert claim()=='claimed';time.sleep(1.1);assert finish()=='refunded';assert claim(w='other')=='not_claimable';assert balance()==10 and pool()=='100:0'
+          check('expired running claim cannot settle or redispatch',expired_running)
+          def parallel_refund():
+              first();assert claim()=='claimed'
+              with concurrent.futures.ThreadPoolExecutor(max_workers=5) as ex:
+                  answers=list(ex.map(lambda _:finish(g='false'),range(5)))
+              assert answers.count('refunded')==1 and answers.count('existing_refunded')==4 and balance()==10 and events()=='2'
+          check('concurrent failure handling refunds exactly once',parallel_refund)
+          def stop():
+              q("UPDATE budgets SET stopped=true;");assert reserve()=='stopped' and balance()==10
+          check('emergency stop blocks new holds',stop)
+          def stop_claim():
+              first();q("UPDATE budgets SET stopped=true;");assert claim()=='stopped'
+          check('emergency stop blocks unstarted claims',stop_claim)
+          def invalid():
+              assert reserve(cost=-1)=='invalid';assert reserve(mode='other')=='invalid';assert reserve(lease=0)=='invalid';assert balance()==10
+          check('invalid admission inputs rejected',invalid)
+          def public_access():
+              q("CREATE ROLE lab_untrusted NOLOGIN;")
+              assert q("SELECT has_schema_privilege('lab_untrusted','detector_credit_lab','USAGE');")=='f'
+              assert q("SELECT has_function_privilege('lab_untrusted','detector_credit_lab.reserve_check(text,text,text,text,bigint,integer)','EXECUTE');")=='f'
+              assert q("SELECT has_table_privilege('lab_untrusted','detector_credit_lab.accounts','UPDATE');")=='f'
+          check('untrusted role has no schema, execution or mutation grants',public_access)
+          report={'status':'passed','tests_passed':len(tests),'tests':tests,'database':'disposable PostgreSQL 16 service','real_provider_calls':0,'production_database_access':False,'customer_accounts_used':False,'production_release_authorized':False,'limitations':['Synthetic balances and illustrative provider reservations only.','Verified delivery boolean is a trusted worker fixture, not an authenticated calibrated result.','No production Supabase integration, grants, billing rules, scheduled expiry worker or route integration.','Provider reservation remains allocated after completion or refund; actual invoice reconciliation is future work.','Tests establish transactional behavior, not accuracy or actual provider charges.']}
+          pathlib.Path('credit-lab-out/report.json').write_text(json.dumps(report,indent=2)+'\n')
+          print('CREDIT_LAB '+json.dumps(report))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: detector-credit-reservation-contract-report
+          path: credit-lab-out/report.json
+          if-no-files-found: error
+          retention-days: 30
