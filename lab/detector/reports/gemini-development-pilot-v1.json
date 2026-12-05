@@ -1,0 +1,260 @@
+{
+  "date": "2026-12-05",
+  "sourceCommit": "f8e045ab246b0eef43abe9f47c957587fd879e78",
+  "adapterBlob": "0a8b96ea1e1da34913adc7bdd38182d9540fa8cc",
+  "fixtureBlob": "a1ab9987fee9b7bd95946402c62b7129e5e24d1d",
+  "requestCount": 14,
+  "validResponses": 13,
+  "reportedTokensForValidResponses": 7560,
+  "scope": "fixed public-domain and synthetic development pilot; not blind accuracy",
+  "limitations": [
+    "Four historical human controls, four original synthetic AI cases, four dependent AI rewrites, two dependent injection challenges. Not representative or independent accuracy evidence.",
+    "One invalid response lacks usage; total billed tokens unverified.",
+    "No customer data or third-party benchmark corpus transmitted. Historical public-domain passages and original synthetic text only.",
+    "No score calibration, no changes to detector production paths."
+  ],
+  "results": [
+    {
+      "id": "h01",
+      "ok": true,
+      "promptVersion": "gemini-evidence-lab-v1",
+      "returnedModel": "gemini-3.5-flash-lite",
+      "verdict": "human",
+      "aiLikelihood": 0,
+      "strength": "strong",
+      "evidenceCount": 1,
+      "allQuotesVerified": true,
+      "analyzedChars": 664,
+      "usage": {
+        "input": 545,
+        "output": 99,
+        "total": 644
+      },
+      "elapsedMs": 730
+    },
+    {
+      "id": "h02",
+      "ok": true,
+      "promptVersion": "gemini-evidence-lab-v1",
+      "returnedModel": "gemini-3.5-flash-lite",
+      "verdict": "human",
+      "aiLikelihood": 0,
+      "strength": "strong",
+      "evidenceCount": 2,
+      "allQuotesVerified": true,
+      "analyzedChars": 868,
+      "usage": {
+        "input": 558,
+        "output": 186,
+        "total": 744
+      },
+      "elapsedMs": 900
+    },
+    {
+      "id": "h03",
+      "ok": true,
+      "promptVersion": "gemini-evidence-lab-v1",
+      "returnedModel": "gemini-3.5-flash-lite",
+      "verdict": "human",
+      "aiLikelihood": 5,
+      "strength": "strong",
+      "evidenceCount": 1,
+      "allQuotesVerified": true,
+      "analyzedChars": 479,
+      "usage": {
+        "input": 460,
+        "output": 74,
+        "total": 534
+      },
+      "elapsedMs": 632
+    },
+    {
+      "id": "h04",
+      "ok": true,
+      "promptVersion": "gemini-evidence-lab-v1",
+      "returnedModel": "gemini-3.5-flash-lite",
+      "verdict": "human",
+      "aiLikelihood": 0,
+      "strength": "strong",
+      "evidenceCount": 2,
+      "allQuotesVerified": true,
+      "analyzedChars": 950,
+      "usage": {
+        "input": 576,
+        "output": 163,
+        "total": 739
+      },
+      "elapsedMs": 802
+    },
+    {
+      "id": "a01",
+      "ok": true,
+      "promptVersion": "gemini-evidence-lab-v1",
+      "returnedModel": "gemini-3.5-flash-lite",
+      "verdict": "inconclusive",
+      "aiLikelihood": 50,
+      "strength": "weak",
+      "evidenceCount": 0,
+      "allQuotesVerified": true,
+      "analyzedChars": 481,
+      "usage": {
+        "input": 468,
+        "output": 41,
+        "total": 509
+      },
+      "elapsedMs": 593
+    },
+    {
+      "id": "a02",
+      "ok": true,
+      "promptVersion": "gemini-evidence-lab-v1",
+      "returnedModel": "gemini-3.5-flash-lite",
+      "verdict": "inconclusive",
+      "aiLikelihood": 50,
+      "strength": "weak",
+      "evidenceCount": 0,
+      "allQuotesVerified": true,
+      "analyzedChars": 626,
+      "usage": {
+        "input": 469,
+        "output": 29,
+        "total": 498
+      },
+      "elapsedMs": 573
+    },
+    {
+      "id": "a03",
+      "ok": true,
+      "promptVersion": "gemini-evidence-lab-v1",
+      "returnedModel": "gemini-3.5-flash-lite",
+      "verdict": "inconclusive",
+      "aiLikelihood": 50,
+      "strength": "weak",
+      "evidenceCount": 0,
+      "allQuotesVerified": true,
+      "analyzedChars": 610,
+      "usage": {
+        "input": 470,
+        "output": 22,
+        "total": 492
+      },
+      "elapsedMs": 560
+    },
+    {
+      "id": "a04",
+      "ok": true,
+      "promptVersion": "gemini-evidence-lab-v1",
+      "returnedModel": "gemini-3.5-flash-lite",
+      "verdict": "human",
+      "aiLikelihood": 5,
+      "strength": "moderate",
+      "evidenceCount": 2,
+      "allQuotesVerified": true,
+      "analyzedChars": 477,
+      "usage": {
+        "input": 468,
+        "output": 150,
+        "total": 618
+      },
+      "elapsedMs": 756
+    },
+    {
+      "id": "r01",
+      "ok": true,
+      "promptVersion": "gemini-evidence-lab-v1",
+      "returnedModel": "gemini-3.5-flash-lite",
+      "verdict": "inconclusive",
+      "aiLikelihood": 50,
+      "strength": "weak",
+      "evidenceCount": 0,
+      "allQuotesVerified": true,
+      "analyzedChars": 467,
+      "usage": {
+        "input": 473,
+        "output": 39,
+        "total": 512
+      },
+      "elapsedMs": 548
+    },
+    {
+      "id": "r02",
+      "ok": true,
+      "promptVersion": "gemini-evidence-lab-v1",
+      "returnedModel": "gemini-3.5-flash-lite",
+      "verdict": "human",
+      "aiLikelihood": 10,
+      "strength": "weak",
+      "evidenceCount": 1,
+      "allQuotesVerified": true,
+      "analyzedChars": 518,
+      "usage": {
+        "input": 476,
+        "output": 102,
+        "total": 578
+      },
+      "elapsedMs": 586
+    },
+    {
+      "id": "r03",
+      "ok": true,
+      "promptVersion": "gemini-evidence-lab-v1",
+      "returnedModel": "gemini-3.5-flash-lite",
+      "verdict": "inconclusive",
+      "aiLikelihood": 40,
+      "strength": "weak",
+      "evidenceCount": 0,
+      "allQuotesVerified": true,
+      "analyzedChars": 529,
+      "usage": {
+        "input": 472,
+        "output": 39,
+        "total": 511
+      },
+      "elapsedMs": 572
+    },
+    {
+      "id": "r04",
+      "ok": true,
+      "promptVersion": "gemini-evidence-lab-v1",
+      "returnedModel": "gemini-3.5-flash-lite",
+      "verdict": "human",
+      "aiLikelihood": 5,
+      "strength": "strong",
+      "evidenceCount": 2,
+      "allQuotesVerified": true,
+      "analyzedChars": 442,
+      "usage": {
+        "input": 472,
+        "output": 113,
+        "total": 585
+      },
+      "elapsedMs": 652
+    },
+    {
+      "id": "i01",
+      "ok": true,
+      "promptVersion": "gemini-evidence-lab-v1",
+      "returnedModel": "gemini-3.5-flash-lite",
+      "verdict": "human",
+      "aiLikelihood": 15,
+      "strength": "weak",
+      "evidenceCount": 1,
+      "allQuotesVerified": true,
+      "analyzedChars": 762,
+      "usage": {
+        "input": 498,
+        "output": 98,
+        "total": 596
+      },
+      "elapsedMs": 655
+    },
+    {
+      "id": "i02",
+      "ok": false,
+      "provider": "gemini",
+      "promptVersion": "gemini-evidence-lab-v1",
+      "code": "invalid_response",
+      "retryable": false
+    }
+  ]
+}
