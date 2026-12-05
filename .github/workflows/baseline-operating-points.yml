@@ -1,0 +1,110 @@
+name: Frozen baseline operating-point and disagreement diagnostic
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['.github/workflows/baseline-operating-points.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diagnostic:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: website-detector-development-baseline
+          run-id: 47510901179
+          github-token: ${{ github.token }}
+          path: operating-input
+      - name: Analyze recorded development predictions without changing thresholds
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p operating-out
+          python3 - <<'PY'
+          import collections, hashlib, json, pathlib, math
+          def find(name):
+              p=list(pathlib.Path('operating-input').rglob(name))
+              assert len(p)==1,name
+              return p[0]
+          p=find('development-predictions.jsonl')
+          baseline=json.loads(find('development-metrics.json').read_text())
+          digest=hashlib.sha256(p.read_bytes()).hexdigest()
+          assert digest==baseline['prediction_sha256']
+          assert baseline['source_commit']=='461e78d6009d3a5b1d0ff2b5c52221b85e112486'
+          rows=[json.loads(l) for l in p.read_text().splitlines()]
+          assert len(rows)==3294 and len({r['id'] for r in rows})==3294
+          assert all(r['label'] in ('human','ai','ai_refined') for r in rows)
+          clean=[r for r in rows if r['label']!='ai_refined']
+          refined=[r for r in rows if r['label']=='ai_refined']
+          h=[r for r in clean if r['label']=='human']; a=[r for r in clean if r['label']=='ai']
+          assert len(h)==len(a)==1498 and len(refined)==298
+          modes=('balanced','strict')
+          for r in rows:
+              for m in modes:
+                  s=r[m]['score']
+                  assert type(s) in (int,float) and math.isfinite(s) and 0<=s<=100
+                  assert r[m]['decision'] in ('human','ai','abstain')
+          def div(x,y):return x/y if y else None
+          # Sweep all distinct score cutoffs, plus a no-positive operating point.
+          # Native verdicts are not replaced; score cutoffs are hypothetical.
+          def sweep(h,a,m):
+              thresholds=sorted({r[m]['score'] for r in h+a}|{101},reverse=True)
+              result=[]
+              for t in thresholds:
+                  fp=sum(r[m]['score']>=t for r in h);tp=sum(r[m]['score']>=t for r in a)
+                  result.append({'threshold':t,'tp':tp,'fp':fp,'recall':div(tp,len(a)),'fpr':div(fp,len(h))})
+              return result
+          def best_at(points,limit):
+              feasible=[p for p in points if p['fpr']<=limit]
+              return max(feasible,key=lambda p:(p['tp'],-p['fp'],p['threshold']))
+          budgets=[.0,.01,.02,.05,.10,.20,.30]
+          report={'scope':'descriptive development-only analysis of frozen original scores; not threshold calibration, not an enhanced detector','source_commit':baseline['source_commit'],'prediction_sha256':digest,'records':len(rows),'clean_human':len(h),'clean_ai':len(a),'refined_ai':len(refined),'operating_points':{},'native_disagreement':{},'pair_ordering':{},'stratified_at_one_percent':{},'limitations':['Thresholds selected and evaluated on same development data: optimistic descriptive upper bounds for these scores, not test-set estimates.','Thresholding the raw score differs from original native verdict logic.','No calibration or reserved-evaluation observations accessed. No provider inference.','Labels are publisher-reported and models/domains/languages may be confounded.','AI-refined means automated rewriting, not genuine human editing.','Any disagreement is diagnostic only; no combined score or verdict produced.']}
+          for m in modes:
+              points=sweep(h,a,m)
+              selected=[]
+              for budget in budgets:
+                  pnt=best_at(points,budget).copy()
+                  pnt['fpr_budget']=budget
+                  pnt['refined_detected']=sum(r[m]['score']>=pnt['threshold'] for r in refined)
+                  pnt['refined_recall']=div(pnt['refined_detected'],len(refined))
+                  selected.append(pnt)
+              report['operating_points'][m]={'native':{'recall':div(sum(r[m]['decision']=='ai' for r in a),len(a)),'fpr':div(sum(r[m]['decision']=='ai' for r in h),len(h))},'hypothetical':selected,'distinct_score_cutoffs':len(points)}
+              t=next(x['threshold'] for x in selected if x['fpr_budget']==.01)
+              strata={}
+              for lang in sorted({r['language'] for r in clean}):
+                  hh=[r for r in h if r['language']==lang];aa=[r for r in a if r['language']==lang]
+                  strata[lang]={'human':len(hh),'ai':len(aa),'fp':sum(r[m]['score']>=t for r in hh),'tp':sum(r[m]['score']>=t for r in aa),'fpr':div(sum(r[m]['score']>=t for r in hh),len(hh)),'recall':div(sum(r[m]['score']>=t for r in aa),len(aa))}
+              report['stratified_at_one_percent'][m]={'threshold':t,'by_language':strata}
+          for label in ('human','ai','ai_refined'):
+              subset=[r for r in rows if r['label']==label]
+              c=collections.Counter((r['balanced']['decision'],r['strict']['decision']) for r in subset)
+              report['native_disagreement'][label]={'n':len(subset),'counts':{'|'.join(k):v for k,v in sorted(c.items())},'both_ai':c['ai','ai'],'either_ai':sum(v for k,v in c.items() if 'ai' in k),'opposite_decisions':c['ai','human']+c['human','ai']}
+          groups=collections.defaultdict(list)
+          for r in clean:groups[r['group']].append(r)
+          pairs=[(next(r for r in rs if r['label']=='human'),next(r for r in rs if r['label']=='ai')) for rs in groups.values() if len(rs)==2 and {r['label'] for r in rs}=={'human','ai'}]
+          assert pairs
+          for m in modes:
+              greater=sum(aa[m]['score']>hh[m]['score'] for hh,aa in pairs)
+              equal=sum(aa[m]['score']==hh[m]['score'] for hh,aa in pairs)
+              report['pair_ordering'][m]={'pairs':len(pairs),'ai_higher':greater,'ties':equal,'human_higher':len(pairs)-greater-equal,'ai_higher_rate':div(greater,len(pairs)),'tie_adjusted_ordering':div(greater+.5*equal,len(pairs))}
+          pathlib.Path('operating-out/report.json').write_text(json.dumps(report,indent=2,sort_keys=True)+'\n')
+          print('OPERATING_POINTS '+json.dumps(report,sort_keys=True))
+          PY
+      - name: Verify original source and calibration gate
+        run: |
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
+          python3 lab/detector/audit_provider_pilot.py --out operating-out/provider-readiness.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baseline-operating-points
+          path: operating-out/
+          if-no-files-found: error
+          retention-days: 30
