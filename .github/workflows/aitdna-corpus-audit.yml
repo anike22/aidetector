@@ -17,6 +17,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - uses: actions/download-artifact@v4
         with:
           name: website-detector-cross-corpus-integrity
@@ -28,7 +31,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p aitdna-work aitdna-out
-          python3 -m pip install --quiet pyarrow==20.0.0
+          python3 -m pip install --quiet --only-binary=:all: pyarrow==20.0.0
           base=https://huggingface.co/datasets/UKPLab/AITDNA/resolve/dd53b4300d97f103815e057db0cf679fa1457502
           curl --fail --location --retry 2 --proto '=https' --max-time 90 --max-filesize 500000 https://huggingface.co/datasets/UKPLab/AITDNA/resolve/dd53b4300d97f103815e057db0cf679fa1457502/README.md -o aitdna-work/README.md
           curl --fail --location --retry 2 --proto '=https' --max-time 180 --max-filesize 30000000 "$base/span/test-00000-of-00001.parquet" -o aitdna-work/span.parquet
