@@ -1,0 +1,31 @@
+name: Isolated Mistral text watermark contract
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['lab/detector/mistralTextWatermark.ts','lab/detector/mistralTextWatermark.test.ts','.github/workflows/mistral-watermark-lab.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify production isolation
+        run: |
+          set -euo pipefail
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src supabase public
+          python3 -c 'import json; assert json.load(open("vercel.json"))["git"]["deploymentEnabled"]["lab/**"] is False'
+      - name: Type check adapter
+        run: npm exec --yes --package=typescript@5.9.3 -- tsc --noEmit --strict --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --lib es2022,dom lab/detector/mistralTextWatermark.ts
+      - name: Run offline contract
+        run: |
+          npm exec --yes --package=esbuild@0.25.0 -- esbuild lab/detector/mistralTextWatermark.test.ts --bundle --platform=node --format=esm --outfile=/tmp/mistral-watermark-test.mjs
+          node /tmp/mistral-watermark-test.mjs

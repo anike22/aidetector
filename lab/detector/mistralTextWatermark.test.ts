@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {checkMistralTextWatermark,WATERMARK_ENDPOINT} from './mistralTextWatermark';
+const original='A synthetic laboratory text with punctuation, line breaks, and spaces.\n Preserve every original character. ';
+let calls=0;
+const realFetch=globalThis.fetch;
+globalThis.fetch=async()=>{throw Error('Network prohibited in offline suite')};
+const config={enabled:true,transmissionAuthorized:true,purpose:'synthetic' as const,apiKey:'FAKE_TEST_KEY'};
+const response=(watermarked:unknown,reason:unknown=null)=>({watermarked,watermarked_reason:reason,metadata_valid:null,metadata_reason:'Not file, text watermark detection'});
+const run=async(payload:unknown,status=200)=>{
+  let n=0;
+  const r=await checkMistralTextWatermark(original,{...config,transport:async(url,init)=>{
+    n++;calls++;assert.equal(url,WATERMARK_ENDPOINT);assert.equal(init?.method,'POST');assert.equal(init?.redirect,'error');
+    assert.equal(JSON.parse(String(init?.body)).text,original);
+    assert.deepEqual(Object.keys(JSON.parse(String(init?.body))),['text']);
+    assert.equal(new Headers(init?.headers).get('Authorization'),'Bearer FAKE_TEST_KEY');
+    return new Response(JSON.stringify(payload),{status});
+  }});
+  assert.equal(n,1);assert.equal(r.scoreAdjustment,null);assert.equal(r.authorshipConclusion,null);assert.equal(r.productionAuthorized,false);
+  assert.ok(!JSON.stringify(r).includes(original));assert.ok(!JSON.stringify(r).includes(config.apiKey));return r;
+};
+assert.equal((await run(response('true'))).status,'detected');
+assert.equal((await run(response('false'))).status,'not_detected');
+assert.equal((await run(response(null,'Text too short to detect watermarking'))).status,'inconclusive');
+for(const x of [true,false,1,'yes',undefined,{},[]])assert.equal((await run(response(x))).status,'unavailable');
+assert.equal((await run({...response('true'),metadata_valid:'true'})).status,'unavailable');
+assert.equal((await run(response('true',{bad:'shape'}))).status,'unavailable');
+for(const code of [400,401,403,429,500])assert.equal((await run(response('true'),code)).status,'unavailable');
+assert.equal((await run(response(null,'private provider error with text '+original))).reason,'provider_undecided');
+const denied=async(text:string,patch:Partial<typeof config>,reason:string)=>{
+  const r=await checkMistralTextWatermark(text,{...config,...patch,transport:async()=>{calls++;throw Error('unexpected request')}});
+  assert.equal(r.status,'not_checked');assert.equal(r.reason,reason);
+};
+await denied(original,{enabled:false},'disabled');
+await denied(original,{transmissionAuthorized:false},'unauthorized');
+await denied(original,{apiKey:''},'missing_key');
+await denied('  ',{},'invalid_input');
+await denied('a'.repeat(18001),{},'input_limit');
+const malformed=await checkMistralTextWatermark(original,{...config,transport:async()=>new Response('invalid json')});
+assert.equal(malformed.status,'unavailable');
+const oversized=await checkMistralTextWatermark(original,{...config,transport:async()=>new Response('x'.repeat(16385))});
+assert.equal(oversized.status,'unavailable');
+const err=await checkMistralTextWatermark(original,{...config,transport:async()=>{throw Error('private provider error')}});
+assert.equal(err.reason,'network');
+assert.equal(calls,18);
+globalThis.fetch=realFetch;
+console.log('PASS: isolated Mistral text watermark contract; zero live requests; 18 mock requests and rejected-input checks');
