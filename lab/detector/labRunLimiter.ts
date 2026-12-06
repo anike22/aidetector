@@ -10,7 +10,7 @@
  * No retries, no fallback, no automatically released reservations.
  */
 import {collectDualProviderEvidence,MAX_LAB_CHARS} from './collectDualProviderEvidence';
-import {MAX_OUTPUT_TOKENS as G_OUTPUT} from './geminiEvidence';
+import {MAX_OUTPUT_TOKENS as G_OUTPUT,MODEL_ALIAS as G_MODEL} from './geminiEvidence';
 import {MAX_OUTPUT_TOKENS as O_OUTPUT} from './openaiEvidence';
 
 export const RUN_LIMITER_VERSION='dual-provider-run-limiter-lab-v1';
@@ -51,7 +51,7 @@ function boundedTransport(
     if(init?.method!=='POST'||typeof init.body!=='string'||init.redirect!=='error'){
       onFault('request_shape');throw Error('Unexpected request');
     }
-    const expected=provider==='gemini'?'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent':'https://api.openai.com/v1/chat/completions';
+    const expected=provider==='gemini'?'https://generativelanguage.googleapis.com/v1beta/models/'+G_MODEL+':generateContent':'https://api.openai.com/v1/chat/completions';
     if(String(url)!==expected){onFault('endpoint_mismatch');throw Error('Unexpected endpoint');}
     if(new TextEncoder().encode(init.body).length>policy[provider].maxRequestBytes){
       onFault('request_byte_limit');throw Error('Request size limit');
@@ -155,7 +155,7 @@ export class LabRunLimiter {
         geminiTransport:guard('gemini',config.geminiTransport??fetch),openaiTransport:guard('openai',config.openaiTransport??fetch),
       });
       if(faults.length)return fail('transport_guard_failure');
-      if(r.status==='blocked'){this.stop('collection_failure_billing_unverified');return fail('collection_failure');}
+      if(r.status==='blocked'){this.stop('collection_failure_billing_unverified');return {...fail('collection_failure'),failures:r.failures};}
       // Usage is required to continue an admitted run. Actual usage beyond
       // planning ceilings triggers a stop; it cannot retroactively undo spend.
       for(const p of ['gemini','openai'] as const){

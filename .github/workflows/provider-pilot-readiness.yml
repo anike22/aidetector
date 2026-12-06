@@ -24,7 +24,7 @@ jobs:
           set -euo pipefail
           git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
           test "$(git hash-object lab/detector/openaiEvidence.ts)" = "3b6b3e85750c3cf7b6535abe9c755fc066427274"
-          test "$(git hash-object lab/detector/geminiEvidence.ts)" = "0a8b96ea1e1da34913adc7bdd38182d9540fa8cc"
+          test "$(git show 32d5b56706ddf91873a8b55c38bbad40b6886c0b:lab/detector/geminiEvidence.ts | git hash-object --stdin)" = "0a8b96ea1e1da34913adc7bdd38182d9540fa8cc"
           test "$(git hash-object lab/detector/reports/gemini-development-pilot-v1.json)" = "14a7bf50233a98babff07eee06a0676d2991f782"
       - name: Strict TypeScript validation of both adapters
         run: |

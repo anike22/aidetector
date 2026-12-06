@@ -4,7 +4,7 @@
  * All provider findings are uncalibrated hypotheses, not proof.
  */
 export const PROMPT_VERSION = 'gemini-evidence-lab-v1';
-export const MODEL_ALIAS = 'gemini-2.5-flash';
+export const MODEL_ALIAS = 'gemini-3.5-flash-lite';
 export const EXPECTED_MODEL = 'gemini-3.5-flash-lite';
 export const MAX_DOCUMENT_CHARS = 18000;
 export const MAX_OUTPUT_TOKENS = 1600;
@@ -108,7 +108,7 @@ export async function analyzeGeminiLab(text:string,config:Config):Promise<Result
  const body={
   systemInstruction:{parts:[{text:SYSTEM}]},
   contents:[{role:'user',parts:[{text:JSON.stringify({document_segments:segments.map(s=>({segment_id:s.id,text:s.text}))})}]}],
-  generationConfig:{temperature:0,maxOutputTokens:MAX_OUTPUT_TOKENS,responseMimeType:'application/json',responseJsonSchema:SCHEMA,thinkingConfig:{thinkingBudget:0}}
+  generationConfig:{temperature:0,maxOutputTokens:MAX_OUTPUT_TOKENS,responseMimeType:'application/json',responseJsonSchema:SCHEMA,thinkingConfig:{thinkingLevel:'MINIMAL'}}
  };
  const start=Date.now();
  const controller=new AbortController();
@@ -133,7 +133,11 @@ export async function analyzeGeminiLab(text:string,config:Config):Promise<Result
   const assessment=validateAssessment(decoded,segments);
   if(!assessment)return fail('invalid_response');
   const usage=isObj(envelope.usageMetadata)?envelope.usageMetadata:{};
-  return {ok:true,provider:'gemini',promptVersion:PROMPT_VERSION,requestedModel:MODEL_ALIAS,returnedModel:envelope.modelVersion,assessment,documentChars:text.length,analyzedChars,usage:{input:count(usage.promptTokenCount),output:count(usage.candidatesTokenCount),total:count(usage.totalTokenCount)},elapsedMs:Date.now()-start};
+  // Gemini 3 can bill thinking tokens separately from visible candidate tokens.
+  const candidateTokens=count(usage.candidatesTokenCount);
+  const thoughtTokens=usage.thoughtsTokenCount===undefined?0:count(usage.thoughtsTokenCount);
+  const outputTokens=candidateTokens!==null&&thoughtTokens!==null&&Number.isSafeInteger(candidateTokens+thoughtTokens)?candidateTokens+thoughtTokens:null;
+  return {ok:true,provider:'gemini',promptVersion:PROMPT_VERSION,requestedModel:MODEL_ALIAS,returnedModel:envelope.modelVersion,assessment,documentChars:text.length,analyzedChars,usage:{input:count(usage.promptTokenCount),output:outputTokens,total:count(usage.totalTokenCount)},elapsedMs:Date.now()-start};
  }catch{
   return fail(controller.signal.aborted?'provider_timeout':'provider_network',true);
  }finally{clearTimeout(timer);}

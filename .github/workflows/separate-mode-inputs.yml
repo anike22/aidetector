@@ -23,7 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
-          test "$(git hash-object lab/detector/geminiEvidence.ts)" = "0a8b96ea1e1da34913adc7bdd38182d9540fa8cc"
+          test "$(git hash-object lab/detector/geminiEvidence.ts)" = "3ebbfb75e541a27d39f094f5c0aeb13f6ac81a5a"
           test "$(git hash-object lab/detector/openaiEvidence.ts)" = "3b6b3e85750c3cf7b6535abe9c755fc066427274"
           test "$(git hash-object lab/detector/sentenceOffsetMapping.ts)" = "1c3fc0a3e79a6992dc5575e3b1405af3d7c56dd1"
       - name: Test separate untrained mode inputs without external inference
@@ -54,7 +54,7 @@ jobs:
               calls[provider]++;
               const body=JSON.parse(String(req?.body));
               const gem=provider==='gemini';
-              assert.equal(String(url),gem?'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent':'https://api.openai.com/v1/chat/completions');
+              assert.equal(String(url),gem?'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent':'https://api.openai.com/v1/chat/completions');
               const doc=JSON.parse(gem?body.contents[0].parts[0].text:body.messages[1].content);
               assert.deepEqual(Object.keys(doc),['document_segments']);
               for(const s of doc.document_segments)assert.deepEqual(Object.keys(s).sort(),['segment_id','text']);
