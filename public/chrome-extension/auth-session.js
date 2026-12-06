@@ -78,6 +78,9 @@ async function foregroundActivity(sender){
   try {const tab=await chrome.tabs.get(sender.tab.id);const win=await chrome.windows.get(tab.windowId);return tab.active&&win.focused;}catch{return false;}
 }
 function setupIdleAlarm(){chrome.alarms.create('extension-idle-check',{periodInMinutes:1});}
+chrome.alarms.get('extension-idle-check').then(alarm=>{if(!alarm)setupIdleAlarm();}).catch(()=>{});
+chrome.tabs.onActivated.addListener(({tabId})=>{serialAuth(async()=>{if(await foregroundActivity({tab:{id:tabId}}))await activeSession(true);}).catch(()=>{});});
+chrome.windows.onFocusChanged.addListener(windowId=>{if(windowId!==chrome.windows.WINDOW_ID_NONE)serialAuth(async()=>{const win=await chrome.windows.get(windowId);if(win.focused&&win.type==='normal')await activeSession(true);}).catch(()=>{});});
 chrome.runtime.onInstalled.addListener(()=>{setupIdleAlarm();serialAuth(async()=>{await localAuthReady;await chrome.storage.local.remove('sb_token');await activeSession();});});
 chrome.runtime.onStartup.addListener(()=>{setupIdleAlarm();serialAuth(()=>activeSession());});
 chrome.alarms.onAlarm.addListener(alarm=>{if(alarm.name==='extension-idle-check')serialAuth(()=>activeSession());});

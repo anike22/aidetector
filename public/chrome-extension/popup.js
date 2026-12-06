@@ -47,7 +47,8 @@ document.addEventListener('DOMContentLoaded', () => {
   },{passive:true});
   // The worker enforces expiry before returning a token, including after browser restart.
   chrome.runtime.sendMessage({action:'auth_get'}).then(async session=>{
-    if(!session?.ok||!session.connected){disconnectUI();return;}
+    if(!session?.ok){disconnectedBox.style.display='block';mainUI.style.display='none';disconnectedBox.querySelector('p').textContent=session?.error||'Unable to check your session. Reopen the extension to retry.';return;}
+    if(!session.connected){disconnectUI();return;}
     authToken=session.token;
     disconnectedBox.style.display='none';
     mainUI.style.display='block';
