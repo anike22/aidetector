@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import { routeShellMetadata, routeShellDestination } from './route-shell-metadata.mjs';
+const dedicatedDescriptions = JSON.parse(await readFile('src/data/public-page-descriptions.json', 'utf8'));
 const xml = await readFile('dist/sitemap.xml', 'utf8');
 const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([,url]) => url);
 assert.equal(new Set(urls).size, urls.length, 'Duplicate sitemap URLs');
@@ -110,6 +112,24 @@ for (const [oldPath, newPath] of [
   assert(!urls.includes('https://aidetector.cx' + oldPath), `Legacy URL must not be in sitemap: ${oldPath}`);
   assert(urls.includes('https://aidetector.cx' + newPath), `Canonical destination missing from sitemap: ${newPath}`);
   assert(!config.rewrites.some(r => r.source === oldPath), `Legacy redirect must not serve a 200 rewrite: ${oldPath}`);
+}
+// SEMrush legacy article URLs: exact permanent redirects, never duplicate indexable pages.
+for (const [source, destination] of [
+  ['/best-ai-detector', '/guides/best-ai-detector'],
+  ['/blog/ai-detection-accuracy-tests', '/research/ai-detection-accuracy-tests'],
+  ['/blog/best-ai-detector', '/guides/best-ai-detector'],
+  ['/blog/chatgpt-detector-comparison', '/comparisons/chatgpt-detector-comparison'],
+  ['/blog/gpt-5-vs-gemini-detection', '/research/gpt-5-vs-gemini-detection'],
+  ['/blog/how-ai-detection-works', '/guides/how-ai-detection-works'],
+  ['/guides/multilingual-detection-guide', '/research/language-benchmark-overview'],
+]) {
+  assert.equal(config.redirects.filter(r => r.source === source).length, 1, `Expected exactly one redirect for ${source}`);
+  assert(config.redirects.some(r => r.source === source && r.destination === destination && r.permanent === true), `Missing permanent article redirect: ${source}`);
+  assert(!config.rewrites.some(r => r.source === source), `Legacy article must not have a rewrite: ${source}`);
+  assert(!redirectSources.has(destination), `Article redirect chain: ${destination}`);
+  assert(allSitemapUrls.includes('https://aidetector.cx' + destination), `Canonical article missing from sitemap: ${destination}`);
+  assert(config.rewrites.some(r => r.source === destination && r.destination === `/prerender${destination}/index.html`), `Canonical article must have a prerender: ${destination}`);
+  await readFile(`dist/prerender${destination}/index.html`, 'utf8');
 }
 // Guard against soft-404 regressions without disabling legitimate feature-controlled pages.
 assert(!config.rewrites.some(r => r.source.includes('((?!assets/')), 'Blanket SPA rewrite can cause soft 404s');
@@ -252,10 +272,38 @@ assert(/<script\b[^>]*type="module"[^>]*src="\/assets\//.test(appShell), 'SPA en
 assert(!/<h1\b|rel="canonical"|name="description"|name="robots"|property="og:|name="twitter:|type="application\/ld\+json"/i.test(appShell), 'SPA entry must not contain route-specific metadata or content');
 assert(!appShell.includes('AI Detector: Free AI Checker For ChatGPT'), 'Homepage title leaked into SPA entry');
 assert(!config.rewrites.some(r => r.destination === '/index.html'), 'Application rewrites must never target the rendered homepage');
-for (const route of ['/apps', '/community', '/verified-authorship/verify', '/embed/widget']) {
-  assert(config.rewrites.some(r => r.source === route && r.destination === '/app-shell.html'), 'Missing neutral SPA entry for ' + route);
+assert(config.rewrites.some(r => r.source === '/embed/widget' && r.destination === '/app-shell.html'), 'Missing neutral SPA entry for embed widget');
+const shellTitles = new Set();
+assert.equal(routeShellMetadata.size, 20, 'Missing duplicate-title audit routes');
+for (const [route, metadata] of routeShellMetadata) {
+  const destination = routeShellDestination(route);
+  assert.equal(config.rewrites.find(r => r.source === route)?.destination, destination, 'Missing exact metadata shell: ' + route);
+  assert(!allSitemapUrls.includes('https://aidetector.cx' + route), 'Unexpected metadata shell in editorial sitemap: ' + route);
+  const html = await readFile(path.join('dist', destination), 'utf8');
+  const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim();
+  assert.equal(title?.replaceAll('&amp;', '&'), metadata.title, 'Incorrect static title: ' + route);
+  assert(title !== 'AIDetector.cx' && !shellTitles.has(title), 'Duplicate static route title: ' + route);
+  shellTitles.add(title);
+  assert.equal(html.replace(/<title>[\s\S]*?<\/title>/, '<title>AIDetector.cx</title>').replace(/<meta name="robots" content="noindex, follow" data-rh="true">/, ''), appShell, 'Metadata shell must retain the same application entry: ' + route);
+  if (metadata.noindex) {
+    assert(/name="robots"[^>]*noindex/.test(html), 'Private metadata shell missing noindex: ' + route);
+    assert(config.headers.some(h => h.source === route && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex'))), 'Private metadata shell missing HTTP noindex: ' + route);
+  } else assert(!/name="robots"[^>]*noindex/.test(html), 'Public metadata shell unexpectedly noindex: ' + route);
 }
 const indexedHome = await readFile('dist/prerender/home/index.html', 'utf8');
+// Each reported page must serve its own description in raw HTML, not the homepage fallback.
+assert.equal(Object.keys(dedicatedDescriptions).length, 5, 'Missing audited descriptions');
+assert.equal(new Set(Object.values(dedicatedDescriptions)).size, 5, 'Duplicate dedicated descriptions');
+const decodeDescription = value => value?.replaceAll('&amp;', '&').replaceAll('&quot;', '"');
+for (const [route, expected] of Object.entries(dedicatedDescriptions)) {
+  assert(urls.includes('https://aidetector.cx' + route), 'Audited page missing from sitemap: ' + route);
+  const html = await readFile(`dist/prerender${route}/index.html`, 'utf8');
+  const tags = [...html.matchAll(/<meta\b[^>]*\bname="description"[^>]*>/gi)];
+  assert.equal(tags.length, 1, 'Expected one meta description: ' + route);
+  const actual = decodeDescription(tags[0][0].match(/\bcontent="([^"]*)"/)?.[1]);
+  assert.equal(actual, expected, 'Incorrect page description: ' + route);
+  assert(!indexedHome.includes(expected), 'Description duplicates homepage: ' + route);
+}
 const indexedHomeTitle = indexedHome.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim();
 assert(indexedHomeTitle, 'Missing homepage title');
 for (const url of urls) {
@@ -376,7 +424,7 @@ for (const [source, destination] of retiredCustomerRoutes) {
 assert(urls.includes('https://aidetector.cx/organizations'), 'Organizations public landing missing from sitemap');
 assert(!allSitemapUrls.some(url => new URL(url).pathname.startsWith('/organizations/')), 'Private organization route in sitemap');
 assert(config.rewrites.some(r => r.source === '/organizations' && r.destination === '/prerender/organizations/index.html'), 'Organizations landing missing dedicated prerender');
-assert(config.rewrites.some(r => r.source === '/organizations/manage' && r.destination === '/app-shell.html'), 'Organization management missing SPA route');
+assert(config.rewrites.some(r => r.source === '/organizations/manage' && r.destination === routeShellDestination('/organizations/manage')), 'Organization management missing SPA route');
 assert(!config.headers.some(h => ['/organizations', '/organizations/:path*'].includes(h.source) && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex'))), 'Public organizations page must not inherit noindex');
 for (const source of ['/organizations/manage', '/organizations/:orgId', '/organizations/:orgId/:path*']) {
   assert(config.headers.some(h => h.source === source && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex'))), 'Private organization route missing noindex: ' + source);

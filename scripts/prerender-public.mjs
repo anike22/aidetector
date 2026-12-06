@@ -3,6 +3,8 @@ import serverChromium from '@sparticuz/chromium';
 import { preview } from 'vite';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { routeShellMetadata, routeShellDestination } from './route-shell-metadata.mjs';
+const dedicatedDescriptions = JSON.parse(await readFile(new URL('../src/data/public-page-descriptions.json', import.meta.url), 'utf8'));
 const dist = path.resolve('dist');
 // Preserve the compiled client entry before index.html becomes the rendered homepage.
 const builtEntry = await readFile(path.join(dist, 'index.html'), 'utf8');
@@ -62,6 +64,9 @@ try {
         // Commit confirms the local route responded; the H1/content checks below prove the app rendered.
         await page.goto(origin + pathname, {waitUntil:'commit',timeout:45000});
         await page.waitForSelector('h1', {state:'attached', timeout:45000});
+        if (dedicatedDescriptions[pathname]) {
+          await page.waitForFunction(expected => [...document.querySelectorAll('meta[name="description"]')].some(el => el.getAttribute('content') === expected), dedicatedDescriptions[pathname], {timeout:15000});
+        }
         lastError = null;
         break;
       } catch (error) {
@@ -81,7 +86,7 @@ try {
     if (lastError || !page || !context) throw lastError || new Error('Unable to create prerender page');
     // Strict content checks below remain authoritative.
     if (new URL(page.url()).pathname !== pathname) throw new Error(`Redirected public page: ${pathname}`);
-    const html = await page.evaluate(({pathname}) => {
+    const html = await page.evaluate(({pathname, expectedDescription}) => {
       const h1 = document.querySelector('h1')?.textContent?.trim();
       const rootText = document.querySelector('#root')?.textContent?.trim() || '';
       const loginFormIsPresent = pathname === '/login'
@@ -106,7 +111,8 @@ try {
       const descriptions = [...document.querySelectorAll('meta[name="description"]')]
         .map(el => el.getAttribute('content')?.trim()).filter(Boolean);
       // RouteMeta supplies a generic fallback, but page-specific metadata is authoritative.
-      const description = descriptions.filter(value => !value.includes('Explore AIDetector.cx tools, guidance and resources for content integrity.')).at(-1)
+      if (expectedDescription && !descriptions.includes(expectedDescription)) throw new Error(`Missing dedicated route description: ${pathname}`);
+      const description = expectedDescription || descriptions.filter(value => !value.includes('Explore AIDetector.cx tools, guidance and resources for content integrity.')).at(-1)
         || descriptions.at(-1)
         || `${h1}. Explore AIDetector.cx tools, guidance and resources for content integrity.`;
       if (['/ai-image-detector', '/ai-video-detector', '/plagiarism-checker', '/ai-checker-for-bloggers'].includes(pathname) && description.includes('Explore AIDetector.cx tools, guidance and resources for content integrity.')) {
@@ -148,7 +154,7 @@ try {
       // Transient overlays do not belong in a saved anonymous page.
       document.querySelectorAll('[role="dialog"], [data-sonner-toaster]').forEach(el => el.remove());
       return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-    }, {pathname});
+    }, {pathname, expectedDescription: dedicatedDescriptions[pathname]});
     const directory = path.join(dist, 'prerender', pathname === '/' ? 'home' : pathname.slice(1));
     await mkdir(directory, {recursive:true});
     await writeFile(path.join(directory, 'index.html'), html);
@@ -179,6 +185,24 @@ try {
       return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
     }, builtEntry);
     await writeFile(path.join(dist, 'app-shell.html'), appShell);
+    // Preserve the empty SPA mount and compiled assets; only the exact route's initial metadata differs.
+    for (const [route, metadata] of routeShellMetadata) {
+      const html = await shellPage.evaluate(({source, metadata}) => {
+        const doc = new DOMParser().parseFromString(source, 'text/html');
+        doc.title = metadata.title;
+        if (metadata.noindex) {
+          const robots = doc.createElement('meta');
+          robots.name = 'robots'; robots.content = 'noindex, follow';
+          // Helmet owns this tag after the application mounts and during client navigation.
+          robots.setAttribute('data-rh', 'true');
+          doc.head.append(robots);
+        }
+        return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+      }, {source: appShell, metadata});
+      const destination = path.join(dist, routeShellDestination(route));
+      await mkdir(path.dirname(destination), {recursive: true});
+      await writeFile(destination, html);
+    }
   } finally {
     await shellPage.close();
   }

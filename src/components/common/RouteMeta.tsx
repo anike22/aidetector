@@ -1,5 +1,8 @@
 import { useLocation } from 'react-router-dom';
 import PageMeta from './PageMeta';
+import pageDescriptions from '@/data/public-page-descriptions.json';
+
+const dedicatedDescriptions: Record<string, string> = pageDescriptions;
 
 const routeMetadata: Record<string, { title: string; description: string; schemas?: Record<string, unknown>[] }> = {
   '/login': {
@@ -61,7 +64,7 @@ export default function RouteMeta({ name }: { name: string }) {
   const metadata = routeMetadata[pathname];
   return <PageMeta
     title={metadata?.title || `${name} | AIDetector.cx`}
-    description={metadata?.description || `${name}. Explore AIDetector.cx tools, guidance and resources for content integrity.`}
+    description={dedicatedDescriptions[pathname] || metadata?.description || `${name}. Explore AIDetector.cx tools, guidance and resources for content integrity.`}
     canonicalUrl={`https://aidetector.cx${pathname}`}
     schemas={metadata?.schemas || []}
   />;

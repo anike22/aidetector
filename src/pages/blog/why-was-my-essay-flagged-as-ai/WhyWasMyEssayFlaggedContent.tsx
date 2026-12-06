@@ -883,7 +883,7 @@ export function OriginalResearchSection() {
       />
       <div className="flex flex-wrap gap-3 pt-4">
         <CTA to="/research/ai-detection-accuracy-tests" icon={Microscope} label="View Full Accuracy Tests" />
-        <CTA to="/best-ai-detector" icon={BarChart3} label="Best AI Detector 2026" variant="secondary" />
+        <CTA to="/guides/best-ai-detector" icon={BarChart3} label="Best AI Detector 2026" variant="secondary" />
       </div>
     </Section>
   );
@@ -1172,11 +1172,11 @@ export function EEATSection() {
 
 export function InternalLinksSection() {
   const links = [
-    { to: '/blog/best-ai-detector', label: 'Best AI Detector in 2026', desc: 'Definitive comparison of leading tools.' },
-    { to: '/blog/ai-detection-accuracy-tests', label: 'AI Detection Accuracy Tests', desc: 'Transparent benchmark across detectors.' },
-    { to: '/blog/how-ai-detection-works', label: 'How AI Detection Works', desc: 'Technical guide to perplexity, burstiness, and classifiers.' },
-    { to: '/blog/chatgpt-detector-comparison', label: 'ChatGPT Detector Comparison', desc: 'GPT-4 vs GPT-5.5 detection differences.' },
-    { to: '/blog/gpt-5-vs-gemini-detection', label: 'GPT-5.5 vs Gemini Detection', desc: 'Algorithmic differences and scores.' },
+    { to: '/guides/best-ai-detector', label: 'Best AI Detector in 2026', desc: 'Definitive comparison of leading tools.' },
+    { to: '/research/ai-detection-accuracy-tests', label: 'AI Detection Accuracy Tests', desc: 'Transparent benchmark across detectors.' },
+    { to: '/guides/how-ai-detection-works', label: 'How AI Detection Works', desc: 'Technical guide to perplexity, burstiness, and classifiers.' },
+    { to: '/comparisons/chatgpt-detector-comparison', label: 'ChatGPT Detector Comparison', desc: 'GPT-4 vs GPT-5.5 detection differences.' },
+    { to: '/research/gpt-5-vs-gemini-detection', label: 'GPT-5.5 vs Gemini Detection', desc: 'Algorithmic differences and scores.' },
     { to: '/humanizer', label: 'AI Humanizer', desc: 'Adjust writing style responsibly.' },
     { to: '/plagiarism-checker', label: 'Plagiarism Checker', desc: 'Check originalty before submission.' },
     { to: '/api', label: 'API', desc: 'Integrate detection into your platform.' },
