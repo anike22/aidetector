@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/guides/how-much-text-is-needed-for-accurate-ai-detection",
+      "destination": "/prerender/guides/how-much-text-is-needed-for-accurate-ai-detection/index.html"
+    },
+    {
       "source": "/research/education-ai-detection-study",
       "destination": "/prerender/research/education-ai-detection-study/index.html"
     },
