@@ -111,6 +111,24 @@ for (const [oldPath, newPath] of [
   assert(urls.includes('https://aidetector.cx' + newPath), `Canonical destination missing from sitemap: ${newPath}`);
   assert(!config.rewrites.some(r => r.source === oldPath), `Legacy redirect must not serve a 200 rewrite: ${oldPath}`);
 }
+// SEMrush legacy article URLs: exact permanent redirects, never duplicate indexable pages.
+for (const [source, destination] of [
+  ['/best-ai-detector', '/guides/best-ai-detector'],
+  ['/blog/ai-detection-accuracy-tests', '/research/ai-detection-accuracy-tests'],
+  ['/blog/best-ai-detector', '/guides/best-ai-detector'],
+  ['/blog/chatgpt-detector-comparison', '/comparisons/chatgpt-detector-comparison'],
+  ['/blog/gpt-5-vs-gemini-detection', '/research/gpt-5-vs-gemini-detection'],
+  ['/blog/how-ai-detection-works', '/guides/how-ai-detection-works'],
+  ['/guides/multilingual-detection-guide', '/research/language-benchmark-overview'],
+]) {
+  assert.equal(config.redirects.filter(r => r.source === source).length, 1, `Expected exactly one redirect for ${source}`);
+  assert(config.redirects.some(r => r.source === source && r.destination === destination && r.permanent === true), `Missing permanent article redirect: ${source}`);
+  assert(!config.rewrites.some(r => r.source === source), `Legacy article must not have a rewrite: ${source}`);
+  assert(!redirectSources.has(destination), `Article redirect chain: ${destination}`);
+  assert(allSitemapUrls.includes('https://aidetector.cx' + destination), `Canonical article missing from sitemap: ${destination}`);
+  assert(config.rewrites.some(r => r.source === destination && r.destination === `/prerender${destination}/index.html`), `Canonical article must have a prerender: ${destination}`);
+  await readFile(`dist/prerender${destination}/index.html`, 'utf8');
+}
 // Guard against soft-404 regressions without disabling legitimate feature-controlled pages.
 assert(!config.rewrites.some(r => r.source.includes('((?!assets/')), 'Blanket SPA rewrite can cause soft 404s');
 // Unknown URLs must receive Vercel's static HTTP 404 page instead of the homepage shell.
