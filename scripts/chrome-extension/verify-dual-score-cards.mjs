@@ -33,5 +33,5 @@ assert(flatten(grid.children[1]).includes('High Risk'));
 assert(!flatten(grid.children[1]).includes('Mixed'));
 assert.match(html,/\.dual-mode-grid\s*\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
 assert(!/\.detection-details\s*\{[^}]*max-height/.test(html));
-assert.equal(JSON.parse(readFileSync('public/chrome-extension/manifest.json','utf8')).version,'1.0.14');
+assert.equal(JSON.parse(readFileSync('public/chrome-extension/manifest.json','utf8')).version,'1.0.15');
 console.log('Dual-score card layout and independent score rendering passed.');

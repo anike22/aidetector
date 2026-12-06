@@ -16,7 +16,9 @@ async function authFetch(path, body, token) {
     ...(body===undefined?{}:{body:JSON.stringify(body)}), signal:AbortSignal.timeout(15000)
   });
 }
-async function disconnect(state, revoke = true) {
+async function disconnect(state, revoke = true, reason = null) {
+  if(reason === 'inactivity') await chrome.storage.local.set({extensionLogoutReason:'inactivity'});
+  else await chrome.storage.local.remove('extensionLogoutReason');
   await chrome.storage.local.remove([AUTH_KEY,'sb_token']);
   if(revoke && state?.access_token) {
     // Revoke only this extension session, never other website/device sessions.
@@ -31,7 +33,7 @@ function sessionFrom(data, activity) {
 async function activeSession(touch=false, tokenRequired=false) {
   await localAuthReady;
   const state = await readAuth();
-  if(expiryReached(state,Date.now())) { if(state)await disconnect(state); return null; }
+  if(expiryReached(state,Date.now())) { if(state)await disconnect(state,true,Number.isFinite(state.lastActivity)&&Date.now()-state.lastActivity>=IDLE_MS?'inactivity':null); return null; }
   if(touch){state.lastActivity=Date.now();await writeAuth(state);}
   if(!tokenRequired || state.expiresAt-Date.now()>REFRESH_MARGIN)return state;
   let response;
@@ -42,7 +44,7 @@ async function activeSession(touch=false, tokenRequired=false) {
     throw Error('Session renewal is temporarily unavailable. Please try again.');
   }
   const data=await response.json();
-  if(expiryReached(state,Date.now())){await disconnect(sessionFrom(data,state.lastActivity));return null;}
+  if(expiryReached(state,Date.now())){await disconnect(sessionFrom(data,state.lastActivity),true,'inactivity');return null;}
   const next=sessionFrom(data,state.lastActivity);
   if(next.userId!==state.userId){await disconnect(next);return null;}
   await writeAuth(next);return next;
@@ -69,6 +71,7 @@ async function signIn(message) {
   const next=sessionFrom(await response.json(),Date.now());
   const old=await readAuth();
   if(old)await disconnect(old);
+  await chrome.storage.local.remove('extensionLogoutReason');
   await writeAuth(next);
 }
 const ownPage=(sender,page)=>sender.id===chrome.runtime.id && sender.url===chrome.runtime.getURL(page);
@@ -104,7 +107,8 @@ chrome.runtime.onMessage.addListener((message,sender,sendResponse)=>{
       return {ok:true};
     }
     const state=await activeSession(action==='auth_get',action==='auth_get');
-    return {ok:true,connected:!!state,...(action==='auth_get'&&state?{token:state.access_token}:{})};
+    const reason=state?null:(await chrome.storage.local.get('extensionLogoutReason')).extensionLogoutReason||null;
+    return {ok:true,connected:!!state,reason,...(action==='auth_get'&&state?{token:state.access_token}:{})};
   }).then(sendResponse,err=>sendResponse({ok:false,error:err.message||'Authentication unavailable'}));
   return true;
 });

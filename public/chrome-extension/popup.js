@@ -26,7 +26,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let authToken = null;
   const API_URL = 'https://opivtrfgurwndilnbfmm.supabase.co/functions/v1';
 
-  const disconnectUI = () => {
+  const disconnectUI = (reason = null) => {
+    const notice=document.getElementById('sessionNotice');
+    notice.textContent=reason==='inactivity'?'Your session has expired due to inactivity. Please sign in again.':'';
+    notice.hidden=reason!=='inactivity';
     authToken=null;
     disconnectedBox.style.display='block';
     mainUI.style.display='none';
@@ -39,7 +42,9 @@ document.addEventListener('DOMContentLoaded', () => {
     await chrome.runtime.sendMessage({action:'auth_logout'});disconnectUI();
   });
   chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area==='local' && changes.extensionAuth && !changes.extensionAuth.newValue)disconnectUI();
+    if(area==='local' && changes.extensionAuth && !changes.extensionAuth.newValue){
+      chrome.storage.local.get('extensionLogoutReason').then(({extensionLogoutReason})=>disconnectUI(extensionLogoutReason)).catch(()=>disconnectUI());
+    }
   });
   let popupActivityAt=0;
   for(const type of ['pointerdown','keydown','wheel','pointermove'])document.addEventListener(type,event=>{
@@ -47,8 +52,8 @@ document.addEventListener('DOMContentLoaded', () => {
   },{passive:true});
   // The worker enforces expiry before returning a token, including after browser restart.
   chrome.runtime.sendMessage({action:'auth_get'}).then(async session=>{
-    if(!session?.ok){disconnectedBox.style.display='block';mainUI.style.display='none';disconnectedBox.querySelector('p').textContent=session?.error||'Unable to check your session. Reopen the extension to retry.';return;}
-    if(!session.connected){disconnectUI();return;}
+    if(!session?.ok){disconnectedBox.style.display='block';mainUI.style.display='none';document.getElementById('signInMessage').textContent=session?.error||'Unable to check your session. Reopen the extension to retry.';return;}
+    if(!session.connected){disconnectUI(session.reason);return;}
     authToken=session.token;
     disconnectedBox.style.display='none';
     mainUI.style.display='block';
@@ -455,7 +460,7 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const session=await chrome.runtime.sendMessage({action:'auth_get'});
       if(!session?.ok)throw Error(session?.error||'Authentication unavailable. Try again.');
-      if(!session.connected){disconnectUI();return;}
+      if(!session.connected){disconnectUI(session.reason);return;}
       authToken=session.token;
       const endpoint = action === 'detect' ? `${API_URL}/chrome-refined-detector` : `${API_URL}/run-humanizer`;
       const res = await fetch(endpoint, {
