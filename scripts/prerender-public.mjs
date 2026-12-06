@@ -3,6 +3,7 @@ import serverChromium from '@sparticuz/chromium';
 import { preview } from 'vite';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { routeShellMetadata, routeShellDestination } from './route-shell-metadata.mjs';
 const dist = path.resolve('dist');
 // Preserve the compiled client entry before index.html becomes the rendered homepage.
 const builtEntry = await readFile(path.join(dist, 'index.html'), 'utf8');
@@ -179,6 +180,24 @@ try {
       return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
     }, builtEntry);
     await writeFile(path.join(dist, 'app-shell.html'), appShell);
+    // Preserve the empty SPA mount and compiled assets; only the exact route's initial metadata differs.
+    for (const [route, metadata] of routeShellMetadata) {
+      const html = await shellPage.evaluate(({source, metadata}) => {
+        const doc = new DOMParser().parseFromString(source, 'text/html');
+        doc.title = metadata.title;
+        if (metadata.noindex) {
+          const robots = doc.createElement('meta');
+          robots.name = 'robots'; robots.content = 'noindex, follow';
+          // Helmet owns this tag after the application mounts and during client navigation.
+          robots.setAttribute('data-rh', 'true');
+          doc.head.append(robots);
+        }
+        return '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+      }, {source: appShell, metadata});
+      const destination = path.join(dist, routeShellDestination(route));
+      await mkdir(path.dirname(destination), {recursive: true});
+      await writeFile(destination, html);
+    }
   } finally {
     await shellPage.close();
   }

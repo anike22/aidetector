@@ -346,7 +346,7 @@
     },
     {
       "source": "/api/dashboard",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/api/dashboard.html"
     },
     {
       "source": "/api/docs",
@@ -354,7 +354,7 @@
     },
     {
       "source": "/apps",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/apps.html"
     },
     {
       "source": "/authorship",
@@ -362,11 +362,11 @@
     },
     {
       "source": "/authorship/dashboard",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/authorship/dashboard.html"
     },
     {
       "source": "/authorship/profile",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/authorship/profile.html"
     },
     {
       "source": "/authorship/records/:recordId",
@@ -398,11 +398,11 @@
     },
     {
       "source": "/careers",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/careers.html"
     },
     {
       "source": "/case-studies",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/case-studies.html"
     },
     {
       "source": "/chrome-extension",
@@ -414,7 +414,7 @@
     },
     {
       "source": "/community",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/community.html"
     },
     {
       "source": "/community/discussions/:id",
@@ -442,7 +442,7 @@
     },
     {
       "source": "/content-studio",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/content-studio.html"
     },
     {
       "source": "/content-studio/:id",
@@ -454,7 +454,7 @@
     },
     {
       "source": "/dashboard",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/dashboard.html"
     },
     {
       "source": "/dashboard/progress",
@@ -466,7 +466,7 @@
     },
     {
       "source": "/developer",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/developer.html"
     },
     {
       "source": "/embed",
@@ -594,7 +594,7 @@
     },
     {
       "source": "/integrations",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/integrations.html"
     },
     {
       "source": "/login",
@@ -602,7 +602,7 @@
     },
     {
       "source": "/newsletter",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/newsletter.html"
     },
     {
       "source": "/notifications",
@@ -614,7 +614,7 @@
     },
     {
       "source": "/organizations/manage",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/organizations/manage.html"
     },
     {
       "source": "/organizations/:orgId",
@@ -654,7 +654,7 @@
     },
     {
       "source": "/press",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/press.html"
     },
     {
       "source": "/pricing",
@@ -710,7 +710,7 @@
     },
     {
       "source": "/reset-password",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/reset-password.html"
     },
     {
       "source": "/reset-password/confirm",
@@ -722,7 +722,7 @@
     },
     {
       "source": "/security",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/security.html"
     },
     {
       "source": "/sell",
@@ -742,11 +742,11 @@
     },
     {
       "source": "/settings/preferences",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/settings/preferences.html"
     },
     {
       "source": "/signup",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/signup.html"
     },
     {
       "source": "/sitemap",
@@ -850,11 +850,11 @@
     },
     {
       "source": "/verified-authorship/register",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/verified-authorship/register.html"
     },
     {
       "source": "/verified-authorship/verify",
-      "destination": "/app-shell.html"
+      "destination": "/route-shells/verified-authorship/verify.html"
     },
     {
       "source": "/verify/:trackingCode",
@@ -1379,6 +1379,96 @@
     },
     {
       "source": "/organizations/:orgId/:path*",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/signup",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/dashboard",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/authorship/profile",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/security",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/content-studio",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/verified-authorship/register",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/api/dashboard",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/settings/preferences",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/reset-password",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/authorship/dashboard",
       "headers": [
         {
           "key": "X-Robots-Tag",

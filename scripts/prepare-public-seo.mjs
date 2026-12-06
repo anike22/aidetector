@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { routeShellMetadata, routeShellDestination } from './route-shell-metadata.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const origin = 'https://aidetector.cx';
 for (const name of ['.env.local', '.env']) {
@@ -131,13 +132,20 @@ export async function prepare() {
       // that creates soft-404 and duplicate-canonical indexing problems.
       continue;
     } else if (!paths.has(route)) {
-      config.rewrites.push({source: route, destination: '/app-shell.html'});
+      config.rewrites.push({source: route, destination: routeShellMetadata.has(route) ? routeShellDestination(route) : '/app-shell.html'});
     }
   }
   // Exact paths protect root-level private pages even when a catch-all parameter does not match an empty suffix.
   const privateExactPaths = ['/organizations/manage', '/organizations/:orgId', '/organizations/:orgId/:path*'];
   const unpublishedNoindexPaths = ['/essay-template/:path*', '/marketplace', '/marketplace/:path*'];
   config.headers = [{source: '/embed/widget', headers: [{key: 'X-Robots-Tag', value: 'noindex, nofollow'}]}, {source: '/:path*', headers: [{key: 'X-Content-Type-Options', value: 'nosniff'}]}, ...privateExactPaths.map(source => ({source, headers: [{key: 'X-Robots-Tag', value: 'noindex, follow'}]})), ...unpublishedNoindexPaths.map(source => ({source, headers: [{key: 'X-Robots-Tag', value: 'noindex, follow'}]})), ...['admin','dashboard','account','settings','content-studio','workspaces','prospecting','api/dashboard','authorship/dashboard','humanizer/history','signup','register','reset-password','payment-success','payment-cancel'].map(p => ({source: `/${p}/:path*`, headers: [{key: 'X-Robots-Tag', value: 'noindex, follow'}]})), {source: '/reports/:reportId/collaborate', headers: [{key: 'X-Robots-Tag', value: 'noindex, follow'}]}];
+  // Keep exact metadata-shell routes out of the editorial sitemap and preserve private indexing policy.
+  for (const [route, metadata] of routeShellMetadata) {
+    if (paths.has(route) || redirectSources.has(route) || !config.rewrites.some(r => r.source === route && r.destination === routeShellDestination(route))) throw new Error(`Unexpected route shell policy: ${route}`);
+    if (metadata.noindex && !config.headers.some(h => h.source === route && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex')))) {
+      config.headers.push({source: route, headers: [{key: 'X-Robots-Tag', value: 'noindex, follow'}]});
+    }
+  }
   for (const source of unpublishedNoindexPaths) {
     if (!config.headers.some(h => h.source === source && h.headers?.some(x => x.key === 'X-Robots-Tag' && x.value === 'noindex, follow'))) throw new Error(`Missing unpublished-route noindex header: ${source}`);
   }

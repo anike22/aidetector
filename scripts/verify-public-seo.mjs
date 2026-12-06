@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
+import { routeShellMetadata, routeShellDestination } from './route-shell-metadata.mjs';
 const xml = await readFile('dist/sitemap.xml', 'utf8');
 const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([,url]) => url);
 assert.equal(new Set(urls).size, urls.length, 'Duplicate sitemap URLs');
@@ -270,8 +271,23 @@ assert(/<script\b[^>]*type="module"[^>]*src="\/assets\//.test(appShell), 'SPA en
 assert(!/<h1\b|rel="canonical"|name="description"|name="robots"|property="og:|name="twitter:|type="application\/ld\+json"/i.test(appShell), 'SPA entry must not contain route-specific metadata or content');
 assert(!appShell.includes('AI Detector: Free AI Checker For ChatGPT'), 'Homepage title leaked into SPA entry');
 assert(!config.rewrites.some(r => r.destination === '/index.html'), 'Application rewrites must never target the rendered homepage');
-for (const route of ['/apps', '/community', '/verified-authorship/verify', '/embed/widget']) {
-  assert(config.rewrites.some(r => r.source === route && r.destination === '/app-shell.html'), 'Missing neutral SPA entry for ' + route);
+assert(config.rewrites.some(r => r.source === '/embed/widget' && r.destination === '/app-shell.html'), 'Missing neutral SPA entry for embed widget');
+const shellTitles = new Set();
+assert.equal(routeShellMetadata.size, 20, 'Missing duplicate-title audit routes');
+for (const [route, metadata] of routeShellMetadata) {
+  const destination = routeShellDestination(route);
+  assert.equal(config.rewrites.find(r => r.source === route)?.destination, destination, 'Missing exact metadata shell: ' + route);
+  assert(!allSitemapUrls.includes('https://aidetector.cx' + route), 'Unexpected metadata shell in editorial sitemap: ' + route);
+  const html = await readFile(path.join('dist', destination), 'utf8');
+  const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim();
+  assert.equal(title?.replaceAll('&amp;', '&'), metadata.title, 'Incorrect static title: ' + route);
+  assert(title !== 'AIDetector.cx' && !shellTitles.has(title), 'Duplicate static route title: ' + route);
+  shellTitles.add(title);
+  assert.equal(html.replace(/<title>[\s\S]*?<\/title>/, '<title>AIDetector.cx</title>').replace(/<meta name="robots" content="noindex, follow" data-rh="true">/, ''), appShell, 'Metadata shell must retain the same application entry: ' + route);
+  if (metadata.noindex) {
+    assert(/name="robots"[^>]*noindex/.test(html), 'Private metadata shell missing noindex: ' + route);
+    assert(config.headers.some(h => h.source === route && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex'))), 'Private metadata shell missing HTTP noindex: ' + route);
+  } else assert(!/name="robots"[^>]*noindex/.test(html), 'Public metadata shell unexpectedly noindex: ' + route);
 }
 const indexedHome = await readFile('dist/prerender/home/index.html', 'utf8');
 const indexedHomeTitle = indexedHome.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim();
@@ -394,7 +410,7 @@ for (const [source, destination] of retiredCustomerRoutes) {
 assert(urls.includes('https://aidetector.cx/organizations'), 'Organizations public landing missing from sitemap');
 assert(!allSitemapUrls.some(url => new URL(url).pathname.startsWith('/organizations/')), 'Private organization route in sitemap');
 assert(config.rewrites.some(r => r.source === '/organizations' && r.destination === '/prerender/organizations/index.html'), 'Organizations landing missing dedicated prerender');
-assert(config.rewrites.some(r => r.source === '/organizations/manage' && r.destination === '/app-shell.html'), 'Organization management missing SPA route');
+assert(config.rewrites.some(r => r.source === '/organizations/manage' && r.destination === routeShellDestination('/organizations/manage')), 'Organization management missing SPA route');
 assert(!config.headers.some(h => ['/organizations', '/organizations/:path*'].includes(h.source) && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex'))), 'Public organizations page must not inherit noindex');
 for (const source of ['/organizations/manage', '/organizations/:orgId', '/organizations/:orgId/:path*']) {
   assert(config.headers.some(h => h.source === source && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex'))), 'Private organization route missing noindex: ' + source);
