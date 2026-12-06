@@ -1,0 +1,32 @@
+name: Final native-first laboratory freeze
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['lab/detector/nativeFirstFrozen.ts','lab/detector/nativeFirstFrozen.test.ts','.github/workflows/native-first-freeze.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify frozen production sources and lab isolation
+        run: |
+          set -euo pipefail
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src supabase public
+          python3 -c 'import json; assert json.load(open("vercel.json"))["git"]["deploymentEnabled"]["lab/**"] is False'
+          test "$(git hash-object lab/detector/collectDualProviderEvidence.ts)" = c6cbacc26e1fe63cfb82132bc70af1821dc0a0f0
+          test "$(git hash-object lab/detector/prepareSeparateModeInputs.ts)" = 9494b1223afcb496a532f8c932682c7f86f8dc3d
+          test "$(git hash-object lab/detector/labRunLimiter.ts)" = 019e6dedd1b97274ed5619650f95b3fc2edeed5e
+      - name: Verify native result parity and optional evidence isolation
+        run: |
+          npm exec --yes --package=esbuild@0.25.0 -- esbuild lab/detector/nativeFirstFrozen.test.ts --bundle --platform=node --format=esm --outfile=/tmp/native-first-freeze.mjs
+          node /tmp/native-first-freeze.mjs
