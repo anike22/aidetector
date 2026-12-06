@@ -1,0 +1,23 @@
+[
+  {
+    "id": "r03",
+    "label": "ai_refined",
+    "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+    "draft": "A museum can provide visitors with a clearer understanding of historical objects by displaying the contexts in which they were used. Labels should explain an object's purpose as well as its date.",
+    "text": "There's a small brass key in the display case, and the label says it was made around 1850. Fine, but that doesn't tell me much about the person who carried it. I'd like to know whether it opened a front door, a cabinet at work, or a drawer somebody kept locked at home. Even if the curator doesn't know the answer, they could explain what similar keys were used for. A few lines about the ordinary business of keeping things safe might make this object more interesting than a whole paragraph about brass."
+  },
+  {
+    "id": "r04",
+    "label": "ai_refined",
+    "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+    "draft": "A committee evaluated a proposal to extend the opening hours of a community facility. Members found that the current timetable did not accommodate several groups of users. They agreed to trial later closing times.",
+    "text": "The usual argument about the centre came up again on Tuesday. It closes at six, which is fine if you're retired or can leave work early. A few people said they had tried getting there after work and found the doors locked. We didn't have figures for how many people would come later in the evening, so nobody wanted to commit to another full shift. In the end we agreed to keep it open until eight on Thursdays for six weeks. We can look at the attendance sheets then and decide whether it's worth doing on other days."
+  },
+  {
+    "id": "r05",
+    "label": "ai_refined",
+    "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+    "draft": "When collecting rainfall data, instruments must be placed away from structures that could affect the measurements. Observers should record the amount at consistent times and document any irregularities.",
+    "text": "The rain gauge shouldn't sit right next to the garden wall. During a windy shower, some of the rain will miss it; water running off the wall may end up in the gauge instead. Put it somewhere open and make sure it stands straight. Check it at roughly the same time each day. If you forget on Wednesday, don't divide Thursday's reading by two and call those your daily totals. Write down the dates you actually checked it. A slightly incomplete set of observations is still useful if the person reading it knows which measurements are missing."
+  }
+]

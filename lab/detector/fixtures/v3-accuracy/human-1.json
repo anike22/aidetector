@@ -1,0 +1,16 @@
+[
+  {
+    "id": "h01",
+    "label": "human",
+    "source": "John F. Kennedy, 1961-01-20, National Archives",
+    "url": "https://www.archives.gov/milestone-documents/president-john-f-kennedys-inaugural-address",
+    "text": "We observe today not a victory of party but a celebration of freedom--symbolizing an end as well as a beginning--signifying renewal as well as change. For I have sworn before you and Almighty God the same solemn oath our forbears prescribed nearly a century and three-quarters ago.\nThe world is very different now. For man holds in his mortal hands the power to abolish all forms of human poverty and all forms of human life. And yet the same revolutionary beliefs for which our forebears fought are still at issue around the globe--the belief that the rights of man come not from the generosity of the state but from the hand of God."
+  },
+  {
+    "id": "h02",
+    "label": "human",
+    "source": "Dwight D. Eisenhower, 1961-01-17, National Archives",
+    "url": "https://www.archives.gov/milestone-documents/president-dwight-d-eisenhowers-farewell-address",
+    "text": "Our people expect their President and the Congress to find essential agreement on issues of great moment, the wise resolution of which will better shape the future of the Nation.\nMy own relations with the Congress, which began on a remote and tenuous basis when, long ago, a member of the Senate appointed me to West Point, have since ranged to the intimate during the war and immediate post-war period, and, finally, to the mutually interdependent during these past eight years."
+  }
+]

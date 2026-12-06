@@ -1,0 +1,16 @@
+[
+  {
+    "id": "h03",
+    "label": "human",
+    "source": "Barack Obama, 2014-04-10, archived White House transcript",
+    "url": "https://obamawhitehouse.archives.gov/the-press-office/2014/04/10/remarks-president-lbj-presidential-library-civil-rights-summit",
+    "text": "Those of us who have had the singular privilege to hold the office of the Presidency know well that progress in this country can be hard and it can be slow, frustrating and sometimes you’re stymied. The office humbles you. You’re reminded daily that in this great democracy, you are but a relay swimmer in the currents of history, bound by decisions made by those who came before, reliant on the efforts of those who will follow to fully vindicate your vision."
+  },
+  {
+    "id": "h04",
+    "label": "human",
+    "source": "NASA, Lina Tran, 2018-02-13, Eclipse Season Starts for NASA's SDO",
+    "url": "https://www.nasa.gov/solar-system/eclipse-season-starts-for-nasas-sdo/",
+    "text": "So marks the beginning of SDO’s eclipse season — as well as the mission’s eighth launch anniversary. SDO’s eclipse season is a three-week period that comes twice a year near the equinoxes during which Earth blocks SDO’s view of the Sun for a short while each day. The eclipses are fairly short near the beginning and end of the season but ramp up to 72 minutes in the middle. Most spacecraft observing the Sun from an orbit around Earth have to contend with such eclipses.\nSDO’s orbit is designed to maximize the amount of data the spacecraft can send back to Earth, but twice a year Earth gets in the way of the spacecraft’s view. The spring eclipse season began on Feb. 10 with a partial eclipse and concludes March 5, 2018."
+  }
+]

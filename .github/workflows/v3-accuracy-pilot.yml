@@ -1,0 +1,64 @@
+name: One-time V3 development accuracy pilot
+on:
+  push:
+    branches: ['lab/website-detector-baseline-20261205']
+    paths: ['.github/workflows/v3-accuracy-pilot.yml']
+permissions:
+  contents: read
+concurrency:
+  group: detector-lab-one-time-pilot-20261206
+  cancel-in-progress: false
+jobs:
+  evaluation:
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205' && github.event.before == '65a88a611c9aa2528a41807495e2345916c8b0b0' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: detector-lab
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.16.0'
+      - name: Verify exact laboratory-only changes and frozen source identities
+        shell: bash
+        run: |
+          set -euo pipefail
+          diff -u <(printf '%s\n' '.github/workflows/v3-accuracy-pilot.yml' 'lab/detector/fixtures/v3-accuracy/ai-1.json' 'lab/detector/fixtures/v3-accuracy/ai-2.json' 'lab/detector/fixtures/v3-accuracy/human-1.json' 'lab/detector/fixtures/v3-accuracy/human-2.json' 'lab/detector/fixtures/v3-accuracy/human-3.json' 'lab/detector/fixtures/v3-accuracy/refined-1.json' 'lab/detector/fixtures/v3-accuracy/refined-2.json' 'lab/detector/v3AccuracyPilot.ts' 'lab/detector/v3AccuracyTransport.ts') <(git diff --name-only 65a88a611c9aa2528a41807495e2345916c8b0b0 HEAD | sort)
+          git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src supabase public
+          python3 -c 'import json; assert json.load(open("vercel.json"))["git"]["deploymentEnabled"]["lab/**"] is False'
+          test "$(git hash-object lab/detector/fixtures/v3-accuracy/human-1.json)" = "1e7bcb87db1024c5143f876e4be64120a44d592c"
+          test "$(git hash-object lab/detector/fixtures/v3-accuracy/human-2.json)" = "fdd9893bc7b332d8c73dc190b45c73b8c61425a0"
+          test "$(git hash-object lab/detector/fixtures/v3-accuracy/human-3.json)" = "f65fdec1d9484bdf41a2a01c73f0baa86027b2f0"
+          test "$(git hash-object lab/detector/fixtures/v3-accuracy/ai-1.json)" = "f8da8af615bc890791cf11fc3e42fb9f08c7c360"
+          test "$(git hash-object lab/detector/fixtures/v3-accuracy/ai-2.json)" = "68838be818980ef0a2e5ebd45d64b4338463320b"
+          test "$(git hash-object lab/detector/fixtures/v3-accuracy/refined-1.json)" = "000e41f0c71322d2af0ef620978e09c1876b56fc"
+          test "$(git hash-object lab/detector/fixtures/v3-accuracy/refined-2.json)" = "ebd7a61ad64a77b1c0980208405d9650ee7bfe50"
+          test "$(git hash-object lab/detector/v3AccuracyTransport.ts)" = "4991ba5c6b8cea7fd7564e46cbafa2cccb029747"
+          test "$(git hash-object lab/detector/v3AccuracyPilot.ts)" = "ef9dba44c3e97b4b05a5bf9da3a3999ba7df9cfb"
+          test "$(git hash-object lab/detector/geminiEvidenceV3.ts)" = "f12bf0df07be41192c1ff6df331ba86c4c078b22"
+          test "$(git hash-object lab/detector/openaiEvidenceV3.ts)" = "9b951f7dea997380c1fdf63d6d0d09e127fa7158"
+          test "$(git hash-object lab/detector/evidenceQualityV3.ts)" = "aa079c41b83d7b019e9d588a76a2117c5bc7deda"
+          test "$(git hash-object lab/detector/evidenceQualityV2.ts)" = "b2e57b7eef901c9fe08957da72b9bc0b1f2fbd90"
+          test "$(git hash-object lab/detector/geminiEvidence.ts)" = "3ebbfb75e541a27d39f094f5c0aeb13f6ac81a5a"
+          test "$(git hash-object lab/detector/labRunLimiter.ts)" = "019e6dedd1b97274ed5619650f95b3fc2edeed5e"
+          test "$(git hash-object lab/detector/fixtures/gemini-development-pilot.json)" = "a1ab9987fee9b7bd95946402c62b7129e5e24d1d"
+      - name: Bundle and run offline preflight with no API credentials
+        run: |
+          mkdir -p lab-v3-tmp
+          npm exec --yes --package=esbuild@0.25.0 -- esbuild lab/detector/v3AccuracyPilot.ts --bundle --platform=node --format=esm --outfile=lab-v3-tmp/pilot.mjs
+          node lab-v3-tmp/pilot.mjs --preflight
+      - name: Execute one approved V3-only accuracy pilot
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: node lab-v3-tmp/pilot.mjs --execute
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v3-accuracy-pilot-evidence
+          path: lab-v3-out/
+          retention-days: 30
+          if-no-files-found: warn

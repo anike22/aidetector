@@ -1,0 +1,16 @@
+[
+  {
+    "id": "r01",
+    "label": "ai_refined",
+    "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+    "draft": "A small repair to the hall roof was delayed because the first set of measurements was inaccurate. The volunteers obtained replacement materials and organized the work over two weekends. They completed the repairs before the next meeting.",
+    "text": "We had meant to finish the roof at the hall on Saturday, but the sheets we ordered were the wrong width. Nobody wanted to admit who had taken the measurements. We put the kettle on, measured the gap again and rang the supplier. By then it was too late to get anything delivered that afternoon. The following weekend four of us went back. The last sheet was awkward because of the gutter, and we had to shift the ladder twice. We finished on Sunday, just in time for the chairs to go back before Monday's meeting."
+  },
+  {
+    "id": "r02",
+    "label": "ai_refined",
+    "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+    "draft": "Urban trees can reduce surface temperatures by providing shade and releasing water vapor. The amount of cooling depends on canopy size, available moisture and surrounding surfaces.",
+    "text": "Stand under a tree on a hot afternoon, then walk ten metres into a car park. The difference is obvious, even if a weather station nearby gives the same air temperature for both spots. Part of the reason is shade: the pavement is not absorbing as much sunlight. Trees also lose water through their leaves, which uses energy and can cool the surrounding air. That second effect depends rather a lot on whether the tree has enough water. A dry, struggling sapling in a concrete planter is unlikely to do the same job as a mature tree with a broad canopy."
+  }
+]
