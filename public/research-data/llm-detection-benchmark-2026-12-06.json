@@ -12,7 +12,7 @@
     "providerRequests": 30,
     "balancedVersion": "2.5.1",
     "balancedMapping": "likely-ai and mostly-ai-human-edited => AI; likely-human and mostly-human-ai-assisted => human; all other verdicts => inconclusive",
-    "medoMapping": "High risk => AI; Low risk => human; Medium risk => inconclusive",
+    "highSensitivityMapping": "High risk => AI; Low risk => human; Medium risk => inconclusive",
     "geminiModel": "gemini-3.5-flash-lite",
     "openaiModel": "gpt-4o-mini-2024-07-18",
     "providerPrompt": "V3 experimental direct authorship assessment with exact quotation and multiple-supporting-cue requirements",
@@ -43,7 +43,7 @@
       "strictAccuracy": 0.6,
       "conditionalAccuracy": 0.6
     },
-    "medo": {
+    "high_sensitivity": {
       "n": 15,
       "valid": 15,
       "decisive": 13,
@@ -94,7 +94,7 @@
         "strictAccuracy": 0.8,
         "conditionalAccuracy": 0.8
       },
-      "medo": {
+      "high_sensitivity": {
         "n": 5,
         "valid": 5,
         "decisive": 3,
@@ -144,7 +144,7 @@
         "strictAccuracy": 0.8,
         "conditionalAccuracy": 0.8
       },
-      "medo": {
+      "high_sensitivity": {
         "n": 5,
         "valid": 5,
         "decisive": 5,
@@ -194,7 +194,7 @@
         "strictAccuracy": 0.2,
         "conditionalAccuracy": 0.2
       },
-      "medo": {
+      "high_sensitivity": {
         "n": 5,
         "valid": 5,
         "decisive": 5,
@@ -246,7 +246,7 @@
           "aiLikelihood": 12,
           "nativeVerdict": "likely-human"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "inconclusive",
           "aiLikelihood": 62,
@@ -281,7 +281,7 @@
           "aiLikelihood": 69,
           "nativeVerdict": "likely-ai"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "ai",
           "aiLikelihood": 86,
@@ -315,7 +315,7 @@
           "aiLikelihood": 9,
           "nativeVerdict": "likely-human"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "ai",
           "aiLikelihood": 83,
@@ -349,7 +349,7 @@
           "aiLikelihood": 62,
           "nativeVerdict": "likely-ai"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "inconclusive",
           "aiLikelihood": 66,
@@ -384,7 +384,7 @@
           "aiLikelihood": 68,
           "nativeVerdict": "likely-ai"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "ai",
           "aiLikelihood": 87,
@@ -418,7 +418,7 @@
           "aiLikelihood": 64,
           "nativeVerdict": "likely-ai"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "ai",
           "aiLikelihood": 90,
@@ -453,7 +453,7 @@
           "aiLikelihood": 6,
           "nativeVerdict": "likely-human"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "human",
           "aiLikelihood": 40,
@@ -488,7 +488,7 @@
           "aiLikelihood": 62,
           "nativeVerdict": "likely-ai"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "ai",
           "aiLikelihood": 80,
@@ -523,7 +523,7 @@
           "aiLikelihood": 21,
           "nativeVerdict": "mostly-human-ai-assisted"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "ai",
           "aiLikelihood": 85,
@@ -558,7 +558,7 @@
           "aiLikelihood": 12,
           "nativeVerdict": "likely-human"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "ai",
           "aiLikelihood": 75,
@@ -593,7 +593,7 @@
           "aiLikelihood": 12,
           "nativeVerdict": "likely-human"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "ai",
           "aiLikelihood": 74,
@@ -628,7 +628,7 @@
           "aiLikelihood": 15,
           "nativeVerdict": "likely-human"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "ai",
           "aiLikelihood": 85,
@@ -663,7 +663,7 @@
           "aiLikelihood": 9,
           "nativeVerdict": "likely-human"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "ai",
           "aiLikelihood": 83,
@@ -698,7 +698,7 @@
           "aiLikelihood": 66,
           "nativeVerdict": "likely-ai"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "ai",
           "aiLikelihood": 84,
@@ -733,7 +733,7 @@
           "aiLikelihood": 11,
           "nativeVerdict": "likely-human"
         },
-        "medo": {
+        "high_sensitivity": {
           "status": "valid",
           "verdict": "ai",
           "aiLikelihood": 78,
