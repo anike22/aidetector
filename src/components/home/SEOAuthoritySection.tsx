@@ -13,7 +13,7 @@ const AUTHORITY_AREAS = [
       { label: 'Why Essays Get Flagged as AI', to: '/guides/why-was-my-essay-flagged-as-ai' },
       { label: 'Words That Trigger AI Detection', to: '/guides/words-that-trigger-ai-detection' },
       { label: 'Best Practices for Educators', to: '/guides/best-practices-for-educators' },
-      { label: 'Multilingual Detection Guide', to: '/guides/multilingual-detection-guide' },
+      { label: 'Multilingual Detection Guide', to: '/research/language-benchmark-overview' },
       { label: 'Embed the Free AI Detector on Your Website', to: '/embed' },
     ],
   },
