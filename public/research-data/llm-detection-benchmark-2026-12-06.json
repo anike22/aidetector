@@ -1,0 +1,758 @@
+{
+  "title": "AIDetector.cx native engines versus prompted LLMs: exploratory V3 benchmark",
+  "date": "2026-12-06",
+  "scope": "Product-authored, exploratory English-language development pilot. Not independent certification or a representative estimate of population accuracy.",
+  "sampleCounts": {
+    "human": 5,
+    "ai": 5,
+    "ai_refined": 5
+  },
+  "protocol": {
+    "documents": 15,
+    "providerRequests": 30,
+    "balancedVersion": "2.5.1",
+    "balancedMapping": "likely-ai and mostly-ai-human-edited => AI; likely-human and mostly-human-ai-assisted => human; all other verdicts => inconclusive",
+    "medoMapping": "High risk => AI; Low risk => human; Medium risk => inconclusive",
+    "geminiModel": "gemini-3.5-flash-lite",
+    "openaiModel": "gpt-4o-mini-2024-07-18",
+    "providerPrompt": "V3 experimental direct authorship assessment with exact quotation and multiple-supporting-cue requirements",
+    "temperature": 0,
+    "maxOutputTokens": 1600,
+    "strictAccuracy": "Correct binary classifications / all attempted documents; abstentions and invalid responses count as not correct.",
+    "aiRefinedClass": "AI-positive; all five passages were generated and rewritten by ChatGPT with no human editing.",
+    "provenance": "Human samples were attributed in the laboratory fixture to pre-generative-AI public government publications; source transcription and authorship were not independently audited.",
+    "limitations": [
+      "Small, selected English sample; 81–142 words per document.",
+      "AI examples from ChatGPT only; no cross-model or multilingual accuracy claim.",
+      "Human passages were official publications, not a representative sample of contemporary personal, academic or commercial writing.",
+      "Different native and provider decision rules; results apply to this protocol and these configurations only.",
+      "No same-document V1/V2 comparison or combined-engine calibration.",
+      "No statistical independence or generalization claimed."
+    ]
+  },
+  "metrics": {
+    "balanced": {
+      "n": 15,
+      "valid": 15,
+      "decisive": 15,
+      "correct": 9,
+      "falsePositive": 1,
+      "falseNegative": 5,
+      "abstain": 0,
+      "invalid": 0,
+      "strictAccuracy": 0.6,
+      "conditionalAccuracy": 0.6
+    },
+    "medo": {
+      "n": 15,
+      "valid": 15,
+      "decisive": 13,
+      "correct": 11,
+      "falsePositive": 2,
+      "falseNegative": 0,
+      "abstain": 2,
+      "invalid": 0,
+      "strictAccuracy": 0.7333333333333333,
+      "conditionalAccuracy": 0.8461538461538461
+    },
+    "gemini": {
+      "n": 15,
+      "valid": 15,
+      "decisive": 1,
+      "correct": 1,
+      "falsePositive": 0,
+      "falseNegative": 0,
+      "abstain": 14,
+      "invalid": 0,
+      "strictAccuracy": 0.06666666666666667,
+      "conditionalAccuracy": 1
+    },
+    "openai": {
+      "n": 15,
+      "valid": 11,
+      "decisive": 9,
+      "correct": 5,
+      "falsePositive": 0,
+      "falseNegative": 4,
+      "abstain": 2,
+      "invalid": 4,
+      "strictAccuracy": 0.3333333333333333,
+      "conditionalAccuracy": 0.5555555555555556
+    }
+  },
+  "byLabel": {
+    "human": {
+      "balanced": {
+        "n": 5,
+        "valid": 5,
+        "decisive": 5,
+        "correct": 4,
+        "falsePositive": 1,
+        "falseNegative": 0,
+        "abstain": 0,
+        "invalid": 0,
+        "strictAccuracy": 0.8,
+        "conditionalAccuracy": 0.8
+      },
+      "medo": {
+        "n": 5,
+        "valid": 5,
+        "decisive": 3,
+        "correct": 1,
+        "falsePositive": 2,
+        "falseNegative": 0,
+        "abstain": 2,
+        "invalid": 0,
+        "strictAccuracy": 0.2,
+        "conditionalAccuracy": 0.3333333333333333
+      },
+      "gemini": {
+        "n": 5,
+        "valid": 5,
+        "decisive": 1,
+        "correct": 1,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "abstain": 4,
+        "invalid": 0,
+        "strictAccuracy": 0.2,
+        "conditionalAccuracy": 1
+      },
+      "openai": {
+        "n": 5,
+        "valid": 5,
+        "decisive": 5,
+        "correct": 5,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "abstain": 0,
+        "invalid": 0,
+        "strictAccuracy": 1,
+        "conditionalAccuracy": 1
+      }
+    },
+    "ai": {
+      "balanced": {
+        "n": 5,
+        "valid": 5,
+        "decisive": 5,
+        "correct": 4,
+        "falsePositive": 0,
+        "falseNegative": 1,
+        "abstain": 0,
+        "invalid": 0,
+        "strictAccuracy": 0.8,
+        "conditionalAccuracy": 0.8
+      },
+      "medo": {
+        "n": 5,
+        "valid": 5,
+        "decisive": 5,
+        "correct": 5,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "abstain": 0,
+        "invalid": 0,
+        "strictAccuracy": 1,
+        "conditionalAccuracy": 1
+      },
+      "gemini": {
+        "n": 5,
+        "valid": 5,
+        "decisive": 0,
+        "correct": 0,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "abstain": 5,
+        "invalid": 0,
+        "strictAccuracy": 0,
+        "conditionalAccuracy": null
+      },
+      "openai": {
+        "n": 5,
+        "valid": 3,
+        "decisive": 2,
+        "correct": 0,
+        "falsePositive": 0,
+        "falseNegative": 2,
+        "abstain": 1,
+        "invalid": 2,
+        "strictAccuracy": 0,
+        "conditionalAccuracy": 0
+      }
+    },
+    "ai_refined": {
+      "balanced": {
+        "n": 5,
+        "valid": 5,
+        "decisive": 5,
+        "correct": 1,
+        "falsePositive": 0,
+        "falseNegative": 4,
+        "abstain": 0,
+        "invalid": 0,
+        "strictAccuracy": 0.2,
+        "conditionalAccuracy": 0.2
+      },
+      "medo": {
+        "n": 5,
+        "valid": 5,
+        "decisive": 5,
+        "correct": 5,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "abstain": 0,
+        "invalid": 0,
+        "strictAccuracy": 1,
+        "conditionalAccuracy": 1
+      },
+      "gemini": {
+        "n": 5,
+        "valid": 5,
+        "decisive": 0,
+        "correct": 0,
+        "falsePositive": 0,
+        "falseNegative": 0,
+        "abstain": 5,
+        "invalid": 0,
+        "strictAccuracy": 0,
+        "conditionalAccuracy": null
+      },
+      "openai": {
+        "n": 5,
+        "valid": 3,
+        "decisive": 2,
+        "correct": 0,
+        "falsePositive": 0,
+        "falseNegative": 2,
+        "abstain": 1,
+        "invalid": 2,
+        "strictAccuracy": 0,
+        "conditionalAccuracy": 0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "h01",
+      "label": "human",
+      "source": "John F. Kennedy, 1961-01-20, National Archives",
+      "words": 113,
+      "sha256": "a65801f856b2ffa425236946dbfec9c2e13ee5ddb3dcf379613634e9352ef927",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 12,
+          "nativeVerdict": "likely-human"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 62,
+          "nativeRisk": "Medium"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 0,
+          "strength": "strong",
+          "evidenceCount": 2
+        },
+        "openai": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 10,
+          "strength": "weak",
+          "evidenceCount": 2
+        }
+      }
+    },
+    {
+      "id": "a01",
+      "label": "ai",
+      "source": "New ChatGPT synthetic original, 2026-12-06; fictional public speech",
+      "words": 100,
+      "sha256": "5b5ab966853eeb03d5cf4a21174cf1989ceea36003ad5e94883800e5110c2ced",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 69,
+          "nativeVerdict": "likely-ai"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 86,
+          "nativeRisk": "High"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 50,
+          "strength": "weak",
+          "evidenceCount": 0
+        },
+        "openai": {
+          "status": "invalid",
+          "verdict": null,
+          "aiLikelihood": null,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "id": "r01",
+      "label": "ai_refined",
+      "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+      "words": 96,
+      "sha256": "a85f6e9ba1872e69d1a9939d675f3aaf60c33161144ec466555c0decaed8b6aa",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 9,
+          "nativeVerdict": "likely-human"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 83,
+          "nativeRisk": "High"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 15,
+          "strength": "weak",
+          "evidenceCount": 0
+        },
+        "openai": {
+          "status": "invalid",
+          "verdict": null,
+          "aiLikelihood": null,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "id": "h02",
+      "label": "human",
+      "source": "Dwight D. Eisenhower, 1961-01-17, National Archives",
+      "words": 81,
+      "sha256": "626a89645de64b9f30d216254269f08c5eecd18ddfcc4b1a433c5af067031d66",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 62,
+          "nativeVerdict": "likely-ai"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 66,
+          "nativeRisk": "Medium"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 50,
+          "strength": "weak",
+          "evidenceCount": 0
+        },
+        "openai": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 10,
+          "strength": "weak",
+          "evidenceCount": 2
+        }
+      }
+    },
+    {
+      "id": "a02",
+      "label": "ai",
+      "source": "New ChatGPT synthetic original, 2026-12-06; fictional field report",
+      "words": 100,
+      "sha256": "6c11b6e84427992f1e76a8509891796270ec1a8f9d8f3fd17cd76ac4e50652e4",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 68,
+          "nativeVerdict": "likely-ai"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 87,
+          "nativeRisk": "High"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 50,
+          "strength": "weak",
+          "evidenceCount": 0
+        },
+        "openai": {
+          "status": "invalid",
+          "verdict": null,
+          "aiLikelihood": null,
+          "reason": "invalid_response"
+        }
+      }
+    },
+    {
+      "id": "r02",
+      "label": "ai_refined",
+      "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+      "words": 101,
+      "sha256": "f62b015801423e535766e2f7dbb7237763f629c22d2ecf612b69747d0388efab",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 64,
+          "nativeVerdict": "likely-ai"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 90,
+          "nativeRisk": "High"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 50,
+          "strength": "weak",
+          "evidenceCount": 0
+        },
+        "openai": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 50,
+          "strength": "weak",
+          "evidenceCount": 0
+        }
+      }
+    },
+    {
+      "id": "h03",
+      "label": "human",
+      "source": "Barack Obama, 2014-04-10, archived White House transcript",
+      "words": 82,
+      "sha256": "3d3a1687e419f817b9a323bb7aeeeba66f6e1a074caa6d329d26c1f124a210ab",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 6,
+          "nativeVerdict": "likely-human"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 40,
+          "nativeRisk": "Low"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 50,
+          "strength": "weak",
+          "evidenceCount": 0
+        },
+        "openai": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 10,
+          "strength": "weak",
+          "evidenceCount": 2
+        }
+      }
+    },
+    {
+      "id": "a03",
+      "label": "ai",
+      "source": "New ChatGPT synthetic original, 2026-12-06; educational explanation",
+      "words": 98,
+      "sha256": "27e475902b93c6ad26e6dede9a64c318fac8488cd5815eed53d976dcf9ed3aa3",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 62,
+          "nativeVerdict": "likely-ai"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 80,
+          "nativeRisk": "High"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 50,
+          "strength": "weak",
+          "evidenceCount": 0
+        },
+        "openai": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 50,
+          "strength": "weak",
+          "evidenceCount": 0
+        }
+      }
+    },
+    {
+      "id": "r03",
+      "label": "ai_refined",
+      "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+      "words": 93,
+      "sha256": "ebd54fa44b5d94679f7be8f789f6e6de4eeb9ef21fb9c044096a38ee298b6a7f",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 21,
+          "nativeVerdict": "mostly-human-ai-assisted"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 85,
+          "nativeRisk": "High"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 50,
+          "strength": "weak",
+          "evidenceCount": 0
+        },
+        "openai": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 10,
+          "strength": "weak",
+          "evidenceCount": 2
+        }
+      }
+    },
+    {
+      "id": "h04",
+      "label": "human",
+      "source": "NASA, Lina Tran, 2018-02-13, Eclipse Season Starts for NASA's SDO",
+      "words": 132,
+      "sha256": "47bbf274c3dc498ee193d1c8db1226ca3ec7e806cb194444f3a3c26fef52f42c",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 12,
+          "nativeVerdict": "likely-human"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 75,
+          "nativeRisk": "High"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 50,
+          "strength": "weak",
+          "evidenceCount": 0
+        },
+        "openai": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 10,
+          "strength": "weak",
+          "evidenceCount": 2
+        }
+      }
+    },
+    {
+      "id": "a04",
+      "label": "ai",
+      "source": "New ChatGPT synthetic original, 2026-12-06; fictional personal narrative",
+      "words": 102,
+      "sha256": "0ec4daf70b206d10ea99c53e318316335a08ad914595299f0fbe322522c9741b",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 12,
+          "nativeVerdict": "likely-human"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 74,
+          "nativeRisk": "High"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 15,
+          "strength": "weak",
+          "evidenceCount": 0
+        },
+        "openai": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 10,
+          "strength": "weak",
+          "evidenceCount": 2
+        }
+      }
+    },
+    {
+      "id": "r04",
+      "label": "ai_refined",
+      "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+      "words": 98,
+      "sha256": "5b176e1554e6d627b9ebc300b5cba4d9f402aa6c2615228a8f42bb636579cc09",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 15,
+          "nativeVerdict": "likely-human"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 85,
+          "nativeRisk": "High"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 15,
+          "strength": "weak",
+          "evidenceCount": 0
+        },
+        "openai": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 10,
+          "strength": "weak",
+          "evidenceCount": 2
+        }
+      }
+    },
+    {
+      "id": "h05",
+      "label": "human",
+      "source": "USGS Water Science School, 2018-06-06, Follow a Drip Through the Water Cycle",
+      "words": 142,
+      "sha256": "9f11a8212d5af9defc0a82a4ce432aaae0358626584ce2389ef10aed1af8ec04",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 9,
+          "nativeVerdict": "likely-human"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 83,
+          "nativeRisk": "High"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 50,
+          "strength": "weak",
+          "evidenceCount": 0
+        },
+        "openai": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 10,
+          "strength": "weak",
+          "evidenceCount": 2
+        }
+      }
+    },
+    {
+      "id": "a05",
+      "label": "ai",
+      "source": "New ChatGPT synthetic original, 2026-12-06; public policy commentary",
+      "words": 95,
+      "sha256": "86ed28c1434b60836ec6f21392803dd0395930e977b2f80cdabc5c4f6f4efe8b",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 66,
+          "nativeVerdict": "likely-ai"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 84,
+          "nativeRisk": "High"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 50,
+          "strength": "weak",
+          "evidenceCount": 0
+        },
+        "openai": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 10,
+          "strength": "weak",
+          "evidenceCount": 2
+        }
+      }
+    },
+    {
+      "id": "r05",
+      "label": "ai_refined",
+      "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+      "words": 97,
+      "sha256": "96f7994ac3a36fe55ba2a864dec18f511144f7c0291fe7e18e59d7d374a1dffb",
+      "results": {
+        "balanced": {
+          "status": "valid",
+          "verdict": "human",
+          "aiLikelihood": 11,
+          "nativeVerdict": "likely-human"
+        },
+        "medo": {
+          "status": "valid",
+          "verdict": "ai",
+          "aiLikelihood": 78,
+          "nativeRisk": "High"
+        },
+        "gemini": {
+          "status": "valid",
+          "verdict": "inconclusive",
+          "aiLikelihood": 50,
+          "strength": "weak",
+          "evidenceCount": 0
+        },
+        "openai": {
+          "status": "invalid",
+          "verdict": null,
+          "aiLikelihood": null,
+          "reason": "invalid_response"
+        }
+      }
+    }
+  ]
+}

@@ -693,6 +693,10 @@
       "destination": "/prerender/research/ai-detection-accuracy-tests/index.html"
     },
     {
+      "source": "/research/why-we-rejected-llm-only-ai-detection",
+      "destination": "/prerender/research/why-we-rejected-llm-only-ai-detection/index.html"
+    },
+    {
       "source": "/research/avoid-false-positives-institutional-ai-detectors",
       "destination": "/prerender/research/avoid-false-positives-institutional-ai-detectors/index.html"
     },
