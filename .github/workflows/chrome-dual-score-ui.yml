@@ -5,6 +5,7 @@ on:
       - 'public/chrome-extension/**'
       - 'scripts/chrome-extension/verify-dual-score-cards.mjs'
       - 'scripts/chrome-extension/verify-idle-auth.mjs'
+      - 'scripts/chrome-extension/verify-credit-notice.mjs'
       - '.github/workflows/chrome-dual-score-ui.yml'
   workflow_dispatch:
 permissions:
@@ -21,14 +22,15 @@ jobs:
           node-version: '22'
       - run: node scripts/chrome-extension/verify-dual-score-cards.mjs
       - run: node scripts/chrome-extension/verify-idle-auth.mjs
+      - run: node scripts/chrome-extension/verify-credit-notice.mjs
       - run: |
           for file in public/chrome-extension/*.js; do node --check "$file"; done
           mkdir -p dist-extension
           cd public/chrome-extension
-          zip -qr ../../dist-extension/aidetector-chrome-1.0.18.zip .
-      - run: unzip -t dist-extension/aidetector-chrome-1.0.18.zip
+          zip -qr ../../dist-extension/aidetector-chrome-1.0.19.zip .
+      - run: unzip -t dist-extension/aidetector-chrome-1.0.19.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: aidetector-chrome-1.0.18
-          path: dist-extension/aidetector-chrome-1.0.18.zip
+          name: aidetector-chrome-1.0.19
+          path: dist-extension/aidetector-chrome-1.0.19.zip
           if-no-files-found: error

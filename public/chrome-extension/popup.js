@@ -148,6 +148,47 @@ document.addEventListener('DOMContentLoaded', () => {
     resultBox.classList.remove('visible');
   };
 
+  // Distinguish renewable limits from paid-only features and non-billing errors.
+  const creditNoticeFor = (status, payload) => {
+    if (![402, 403, 429].includes(status) || !payload || typeof payload !== 'object') return null;
+    const code = String(payload.errorCode || payload.error_code || '').toUpperCase();
+    const message = [payload.error, payload.message, payload.detail, payload.details].filter(v => typeof v === 'string').join(' ');
+    const daily = /^(?:DAILY_(?:LIMIT|CREDIT|CREDITS|QUOTA|CHECKS)(?:_EXCEEDED|_EXHAUSTED|_REACHED)?|FREE_DAILY_LIMIT(?:_REACHED)?|DAILY_USAGE_LIMIT)$/.test(code)
+      || /daily (?:free )?(?:credit[s]?|check[s]?|quota|limit|allowance|usage).*?(?:used|exhaust|reach|exceed|limit)|(?:reach|exhaust|exceed).*?daily (?:limit|quota|credit|check)/i.test(message);
+    const rawReset = payload.reset_at || payload.resetAt;
+    const reset = typeof rawReset === 'string' ? Date.parse(rawReset) : NaN;
+    const hasReset = Number.isFinite(reset) && reset > Date.now();
+    const billing = daily || /^(?:UPGRADE_REQUIRED|TRIAL_EXHAUSTED|CREDITS_EXHAUSTED|INSUFFICIENT_CREDITS|PLAN_REQUIRED|CREDIT_LIMIT_REACHED|FREE_LIMIT_REACHED)$/.test(code)
+      || payload.upgrade_required === true
+      || /(?:active (?:pro |paid )?subscription|requires (?:a |an )?(?:pro|paid|business)|insufficient credits|credits? (?:exhausted|used up)|upgrade (?:your plan|to continue)|trial checks used)/i.test(message);
+    if (!billing) return null;
+    if (daily || hasReset) {
+      const resetText = hasReset ? ' Your next reset is ' + new Date(reset).toLocaleString(undefined, {dateStyle:'medium',timeStyle:'short'}) + '.' : '';
+      return {title:daily?'Daily credit limit reached':'Credit limit reached',detail:'Upgrade your plan for more access, or wait for your credits to reset.' + resetText};
+    }
+    if (/^(?:TRIAL_EXHAUSTED|CREDITS_EXHAUSTED|INSUFFICIENT_CREDITS)$/.test(code)) {
+      return {title:'Credits exhausted',detail:'Upgrade your plan or add credits to continue. If your allowance renews, you can also wait for its next reset.'};
+    }
+    return {title:'Upgrade to continue',detail:'Upgrade your plan for more access. If you have reached a daily credit limit, you can also wait for your allowance to reset.'};
+  };
+
+  const showCreditNotice = (notice) => {
+    errorBox.replaceChildren();
+    const heading = document.createElement('strong');
+    heading.textContent = notice.title;
+    const detail = document.createElement('p');
+    detail.textContent = notice.detail;
+    detail.style.margin = '8px 0';
+    const upgrade = document.createElement('button');
+    upgrade.type = 'button';
+    upgrade.textContent = 'View Plans / Upgrade';
+    upgrade.style.cssText = 'width:100%; background:#2563eb; color:white; border:none; padding:8px; border-radius:6px;';
+    upgrade.addEventListener('click', () => chrome.tabs.create({ url: 'https://aidetector.cx/pricing' }));
+    errorBox.append(heading, detail, upgrade);
+    errorBox.style.cssText = 'display:block;color:#92400e;background:#fffbeb;border-color:#fde68a;';
+    resultBox.classList.remove('visible');
+  };
+
   const getApiErrorMessage = async (response) => {
     const raw = await response.text().catch(() => '');
     let message = '';
@@ -483,10 +524,15 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       if (!res.ok) {
-        if (action === 'detect' && res.status === 429) {
+        if ([402, 403, 429].includes(res.status)) {
           const payload = await res.clone().json().catch(() => null);
-          if (payload?.errorCode === 'FREE_AI_CAPACITY_EXHAUSTED') {
+          if (res.status === 429 && (payload?.errorCode || payload?.error_code) === 'FREE_AI_CAPACITY_EXHAUSTED') {
             showCapacityNotice(payload);
+            return;
+          }
+          const notice = creditNoticeFor(res.status, payload);
+          if (notice) {
+            showCreditNotice(notice);
             return;
           }
         }
