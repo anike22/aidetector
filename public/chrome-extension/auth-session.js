@@ -2,7 +2,7 @@
 const AUTH_KEY = 'extensionAuth';
 const IDLE_MS = 60 * 60 * 1000;
 const LOGIN_URL = 'https://aidetector.cx/login?returnTo=%2Fdashboard';
-const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const DASHBOARD_URL = 'https://aidetector.cx/dashboard';
 const expiryReached = (state, now) => !state || !Number.isFinite(state.lastActivity) || now < state.lastActivity || now - state.lastActivity >= IDLE_MS;
 let authQueue = Promise.resolve();
 const serialAuth = fn => { const job = authQueue.then(fn); authQueue = job.catch(() => {}); return job; };
@@ -42,8 +42,10 @@ async function activeSession(touch=false, tokenRequired=false) {
 }
 async function startWebsiteLogin(){
   await localAuthReady;
-  const tab=await chrome.tabs.create({url:LOGIN_URL});
-  await chrome.storage.local.set({extensionConnectPending:{tabId:tab.id,startedAt:Date.now(),seenLogin:false,baseline:null}});
+  const blocked=(await chrome.storage.local.get('extensionBlockedSession')).extensionBlockedSession;
+  // Preserve the original dashboard entry point for users with an existing website session.
+  // After an actual logout, open the existing website login page.
+  await chrome.tabs.create({url:blocked?LOGIN_URL:DASHBOARD_URL});
 }
 async function syncWebsiteSession(message,sender){
   await localAuthReady;
@@ -51,35 +53,28 @@ async function syncWebsiteSession(message,sender){
   const now=Date.now();
   const claims=websiteClaims(message.token);
   const current=await activeSession();
-  // Passive sync only refreshes an already connected website session.
-  // It can neither reset inactivity nor connect an expired/disconnected session.
+  // A matching website token can refresh the existing extension session without touching activity.
   if(current&&claims&&current.sessionId===claims.session_id&&current.userId===claims.sub){
     if(claims.exp*1000>current.expiresAt || (claims.exp*1000===current.expiresAt&&claims.iat>=current.issuedAt)){
       await writeAuth({...current,access_token:message.token,expiresAt:claims.exp*1000,issuedAt:claims.iat});
     }
     return true;
   }
-  const stored=await chrome.storage.local.get('extensionConnectPending');
-  const pending=stored.extensionConnectPending;
-  if(!pending||pending.tabId!==sender.tab.id||now-pending.startedAt>LOGIN_WINDOW_MS)return false;
-  const path=new URL(sender.url).pathname;
-  // Record the existing session (if any) before the user signs in on the actual website.
-  if(!pending.seenLogin){
-    if(path!=='/login')return false;
-    pending.seenLogin=true;
-    pending.baseline=claims?.session_id||null;
-    await chrome.storage.local.set({extensionConnectPending:pending});
-    return false;
-  }
-  if(!claims||claims.session_id===pending.baseline||claims.iat*1000<pending.startedAt-5000)return false;
+  // A valid website session is sufficient for initial connection, including users
+  // already signed in before opening the extension. Never require a specific tab,
+  // navigation sequence, or a token minted after a button click.
+  if(!claims)return false;
   const blocked=(await chrome.storage.local.get('extensionBlockedSession')).extensionBlockedSession;
+  // A token refresh keeps the same Supabase session_id. It must not bypass an idle lock.
   if(claims.session_id===blocked)return false;
+  // Do not switch accounts or replace a live connected session from another tab.
+  if(current)return false;
   await chrome.storage.local.remove(['extensionLogoutReason','extensionBlockedSession','extensionConnectPending']);
   await writeAuth({websiteSession:true,access_token:message.token,userId:claims.sub,sessionId:claims.session_id,issuedAt:claims.iat,expiresAt:claims.exp*1000,lastActivity:now});
   return true;
 }
 const ownPage=(sender,page)=>sender.id===chrome.runtime.id && sender.url===chrome.runtime.getURL(page);
-const websiteSender=sender=>{try{return sender.id===chrome.runtime.id && ['https://aidetector.cx','https://www.aidetector.cx'].includes(new URL(sender.url).origin);}catch{return false;}};
+const websiteSender=sender=>{try{return sender.id===chrome.runtime.id && new URL(sender.url).origin==='https://aidetector.cx';}catch{return false;}};
 async function foregroundActivity(sender){
   if(sender.tab?.id===undefined)return ownPage(sender,'popup.html');
   try {const tab=await chrome.tabs.get(sender.tab.id);const win=await chrome.windows.get(tab.windowId);return tab.active&&win.focused;}catch{return false;}

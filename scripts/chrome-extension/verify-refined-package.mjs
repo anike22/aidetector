@@ -19,7 +19,7 @@ await cp(resolve('public/chrome-extension'),staged,{recursive:true});
 const popup=await readFile(resolve(staged,'popup.js'),'utf8');
 assert(popup.includes('/chrome-refined-detector') && !popup.includes('/run-detector') && !popup.includes('website-analysis.js'));
 assert(popup.includes('Balanced Detector') && popup.includes('High-Sensitivity Analysis'));
-assert.match(JSON.parse(await readFile(resolve(staged,'manifest.json'),'utf8')).version,/^1\.0\.(?:12|13|14|15|16)$/);
+assert.match(JSON.parse(await readFile(resolve(staged,'manifest.json'),'utf8')).version,/^1\.0\.(?:12|13|14|15|16|17)$/);
 for (const file of ['popup.js','background.js','content.js','sync.js']) execFileSync(process.execPath,['--check',resolve(staged,file)],{stdio:'inherit'});
 execFileSync('zip',['-q','-r',resolve(out,'aidetector-chrome.zip'),'.'],{cwd:staged,stdio:'inherit'});
 console.log('Isolated Chrome package validated: dist-extension/aidetector-chrome.zip');

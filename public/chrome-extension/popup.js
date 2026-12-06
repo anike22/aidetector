@@ -44,6 +44,9 @@ document.addEventListener('DOMContentLoaded', () => {
   chrome.storage.onChanged.addListener((changes,area)=>{
     if(area==='local' && changes.extensionAuth && !changes.extensionAuth.newValue){
       chrome.storage.local.get('extensionLogoutReason').then(({extensionLogoutReason})=>disconnectUI(extensionLogoutReason)).catch(()=>disconnectUI());
+    }else if(area==='local' && changes.extensionAuth?.newValue && !changes.extensionAuth.oldValue && !authToken){
+      // Refresh the popup only after a successful website session handoff.
+      window.location.reload();
     }
   });
   let popupActivityAt=0;
