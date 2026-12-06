@@ -1,7 +1,6 @@
-// Existing website authentication; extension holds only its access token.
+// Keep the original website token handoff; inactivity is a separate local lock.
 const AUTH_KEY = 'extensionAuth';
 const IDLE_MS = 60 * 60 * 1000;
-const LOGIN_URL = 'https://aidetector.cx/login?returnTo=%2Fdashboard';
 const DASHBOARD_URL = 'https://aidetector.cx/dashboard';
 const expiryReached = (state, now) => !state || !Number.isFinite(state.lastActivity) || now < state.lastActivity || now - state.lastActivity >= IDLE_MS;
 let authQueue = Promise.resolve();
@@ -9,72 +8,66 @@ const serialAuth = fn => { const job = authQueue.then(fn); authQueue = job.catch
 const readAuth = async () => (await chrome.storage.local.get(AUTH_KEY))[AUTH_KEY] || null;
 const writeAuth = state => chrome.storage.local.set({[AUTH_KEY]:state});
 const localAuthReady = chrome.storage.local.setAccessLevel({accessLevel:'TRUSTED_CONTEXTS'});
-function websiteClaims(token) {
+function tokenMetadata(token) {
+  // The backend validates the bearer token. Local claims are only used for expiry
+  // and account continuity; do not reject working site sessions by storage key,
+  // issuer, or optional session_id claim.
   try {
-    if(typeof token!=='string'||token.length>16000) return null;
     const part=token.split('.')[1];
-    if(!part)return null;
     const decoded=JSON.parse(atob(part.replace(/-/g,'+').replace(/_/g,'/')));
-    if(typeof decoded.sub!=='string'||typeof decoded.session_id!=='string'||!Number.isFinite(decoded.exp)||!Number.isFinite(decoded.iat)||decoded.exp*1000<=Date.now())return null;
-    if(decoded.iss!=='https://opivtrfgurwndilnbfmm.supabase.co/auth/v1')return null;
-    return decoded;
-  }catch{return null;}
+    return {userId:typeof decoded.sub==='string'?decoded.sub:null,sessionId:typeof decoded.session_id==='string'?decoded.session_id:null,expiresAt:Number.isFinite(decoded.exp)?decoded.exp*1000:null};
+  }catch{return {userId:null,sessionId:null,expiresAt:null};}
 }
 async function disconnect(state, _revoke = false, reason = null) {
-  // The website owns its session; never revoke it from the extension.
   if(reason==='inactivity')await chrome.storage.local.set({extensionLogoutReason:'inactivity'});
   else await chrome.storage.local.remove('extensionLogoutReason');
-  if(state?.sessionId)await chrome.storage.local.set({extensionBlockedSession:state.sessionId});
-  await chrome.storage.local.remove([AUTH_KEY,'sb_token','extensionConnectPending']);
+  // Never sign the user out of the website or allow background sync to unlock.
+  await chrome.storage.local.set({extensionNeedsReconnect:true});
+  await chrome.storage.local.remove([AUTH_KEY,'sb_token','extensionConnectPending','extensionConnectRequested']);
 }
 async function activeSession(touch=false, tokenRequired=false) {
   await localAuthReady;
-  const state = await readAuth();
+  const state=await readAuth();
   if(state && !state.websiteSession){await disconnect(state);return null;}
-  if(expiryReached(state,Date.now())) {
+  if(expiryReached(state,Date.now())){
     if(state)await disconnect(state,false,Number.isFinite(state.lastActivity)&&Date.now()-state.lastActivity>=IDLE_MS?'inactivity':null);
     return null;
   }
   if(touch){state.lastActivity=Date.now();await writeAuth(state);}
-  // Website client owns token refresh. Never share or rotate its refresh token here.
-  if(tokenRequired && state.expiresAt<=Date.now())return null;
+  if(tokenRequired&&Number.isFinite(state.expiresAt)&&state.expiresAt<=Date.now())return null;
   return state;
 }
 async function startWebsiteLogin(){
   await localAuthReady;
-  const blocked=(await chrome.storage.local.get('extensionBlockedSession')).extensionBlockedSession;
-  // Preserve the original dashboard entry point for users with an existing website session.
-  // After an actual logout, open the existing website login page.
-  await chrome.tabs.create({url:blocked?LOGIN_URL:DASHBOARD_URL});
+  // Exactly the original website route. If signed in it opens the dashboard;
+  // otherwise the website itself handles login. The explicit click allows reconnection.
+  await chrome.storage.local.set({extensionConnectRequested:Date.now()});
+  await chrome.tabs.create({url:DASHBOARD_URL});
 }
 async function syncWebsiteSession(message,sender){
   await localAuthReady;
-  if(!websiteSender(sender)||sender.tab?.id===undefined||sender.frameId!==0)return false;
-  const now=Date.now();
-  const claims=websiteClaims(message.token);
+  if(!websiteSender(sender)||sender.tab?.id===undefined||(sender.frameId!==undefined&&sender.frameId!==0))return false;
+  if(typeof message.token!=='string'||!message.token.trim()||message.token.length>16000)return false;
+  const now=Date.now(),meta=tokenMetadata(message.token);
+  if(Number.isFinite(meta.expiresAt)&&meta.expiresAt<=now)return false;
   const current=await activeSession();
-  // A matching website token can refresh the existing extension session without touching activity.
-  if(current&&claims&&current.sessionId===claims.session_id&&current.userId===claims.sub){
-    if(claims.exp*1000>current.expiresAt || (claims.exp*1000===current.expiresAt&&claims.iat>=current.issuedAt)){
-      await writeAuth({...current,access_token:message.token,expiresAt:claims.exp*1000,issuedAt:claims.iat});
-    }
-    return true;
+  const locked=(await chrome.storage.local.get('extensionNeedsReconnect')).extensionNeedsReconnect;
+  const reason=(await chrome.storage.local.get('extensionLogoutReason')).extensionLogoutReason;
+  const oldBlock=(await chrome.storage.local.get('extensionBlockedSession')).extensionBlockedSession;
+  const requested=(await chrome.storage.local.get('extensionConnectRequested')).extensionConnectRequested;
+  const explicit=Number.isFinite(requested)&&now>=requested&&now-requested<15*60*1000;
+  if((locked||reason==='inactivity'||oldBlock)&&!explicit)return false;
+  if(current&&!explicit){
+    if(current.userId&&meta.userId&&current.userId!==meta.userId)return false;
+    if(Number.isFinite(current.expiresAt)&&Number.isFinite(meta.expiresAt)&&meta.expiresAt<current.expiresAt)return false;
   }
-  // A valid website session is sufficient for initial connection, including users
-  // already signed in before opening the extension. Never require a specific tab,
-  // navigation sequence, or a token minted after a button click.
-  if(!claims)return false;
-  const blocked=(await chrome.storage.local.get('extensionBlockedSession')).extensionBlockedSession;
-  // A token refresh keeps the same Supabase session_id. It must not bypass an idle lock.
-  if(claims.session_id===blocked)return false;
-  // Do not switch accounts or replace a live connected session from another tab.
-  if(current)return false;
-  await chrome.storage.local.remove(['extensionLogoutReason','extensionBlockedSession','extensionConnectPending']);
-  await writeAuth({websiteSession:true,access_token:message.token,userId:claims.sub,sessionId:claims.session_id,issuedAt:claims.iat,expiresAt:claims.exp*1000,lastActivity:now});
+  const next={websiteSession:true,access_token:message.token,userId:meta.userId||message.userId||null,sessionId:meta.sessionId,expiresAt:meta.expiresAt,lastActivity:current&&!explicit?current.lastActivity:now};
+  await chrome.storage.local.remove(['extensionLogoutReason','extensionBlockedSession','extensionConnectPending','extensionNeedsReconnect','extensionConnectRequested']);
+  await writeAuth(next);
   return true;
 }
 const ownPage=(sender,page)=>sender.id===chrome.runtime.id && sender.url===chrome.runtime.getURL(page);
-const websiteSender=sender=>{try{return sender.id===chrome.runtime.id && new URL(sender.url).origin==='https://aidetector.cx';}catch{return false;}};
+const websiteSender=sender=>{try{return sender.id===chrome.runtime.id && ['aidetector.cx','www.aidetector.cx'].includes(new URL(sender.url).hostname) && new URL(sender.url).protocol==='https:';}catch{return false;}};
 async function foregroundActivity(sender){
   if(sender.tab?.id===undefined)return ownPage(sender,'popup.html');
   try {const tab=await chrome.tabs.get(sender.tab.id);const win=await chrome.windows.get(tab.windowId);return tab.active&&win.focused;}catch{return false;}
@@ -83,19 +76,19 @@ function setupIdleAlarm(){chrome.alarms.create('extension-idle-check',{periodInM
 chrome.alarms.get('extension-idle-check').then(alarm=>{if(!alarm)setupIdleAlarm();}).catch(()=>{});
 chrome.tabs.onActivated.addListener(({tabId})=>{serialAuth(async()=>{if(await foregroundActivity({tab:{id:tabId}}))await activeSession(true);}).catch(()=>{});});
 chrome.windows.onFocusChanged.addListener(windowId=>{if(windowId!==chrome.windows.WINDOW_ID_NONE)serialAuth(async()=>{const win=await chrome.windows.get(windowId);if(win.focused&&win.type==='normal')await activeSession(true);}).catch(()=>{});});
-chrome.runtime.onInstalled.addListener(()=>{setupIdleAlarm();serialAuth(async()=>{await localAuthReady;await chrome.storage.local.remove('sb_token');await activeSession();});});
+chrome.runtime.onInstalled.addListener(()=>{setupIdleAlarm();serialAuth(async()=>{await localAuthReady;await activeSession();});});
 chrome.runtime.onStartup.addListener(()=>{setupIdleAlarm();serialAuth(()=>activeSession());});
 chrome.alarms.onAlarm.addListener(alarm=>{if(alarm.name==='extension-idle-check')serialAuth(()=>activeSession());});
 chrome.runtime.onMessage.addListener((message,sender,sendResponse)=>{
   const action=message?.action;
-  if(!['auth_activity','auth_get','auth_status','auth_connect','auth_website_sync','auth_logout','auth_rejected','auth_website_logout'].includes(action))return;
+  if(!['auth_activity','auth_get','auth_status','auth_connect','sync_token','auth_logout','auth_rejected','auth_website_logout'].includes(action))return;
   serialAuth(async()=>{
     if(action==='auth_activity'){if(await foregroundActivity(sender))await activeSession(true);return {ok:true};}
     if(action==='auth_website_logout'){
-      const state=await readAuth();if(websiteSender(sender)&&state&&message.userId===state.userId)await disconnect(state);
+      const state=await readAuth();if(websiteSender(sender)&&state&&message.userId&&message.userId===state.userId)await disconnect(state);
       return {ok:true};
     }
-    if(action==='auth_website_sync'){return {ok:await syncWebsiteSession(message,sender)};}
+    if(action==='sync_token'){return {ok:await syncWebsiteSession(message,sender)};}
     if(!ownPage(sender,'popup.html'))return {ok:false};
     if(action==='auth_connect'){await startWebsiteLogin();return {ok:true};}
     if(action==='auth_logout'){await disconnect(await readAuth());return {ok:true};}

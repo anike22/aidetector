@@ -25,10 +25,10 @@ jobs:
           for file in public/chrome-extension/*.js; do node --check "$file"; done
           mkdir -p dist-extension
           cd public/chrome-extension
-          zip -qr ../../dist-extension/aidetector-chrome-1.0.17.zip .
-      - run: unzip -t dist-extension/aidetector-chrome-1.0.17.zip
+          zip -qr ../../dist-extension/aidetector-chrome-1.0.18.zip .
+      - run: unzip -t dist-extension/aidetector-chrome-1.0.18.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: aidetector-chrome-1.0.17
-          path: dist-extension/aidetector-chrome-1.0.17.zip
+          name: aidetector-chrome-1.0.18
+          path: dist-extension/aidetector-chrome-1.0.18.zip
           if-no-files-found: error
