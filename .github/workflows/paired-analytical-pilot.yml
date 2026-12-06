@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pilot:
-    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205' && github.event.before == '26db83c6c11c24702e4c66768a66e28c5a9a3c8b' && github.run_attempt == 1
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205' && github.event.before == '5704e99b1bcc329820d72be3744193b1a53c83ee' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: detector-lab
@@ -26,7 +26,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "$(git diff --name-only 26db83c6c11c24702e4c66768a66e28c5a9a3c8b HEAD)" = ".github/workflows/paired-analytical-pilot.yml"
+          test "$(git diff --name-only 5704e99b1bcc329820d72be3744193b1a53c83ee HEAD)" = ".github/workflows/paired-analytical-pilot.yml"
           git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
           python3 -c 'import json; assert json.load(open("vercel.json"))["git"]["deploymentEnabled"]["lab/**"] is False'
           test "$(git hash-object lab/detector/fixtures/gemini-development-pilot.json)" = a1ab9987fee9b7bd95946402c62b7129e5e24d1d
@@ -52,22 +52,22 @@ jobs:
           const raw=readFileSync('lab/detector/fixtures/gemini-development-pilot.json');
           const blob=createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex');
           if(blob!=='a1ab9987fee9b7bd95946402c62b7129e5e24d1d')throw Error('fixture_pin');
-          const ids=['a01','a02','a03','a04','r01','r02','r03','r04','i01','i02'];
+          const ids=['r01','r02','r03','r04','i01','i02'];
           const all=JSON.parse(raw.toString('utf8')).cases;
           const cases=ids.map(id=>all.find(c=>c.id===id));
           if(cases.some(c=>!c||typeof c.text!=='string'||c.text.trim().split(/\s+/u).length<40||c.text.length>18000))throw Error('fixture_invalid');
           // Current public standard text rates: Gemini 3.5 Flash-Lite $0.30/$2.50
           // and GPT-4o mini $0.15/$0.60 per million input/output tokens.
           // Rounded upward by 2x for conservative planning, not an invoice cap.
-          // 10 remaining pairs, 12,000 input-token/request-byte reserve, 1600 output tokens.
-          const policy={maxPairs:10,maxConcurrentPairs:1,maxReservedNanoUsd:917120000,timeoutMs:18000,maxResponseBytes:100000,
+          // 6 remaining pairs, 12,000 input-token/request-byte reserve, 1600 output tokens.
+          const policy={maxPairs:6,maxConcurrentPairs:1,maxReservedNanoUsd:834240000,timeoutMs:18000,maxResponseBytes:100000,
             gemini:{inputNanoUsdPerToken:600,outputNanoUsdPerToken:5000,reservedInputTokens:12000,maxRequestBytes:12000},
             openai:{inputNanoUsdPerToken:300,outputNanoUsdPerToken:1200,reservedInputTokens:12000,maxRequestBytes:12000}};
           const limiter=new LabRunLimiter(policy);
-          const geminiReserve=10*(12000*600+1600*5000);
-          const openaiReserve=10*(12000*300+1600*1200);
-          if(geminiReserve+60800000>500000000||openaiReserve+22080000>500000000||limiter.snapshot().estimatedPairReservationNanoUsd*10>policy.maxReservedNanoUsd)throw Error('reservation_exceeded');
-          const preflight={caseCount:10,maxProviderRequests:20,priorProviderRequests:8,priorRunIds:[47636261274,47636886188],priorReservationNanoUsd:82880000,aggregateReservationNanoUsd:geminiReserve+openaiReserve+82880000,geminiReserveNanoUsd:geminiReserve,openaiReserveNanoUsd:openaiReserve,combinedReservationNanoUsd:geminiReserve+openaiReserve,fixtureGitBlob:blob,calibrationAuthorized:false,productionAuthorized:false};
+          const geminiReserve=6*(12000*600+1600*5000);
+          const openaiReserve=6*(12000*300+1600*1200);
+          if(geminiReserve+121600000>500000000||openaiReserve+44160000>500000000||limiter.snapshot().estimatedPairReservationNanoUsd*6>policy.maxReservedNanoUsd)throw Error('reservation_exceeded');
+          const preflight={caseCount:6,maxProviderRequests:12,priorProviderRequests:16,priorRunIds:[47636261274,47636886188,47637257542],priorReservationNanoUsd:165760000,aggregateReservationNanoUsd:geminiReserve+openaiReserve+165760000,geminiReserveNanoUsd:geminiReserve,openaiReserveNanoUsd:openaiReserve,combinedReservationNanoUsd:geminiReserve+openaiReserve,fixtureGitBlob:blob,calibrationAuthorized:false,productionAuthorized:false};
           if(process.argv[2]==='--preflight'){
             const sample=cases[0].text;
             const proof=await analyzeGeminiLab(sample,{apiKey:'offline-test',authorization:{enabled:true,purpose:'licensed_benchmark',transmissionAuthorized:true},transport:async(url,init)=>{
@@ -115,7 +115,7 @@ jobs:
             return 'other_assessment_contract';
           }
           const transport=provider=>async(url,init)=>{
-            if(attempts[provider]>=10)throw Error('attempt_limit');
+            if(attempts[provider]>=6)throw Error('attempt_limit');
             attempts[provider]++;
             try{
               const res=await realFetch(url,init);
@@ -134,7 +134,7 @@ jobs:
           };
           const geminiTransport=transport('gemini'),openaiTransport=transport('openai');
           try{
-            write({type:'start',...preflight,sourceCommit:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,runAttempt:process.env.GITHUB_RUN_ATTEMPT,approval:'user-approved continuation within original 28-request cap; h01 through h04 already attempted and excluded',origin:'github_actions_direct_api_unreviewed',customerAccountsUsed:false,startedAt:new Date().toISOString()});
+            write({type:'start',...preflight,sourceCommit:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,runAttempt:process.env.GITHUB_RUN_ATTEMPT,approval:'user-approved continuation within original 28-request cap; h01 through h04 and a01 through a04 already attempted and excluded',origin:'github_actions_direct_api_unreviewed',customerAccountsUsed:false,startedAt:new Date().toISOString()});
             for(const c of cases){
               statuses=[];diagnostics=[];currentText=c.text;
               write({type:'admission',id:c.id,sourceSha256:sha(c.text)});
@@ -156,11 +156,11 @@ jobs:
               console.log(JSON.stringify({case:c.id,status:'paired_observation',balancedAi:obs.local.balanced.ai,medoAi:obs.local.strict.ai,geminiAi:obs.gemini.provisionalAiLikelihood,openaiAi:obs.openai.provisionalAiLikelihood,geminiVerdict:obs.gemini.verdict,openaiVerdict:obs.openai.verdict}));
             }
           }finally{
-            write({type:'end',completed,planned:10,attempts,limiter:limiter.snapshot(),calibrationAuthorized:false,productionAuthorized:false});
+            write({type:'end',completed,planned:6,attempts,limiter:limiter.snapshot(),calibrationAuthorized:false,productionAuthorized:false});
             closeSync(fd);
-            console.log(JSON.stringify({completed,planned:10,attempts}));
+            console.log(JSON.stringify({completed,planned:6,attempts}));
           }
-          if(completed!==10)process.exitCode=3;
+          if(completed!==6)process.exitCode=3;
           TS
           npm exec --yes --package=esbuild@0.25.0 -- esbuild lab-pilot-tmp/run.ts --bundle --platform=node --format=esm --outfile=lab-pilot-tmp/run.mjs
           node lab-pilot-tmp/run.mjs --preflight
