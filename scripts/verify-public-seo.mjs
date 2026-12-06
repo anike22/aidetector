@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import { routeShellMetadata, routeShellDestination } from './route-shell-metadata.mjs';
+const dedicatedDescriptions = JSON.parse(await readFile('src/data/public-page-descriptions.json', 'utf8'));
 const xml = await readFile('dist/sitemap.xml', 'utf8');
 const urls = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(([,url]) => url);
 assert.equal(new Set(urls).size, urls.length, 'Duplicate sitemap URLs');
@@ -290,6 +291,19 @@ for (const [route, metadata] of routeShellMetadata) {
   } else assert(!/name="robots"[^>]*noindex/.test(html), 'Public metadata shell unexpectedly noindex: ' + route);
 }
 const indexedHome = await readFile('dist/prerender/home/index.html', 'utf8');
+// Each reported page must serve its own description in raw HTML, not the homepage fallback.
+assert.equal(Object.keys(dedicatedDescriptions).length, 5, 'Missing audited descriptions');
+assert.equal(new Set(Object.values(dedicatedDescriptions)).size, 5, 'Duplicate dedicated descriptions');
+const decodeDescription = value => value?.replaceAll('&amp;', '&').replaceAll('&quot;', '"');
+for (const [route, expected] of Object.entries(dedicatedDescriptions)) {
+  assert(urls.includes('https://aidetector.cx' + route), 'Audited page missing from sitemap: ' + route);
+  const html = await readFile(`dist/prerender${route}/index.html`, 'utf8');
+  const tags = [...html.matchAll(/<meta\b[^>]*\bname="description"[^>]*>/gi)];
+  assert.equal(tags.length, 1, 'Expected one meta description: ' + route);
+  const actual = decodeDescription(tags[0][0].match(/\bcontent="([^"]*)"/)?.[1]);
+  assert.equal(actual, expected, 'Incorrect page description: ' + route);
+  assert(!indexedHome.includes(expected), 'Description duplicates homepage: ' + route);
+}
 const indexedHomeTitle = indexedHome.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim();
 assert(indexedHomeTitle, 'Missing homepage title');
 for (const url of urls) {
