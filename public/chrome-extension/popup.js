@@ -26,12 +26,32 @@ document.addEventListener('DOMContentLoaded', () => {
   let authToken = null;
   const API_URL = 'https://opivtrfgurwndilnbfmm.supabase.co/functions/v1';
 
-  chrome.storage.local.get(['sb_token', 'pendingDetection'], (result) => {
-    if (result.sb_token) {
-      authToken = result.sb_token;
-      disconnectedBox.style.display = 'none';
-      mainUI.style.display = 'block';
-      
+  const disconnectUI = () => {
+    authToken=null;
+    disconnectedBox.style.display='block';
+    mainUI.style.display='none';
+    resultBox.classList.remove('visible');
+    resultText.replaceChildren();
+  };
+  const openLogin=()=>chrome.tabs.create({url:chrome.runtime.getURL('login.html')});
+  btnConnect.addEventListener('click',openLogin);
+  document.getElementById('btnLogout').addEventListener('click',async()=>{
+    await chrome.runtime.sendMessage({action:'auth_logout'});disconnectUI();
+  });
+  chrome.storage.onChanged.addListener((changes,area)=>{
+    if(area==='local' && changes.extensionAuth && !changes.extensionAuth.newValue)disconnectUI();
+  });
+  let popupActivityAt=0;
+  for(const type of ['pointerdown','keydown','wheel','pointermove'])document.addEventListener(type,event=>{
+    if(event.isTrusted && Date.now()-popupActivityAt>=15000){popupActivityAt=Date.now();chrome.runtime.sendMessage({action:'auth_activity'}).catch(()=>{});}
+  },{passive:true});
+  // The worker enforces expiry before returning a token, including after browser restart.
+  chrome.runtime.sendMessage({action:'auth_get'}).then(async session=>{
+    if(!session?.ok||!session.connected){disconnectUI();return;}
+    authToken=session.token;
+    disconnectedBox.style.display='none';
+    mainUI.style.display='block';
+    const result=await chrome.storage.local.get('pendingDetection');
       if (result.pendingDetection) {
         inputText.value = result.pendingDetection.text;
         updateWordCount();
@@ -48,15 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         getPageText('getSelectedText');
       }
-    } else {
-      disconnectedBox.style.display = 'block';
-      mainUI.style.display = 'none';
-    }
-  });
-
-  btnConnect.addEventListener('click', () => {
-    chrome.tabs.create({ url: "https://aidetector.cx/dashboard" });
-  });
+  }).catch(disconnectUI);
 
   const getPageText = (actionType) => {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
@@ -103,7 +115,7 @@ document.addEventListener('DOMContentLoaded', () => {
     reconnectButton.textContent = 'Reconnect / Check Login';
     reconnectButton.style.cssText = 'margin-top:8px; width:100%; background:#ef4444; color:white; border:none; padding:6px; border-radius:4px;';
     reconnectButton.addEventListener('click', () => {
-      chrome.tabs.create({ url: "https://aidetector.cx/dashboard" });
+      openLogin();
     });
     if (reconnect) errorBox.appendChild(reconnectButton);
     errorBox.style.display = 'block';
@@ -440,6 +452,10 @@ document.addEventListener('DOMContentLoaded', () => {
     btnCopy.style.display = 'none';
 
     try {
+      const session=await chrome.runtime.sendMessage({action:'auth_get'});
+      if(!session?.ok)throw Error(session?.error||'Authentication unavailable. Try again.');
+      if(!session.connected){disconnectUI();return;}
+      authToken=session.token;
       const endpoint = action === 'detect' ? `${API_URL}/chrome-refined-detector` : `${API_URL}/run-humanizer`;
       const res = await fetch(endpoint, {
         method: 'POST',
@@ -467,6 +483,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         const error = new Error(await getApiErrorMessage(res));
         error.reconnect = res.status === 401;
+        if(error.reconnect)await chrome.runtime.sendMessage({action:'auth_rejected',token:authToken});
         throw error;
       }
 

@@ -1,11 +1,13 @@
 {
   "manifest_version": 3,
   "name": "AIDetector.cx - AI Detector & Humanizer",
-  "version": "1.0.13",
+  "version": "1.0.14",
   "description": "AI Detector for ChatGPT, Gemini & Claude. Check AI text & humanize in Chrome. Auto-fill page text or paste content | AIDetector.cx.",
   "permissions": [
     "contextMenus",
-    "storage"
+    "storage",
+    "alarms",
+    "identity"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -26,9 +28,8 @@
   "content_scripts": [
     {
       "matches": [
-        "*://*.aidetector.cx/*",
-        "*://localhost/*",
-        "*://127.0.0.1/*"
+        "https://aidetector.cx/*",
+        "https://www.aidetector.cx/*"
       ],
       "js": [
         "sync.js"

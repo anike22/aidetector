@@ -105,11 +105,12 @@
   <h2><img src="icons/icon48.png" width="24" height="24" alt="logo" style="border-radius:4px;"> AIDetector.cx</h2>
   
   <div id="disconnected">
-    <p>Please connect your account to use the extension.</p>
-    <button class="connect" id="btnConnect">Connect to AIDetector.cx</button>
+    <p>Sign in to use the extension. For your security, the extension locks after 60 minutes without Chrome activity.</p>
+    <button class="connect" id="btnConnect">Sign in to AIDetector.cx</button>
   </div>
 
-  <div id="mainUI">
+  <div id="mainUI" style="display:none;">
+    <div style="text-align:right;margin-bottom:8px;"><button id="btnLogout" type="button" style="font-size:11px;padding:4px 8px;background:#f1f5f9;color:#475569;">Sign out</button></div>
     <div id="contextArea" style="display: none; font-size: 11px; color: #64748b; margin-bottom: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #f1f5f9; padding: 4px 6px; border-radius: 4px;"></div>
     <textarea id="inputText" placeholder="Paste or select text (maximum 1,200 words)..."></textarea>
     <div id="wordCount" aria-live="polite" style="font-size:12px; color:#64748b; margin:-8px 0 12px; text-align:right;">0 / 1,200 words</div>

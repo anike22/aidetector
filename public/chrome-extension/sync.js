@@ -1,21 +1,11 @@
-// Read Supabase auth token from local storage
-function syncToken() {
-  let token = null;
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key && key.includes('auth-token')) {
-      try {
-        const data = JSON.parse(localStorage.getItem(key));
-        if (data && data.access_token) {
-          token = data.access_token;
-          break;
-        }
-      } catch (e) {}
-    }
-  }
-  if (token) {
-    chrome.runtime.sendMessage({ action: "sync_token", token: token });
-  }
+// Website logout only: never copy or refresh website credentials.
+const sessionKey='sb-opivtrfgurwndilnbfmm-auth-token';
+function websiteUser(){try{return JSON.parse(localStorage.getItem(sessionKey)||'null')?.user?.id||null;}catch{return null;}}
+let previousUser=websiteUser();
+function checkLogout(){
+  const current=websiteUser();
+  if(previousUser && previousUser!==current)chrome.runtime.sendMessage({action:'auth_website_logout',userId:previousUser}).catch(()=>{});
+  previousUser=current;
 }
-syncToken();
-setInterval(syncToken, 5000); // Check every 5 seconds
+window.addEventListener('storage',event=>{if(event.key===sessionKey||event.key===null)checkLogout();});
+setInterval(checkLogout,5000);
