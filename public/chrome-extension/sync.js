@@ -1,11 +1,18 @@
-// Website logout only: never copy or refresh website credentials.
+// Synchronize the current website access token, never the refresh token.
 const sessionKey='sb-opivtrfgurwndilnbfmm-auth-token';
-function websiteUser(){try{return JSON.parse(localStorage.getItem(sessionKey)||'null')?.user?.id||null;}catch{return null;}}
-let previousUser=websiteUser();
-function checkLogout(){
-  const current=websiteUser();
-  if(previousUser && previousUser!==current)chrome.runtime.sendMessage({action:'auth_website_logout',userId:previousUser}).catch(()=>{});
-  previousUser=current;
+function websiteSession(){
+  try {
+    const data=JSON.parse(localStorage.getItem(sessionKey)||'null');
+    return {token:typeof data?.access_token==='string'?data.access_token:null,userId:data?.user?.id||null};
+  }catch{return {token:null,userId:null};}
 }
-window.addEventListener('storage',event=>{if(event.key===sessionKey||event.key===null)checkLogout();});
-setInterval(checkLogout,5000);
+let previousUser=websiteSession().userId;
+function syncWebsite(){
+  const session=websiteSession();
+  if(previousUser&&previousUser!==session.userId)chrome.runtime.sendMessage({action:'auth_website_logout',userId:previousUser}).catch(()=>{});
+  previousUser=session.userId;
+  chrome.runtime.sendMessage({action:'auth_website_sync',token:session.token}).catch(()=>{});
+}
+window.addEventListener('storage',event=>{if(event.key===sessionKey||event.key===null)syncWebsite();});
+syncWebsite();
+setInterval(syncWebsite,5000);

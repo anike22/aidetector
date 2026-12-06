@@ -36,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
     resultBox.classList.remove('visible');
     resultText.replaceChildren();
   };
-  const openLogin=()=>chrome.tabs.create({url:chrome.runtime.getURL('login.html')});
+  const openLogin=()=>chrome.runtime.sendMessage({action:'auth_connect'}).then(result=>{if(!result?.ok)throw Error(result?.error||'Unable to open AIDetector.cx login.');}).catch(error=>{document.getElementById('signInMessage').textContent=error.message;});
   btnConnect.addEventListener('click',openLogin);
   document.getElementById('btnLogout').addEventListener('click',async()=>{
     await chrome.runtime.sendMessage({action:'auth_logout'});disconnectUI();
