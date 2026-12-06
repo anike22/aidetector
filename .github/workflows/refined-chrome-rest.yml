@@ -1,0 +1,36 @@
+name: Refined Chrome and REST isolation checks
+on:
+  pull_request:
+    paths:
+      - 'public/chrome-extension/**'
+      - 'supabase/functions/_shared/refined-native/**'
+      - 'supabase/functions/chrome-refined-detector/**'
+      - 'supabase/functions/v1-detect/**'
+      - 'scripts/chrome-extension/**'
+      - '.github/workflows/refined-chrome-rest.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  parity-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/chrome-extension/verify-refined-package.mjs
+      - run: unzip -t dist-extension/aidetector-chrome.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aidetector-chrome-1.0.12
+          path: dist-extension/aidetector-chrome.zip
+          if-no-files-found: error
