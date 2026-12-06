@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AIDetector.cx - AI Detector & Humanizer",
-  "version": "1.0.12",
+  "version": "1.0.13",
   "description": "AI Detector for ChatGPT, Gemini & Claude. Check AI text & humanize in Chrome. Auto-fill page text or paste content | AIDetector.cx.",
   "permissions": [
     "contextMenus",

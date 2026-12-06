@@ -278,14 +278,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const humanColor = '#047857', aiColor = '#b91c1c', mixedColor = '#b45309';
     const pretty = value => typeof value === 'string' ? value.replace(/-/g, ' ') : '';
     const overall = report.overall;
-    const balanced = section('Balanced Detector — Recommended');
-    paragraph(balanced, 'Calibrated for balanced accuracy and reduced false positives.', 'detection-note');
-    const hero = node('div', 'detection-overview');
-    hero.append(node('span', 'detection-label', 'AI Probability'), node('strong', 'detection-score', overall.aiProbability + '%'), node('strong', '', overall.verdictLabel || pretty(overall.verdict)));
-    balanced.append(hero);
+    // Presentation only: both authoritative mode results stay independent.
+    const comparison = node('div', 'dual-mode-grid');
+    const modeCard = (title, variant, description, score, verdict) => {
+      const card = node('section', 'mode-card mode-card-' + variant);
+      card.append(node('h3', 'mode-title', title));
+      paragraph(card, description, 'mode-description');
+      const hero = node('div', 'detection-overview mode-score');
+      hero.append(node('span', 'detection-label', 'AI Probability'),
+        node('strong', 'detection-score', score + '%'),
+        node('strong', 'mode-verdict', verdict));
+      card.append(hero);
+      comparison.append(card);
+      return card;
+    };
+    const balanced = modeCard('Balanced Detector — Recommended', 'balanced',
+      'Balanced accuracy and reduced false positives.', overall.aiProbability,
+      overall.verdictLabel || pretty(overall.verdict));
     bar(balanced, 'AI', overall.aiProbability, aiColor);
     bar(balanced, 'Human', overall.humanProbability, humanColor);
     bar(balanced, 'Mixed', overall.mixedProbability, mixedColor);
+    const high = modeCard('High-Sensitivity Analysis — Strict', 'strict',
+      'Flags weaker AI-like patterns.', strict.ai, strict.risk + ' Risk');
+    bar(high, 'AI', strict.ai, aiColor);
+    bar(high, 'Human', strict.human, humanColor);
+    paragraph(high, 'Two categories only: AI and Human.', 'mode-note');
+    panel.append(comparison);
+    const details = section('Balanced Analysis Details');
     const metrics = node('dl', 'detection-metrics');
     metric(metrics, 'Risk level', overall.riskLevel);
     metric(metrics, 'Confidence', overall.confidence, '%');
@@ -293,18 +312,13 @@ document.addEventListener('DOMContentLoaded', () => {
     metric(metrics, 'Language', report.language?.primary?.name);
     metric(metrics, 'Content type', report.contentType);
     metric(metrics, 'Word count', report.textSufficiency?.wordCount);
-    balanced.append(metrics);
-    if (report.textSufficiency?.status && report.textSufficiency.status !== 'ok') paragraph(balanced, 'Text is ' + report.textSufficiency.status + '. Min recommended: ' + report.textSufficiency.minRecommended + ' words.', 'detection-note');
-
-    const high = section('High-Sensitivity Analysis — Strict');
-    paragraph(high, 'Stricter screen flagging weaker AI-like patterns. Not inherently more accurate.', 'detection-note');
-    bar(high, 'AI', strict.ai, aiColor);
-    bar(high, 'Human', strict.human, humanColor);
-    paragraph(high, strict.risk + ' Risk');
-    paragraph(high, 'This detector is intentionally more sensitive and may flag polished, formal or heavily edited human writing.', 'detection-note');
+    details.append(metrics);
+    if (report.textSufficiency?.status && report.textSufficiency.status !== 'ok') paragraph(details, 'Text is ' + report.textSufficiency.status + '. Min recommended: ' + report.textSufficiency.minRecommended + ' words.', 'detection-note');
+    const strictDetails = section('High-Sensitivity Analysis Details', true);
+    paragraph(strictDetails, 'This detector is intentionally more sensitive and may flag polished, formal or heavily edited human writing. It is not inherently more accurate.', 'detection-note');
     if (strict.recommendations?.length) {
-      high.append(node('strong', '', 'Engine Signals'));
-      bullets(high, strict.recommendations);
+      strictDetails.append(node('strong', '', 'Engine Signals'));
+      bullets(strictDetails, strict.recommendations);
     }
     const diff = Math.abs(overall.aiProbability - strict.ai);
     const bHuman = overall.aiProbability < 40, bAi = overall.aiProbability >= 65;

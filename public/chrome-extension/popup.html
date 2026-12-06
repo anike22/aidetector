@@ -59,7 +59,18 @@
     .result-title { font-weight: bold; margin-bottom: 4px; font-size: 14px; }
     .result-text { font-size: 13px; color: #475569; line-height: 1.4; white-space: pre-wrap; }
     /* Detailed detector result only; existing Humanizer and popup controls are unchanged. */
-    .detection-details { white-space: normal; overflow-wrap: anywhere; max-height: 340px; overflow-y: auto; padding-right: 4px; }
+    .detection-details { white-space: normal; overflow-wrap: anywhere; }
+    .dual-mode-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:stretch; margin:10px 0 14px; }
+    .mode-card { min-width:0; padding:10px; border:1px solid #cbd5e1; border-radius:9px; background:#fff; display:flex; flex-direction:column; }
+    .mode-card-balanced { border-top:3px solid #2563eb; }
+    .mode-card-strict { border-top:3px solid #d97706; }
+    .mode-title { font-size:13px; line-height:1.35; color:#1e293b; margin:0 0 4px; min-height:36px; }
+    .mode-description { font-size:11px; line-height:1.4; margin:0 0 8px; min-height:31px; }
+    .mode-card .mode-score { min-height:96px; box-sizing:border-box; justify-content:center; text-align:center; }
+    .mode-card .detection-score { font-size:36px; color:#1e293b; }
+    .mode-verdict { font-size:12px; line-height:1.35; }
+    .mode-note { font-size:11px; line-height:1.4; color:#64748b; margin:10px 0 0; }
+    @media(max-width:430px) { .dual-mode-grid { gap:6px; } .mode-card { padding:6px; } .mode-title { min-height:54px; } .mode-description { min-height:46px; } .mode-card .detection-score { font-size:28px; } }
     .detection-overview { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 8px; background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; }
     .detection-label { font-size: 12px; font-weight: 600; color: #475569; }
     .detection-score { font-size: 32px; line-height: 1.15; }
