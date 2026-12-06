@@ -16,15 +16,15 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   if (!text) return;
   
   if (info.menuItemId === "detect-ai") {
-    openToolTab("detect", text);
+    openExtensionPopup(text, "detect", tab);
   } else if (info.menuItemId === "humanize-ai") {
-    openToolTab("humanize", text);
+    openExtensionPopup(text, "humanize", tab);
   }
 });
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "openTool") {
-    openToolTab(request.tool, request.text);
+    openExtensionPopup(request.text, request.tool, sender.tab);
   } else if (request.action === "sync_token") {
     chrome.storage.local.set({ sb_token: request.token });
   } else if (request.action === "openDetectPopup") {
@@ -38,7 +38,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
           chrome.windows.create({
             url: chrome.runtime.getURL("popup.html"),
             type: "popup",
-            width: 360,
+            width: 600,
             height: 600
           });
         });
@@ -46,7 +46,7 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
         chrome.windows.create({
           url: chrome.runtime.getURL("popup.html"),
           type: "popup",
-          width: 360,
+          width: 600,
           height: 600
         });
       }
@@ -54,8 +54,15 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   }
 });
 
-function openToolTab(tool, text) {
-  const endpoint = tool === 'detect' ? '/detector' : '/humanizer';
-  const url = `https://aidetector.cx${endpoint}?text=${encodeURIComponent(text)}`;
-  chrome.tabs.create({ url: url });
+function openExtensionPopup(text, action, tab) {
+  chrome.storage.local.set({ pendingDetection: { text, action, url: tab?.url, title: tab?.title } }, () => {
+    const openWindow = () => chrome.windows.create({
+      url: chrome.runtime.getURL("popup.html"), type: "popup", width: 600, height: 600
+    });
+    if (chrome.action?.openPopup && tab?.windowId !== undefined) {
+      chrome.action.openPopup({ windowId: tab.windowId }).catch(openWindow);
+    } else {
+      openWindow();
+    }
+  });
 }
