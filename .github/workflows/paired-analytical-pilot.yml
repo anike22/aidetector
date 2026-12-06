@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pilot:
-    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205' && github.event.before == 'f19935162259af178f8a89436eb97648b96af203' && github.run_attempt == 1
+    if: github.ref == 'refs/heads/lab/website-detector-baseline-20261205' && github.event.before == '26db83c6c11c24702e4c66768a66e28c5a9a3c8b' && github.run_attempt == 1
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: detector-lab
@@ -26,7 +26,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          diff -u <(printf '%s\n' '.github/workflows/dual-provider-collection-lab.yml' '.github/workflows/evidence-quality-v2.yml' '.github/workflows/gemini-evidence-lab.yml' '.github/workflows/lab-run-limiter.yml' '.github/workflows/paired-analytical-pilot.yml' '.github/workflows/provider-pilot-readiness.yml' '.github/workflows/separate-mode-inputs.yml' 'lab/detector/geminiEvidence.ts' 'lab/detector/labRunLimiter.ts') <(git diff --name-only f19935162259af178f8a89436eb97648b96af203 HEAD | sort)
+          test "$(git diff --name-only 26db83c6c11c24702e4c66768a66e28c5a9a3c8b HEAD)" = ".github/workflows/paired-analytical-pilot.yml"
           git diff --exit-code 461e78d6009d3a5b1d0ff2b5c52221b85e112486 -- src/lib/detection supabase/functions public/chrome-extension
           python3 -c 'import json; assert json.load(open("vercel.json"))["git"]["deploymentEnabled"]["lab/**"] is False'
           test "$(git hash-object lab/detector/fixtures/gemini-development-pilot.json)" = a1ab9987fee9b7bd95946402c62b7129e5e24d1d
@@ -41,6 +41,7 @@ jobs:
           set -euo pipefail
           mkdir -p lab-pilot-out lab-pilot-tmp
           cat > lab-pilot-tmp/run.ts <<'TS'
+          import {segmentDocument,validateAssessment} from '../lab/detector/openaiEvidence';
           import {analyzeGeminiLab} from '../lab/detector/geminiEvidence';
           import {LabRunLimiter} from '../lab/detector/labRunLimiter';
           import {prepareSeparateModeInputs} from '../lab/detector/prepareSeparateModeInputs';
@@ -51,22 +52,22 @@ jobs:
           const raw=readFileSync('lab/detector/fixtures/gemini-development-pilot.json');
           const blob=createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex');
           if(blob!=='a1ab9987fee9b7bd95946402c62b7129e5e24d1d')throw Error('fixture_pin');
-          const ids=['h02','h03','h04','a01','a02','a03','a04','r01','r02','r03','r04','i01','i02'];
+          const ids=['a01','a02','a03','a04','r01','r02','r03','r04','i01','i02'];
           const all=JSON.parse(raw.toString('utf8')).cases;
           const cases=ids.map(id=>all.find(c=>c.id===id));
           if(cases.some(c=>!c||typeof c.text!=='string'||c.text.trim().split(/\s+/u).length<40||c.text.length>18000))throw Error('fixture_invalid');
           // Current public standard text rates: Gemini 3.5 Flash-Lite $0.30/$2.50
           // and GPT-4o mini $0.15/$0.60 per million input/output tokens.
           // Rounded upward by 2x for conservative planning, not an invoice cap.
-          // 13 remaining pairs, 12,000 input-token/request-byte reserve, 1600 output tokens.
-          const policy={maxPairs:13,maxConcurrentPairs:1,maxReservedNanoUsd:979280000,timeoutMs:18000,maxResponseBytes:100000,
+          // 10 remaining pairs, 12,000 input-token/request-byte reserve, 1600 output tokens.
+          const policy={maxPairs:10,maxConcurrentPairs:1,maxReservedNanoUsd:917120000,timeoutMs:18000,maxResponseBytes:100000,
             gemini:{inputNanoUsdPerToken:600,outputNanoUsdPerToken:5000,reservedInputTokens:12000,maxRequestBytes:12000},
             openai:{inputNanoUsdPerToken:300,outputNanoUsdPerToken:1200,reservedInputTokens:12000,maxRequestBytes:12000}};
           const limiter=new LabRunLimiter(policy);
-          const geminiReserve=13*(12000*600+1600*5000);
-          const openaiReserve=13*(12000*300+1600*1200);
-          if(geminiReserve+15200000>500000000||openaiReserve+5520000>500000000||limiter.snapshot().estimatedPairReservationNanoUsd*13>policy.maxReservedNanoUsd)throw Error('reservation_exceeded');
-          const preflight={caseCount:13,maxProviderRequests:26,priorProviderRequests:2,priorRunId:47636261274,priorReservationNanoUsd:20720000,aggregateReservationNanoUsd:geminiReserve+openaiReserve+20720000,geminiReserveNanoUsd:geminiReserve,openaiReserveNanoUsd:openaiReserve,combinedReservationNanoUsd:geminiReserve+openaiReserve,fixtureGitBlob:blob,calibrationAuthorized:false,productionAuthorized:false};
+          const geminiReserve=10*(12000*600+1600*5000);
+          const openaiReserve=10*(12000*300+1600*1200);
+          if(geminiReserve+60800000>500000000||openaiReserve+22080000>500000000||limiter.snapshot().estimatedPairReservationNanoUsd*10>policy.maxReservedNanoUsd)throw Error('reservation_exceeded');
+          const preflight={caseCount:10,maxProviderRequests:20,priorProviderRequests:8,priorRunIds:[47636261274,47636886188],priorReservationNanoUsd:82880000,aggregateReservationNanoUsd:geminiReserve+openaiReserve+82880000,geminiReserveNanoUsd:geminiReserve,openaiReserveNanoUsd:openaiReserve,combinedReservationNanoUsd:geminiReserve+openaiReserve,fixtureGitBlob:blob,calibrationAuthorized:false,productionAuthorized:false};
           if(process.argv[2]==='--preflight'){
             const sample=cases[0].text;
             const proof=await analyzeGeminiLab(sample,{apiKey:'offline-test',authorization:{enabled:true,purpose:'licensed_benchmark',transmissionAuthorized:true},transport:async(url,init)=>{
@@ -80,25 +81,67 @@ jobs:
           const fd=openSync('lab-pilot-out/observations.jsonl','wx',0o600);
           const write=x=>{writeSync(fd,JSON.stringify(x)+'\n');fsyncSync(fd);};
           const sha=x=>createHash('sha256').update(x,'utf8').digest('hex');
-          let completed=0,attempts={gemini:0,openai:0},statuses=[];
+          let completed=0,attempts={gemini:0,openai:0},statuses=[],diagnostics=[],currentText='';
+          // Laboratory-only redacted diagnostics: inspect a bounded pass-through
+          // stream, without accepting invalid evidence or recording any raw text.
+          function classifyOpenAI(bytes,text){
+            let e;
+            try{e=JSON.parse(new TextDecoder().decode(bytes));}catch{return 'envelope_json';}
+            if(!e||typeof e.model!=='string')return 'envelope_model';
+            if(e.model!=='gpt-4o-mini-2024-07-18')return 'model_drift';
+            const c=e.choices?.length===1?e.choices[0]:null;
+            if(!c||c.finish_reason!=='stop'||!c.message||c.message.refusal)return 'finish_or_refusal';
+            if(typeof c.message.content!=='string'||c.message.content.length>24000||c.message.tool_calls!=null)return 'message_shape';
+            let a;try{a=JSON.parse(c.message.content);}catch{return 'assessment_json';}
+            const segments=segmentDocument(text);
+            if(validateAssessment(a,segments))return 'valid_assessment';
+            if(!a||typeof a!=='object'||!Array.isArray(a.evidence))return 'assessment_shape';
+            if(typeof a.ai_likelihood!=='number'||!Number.isFinite(a.ai_likelihood)||a.ai_likelihood<0||a.ai_likelihood>100)return 'score_range';
+            if(a.verdict==='inconclusive'&&a.strength!=='weak')return 'inconclusive_strength';
+            if(a.evidence.length>6)return 'evidence_count';
+            const seen=new Set();
+            for(const q of a.evidence){
+              if(!q||typeof q.quote!=='string'||q.quote.length<8||q.quote.length>160||!q.quote.trim())return 'quote_length';
+              const s=segments.find(x=>x.id===q.segment_id);
+              if(!s)return 'segment_missing';
+              const start=s.text.indexOf(q.quote);
+              if(start<0)return 'quote_not_exact';
+              if(s.text.indexOf(q.quote,start+1)!==-1)return 'quote_not_unique';
+              const key=(s.start+start)+':'+(s.start+start+q.quote.length);
+              if(seen.has(key))return 'duplicate_quote';
+              seen.add(key);
+            }
+            if(a.verdict==='ai'&&!a.evidence.some(q=>q.direction==='ai')||a.verdict==='human'&&!a.evidence.some(q=>q.direction==='human')||a.verdict==='mixed'&&!(a.evidence.some(q=>q.direction==='mixed')||a.evidence.some(q=>q.direction==='ai')&&a.evidence.some(q=>q.direction==='human')))return 'verdict_support';
+            return 'other_assessment_contract';
+          }
           const transport=provider=>async(url,init)=>{
-            if(attempts[provider]>=13)throw Error('attempt_limit');
+            if(attempts[provider]>=10)throw Error('attempt_limit');
             attempts[provider]++;
             try{
               const res=await realFetch(url,init);
               statuses.push({provider,http:res.status});
-              return res;
+              if(provider!=='openai'||!res.ok||!res.body)return res;
+              const chunks=[];let length=0;const text=currentText;
+              const stream=res.body.pipeThrough(new TransformStream({transform(chunk,controller){
+                length+=chunk.length;if(length<=policy.maxResponseBytes)chunks.push(chunk.slice());controller.enqueue(chunk);
+              },flush(){
+                if(length>policy.maxResponseBytes){diagnostics.push('response_byte_limit');return;}
+                const bytes=new Uint8Array(length);let i=0;for(const c of chunks){bytes.set(c,i);i+=c.length;}
+                try{diagnostics.push(classifyOpenAI(bytes,text));}catch{diagnostics.push('diagnostic_unavailable');}
+              }}));
+              return new Response(stream,{status:res.status,headers:res.headers});
             }catch{statuses.push({provider,http:null});throw Error('provider_network');}
           };
           const geminiTransport=transport('gemini'),openaiTransport=transport('openai');
           try{
-            write({type:'start',...preflight,sourceCommit:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,runAttempt:process.env.GITHUB_RUN_ATTEMPT,approval:'user-approved continuation within original 28-request cap; h01 already attempted and excluded',origin:'github_actions_direct_api_unreviewed',customerAccountsUsed:false,startedAt:new Date().toISOString()});
+            write({type:'start',...preflight,sourceCommit:process.env.GITHUB_SHA,runId:process.env.GITHUB_RUN_ID,runAttempt:process.env.GITHUB_RUN_ATTEMPT,approval:'user-approved continuation within original 28-request cap; h01 through h04 already attempted and excluded',origin:'github_actions_direct_api_unreviewed',customerAccountsUsed:false,startedAt:new Date().toISOString()});
             for(const c of cases){
-              statuses=[];
+              statuses=[];diagnostics=[];currentText=c.text;
               write({type:'admission',id:c.id,sourceSha256:sha(c.text)});
               const result=await limiter.collect(c.text,{authorization:{enabled:true,purpose:'licensed_benchmark',transmissionAuthorized:true},geminiKey:process.env.GEMINI_API_KEY,openaiKey:process.env.OPENAI_API_KEY,geminiTransport,openaiTransport});
               if(result.status!=='observations_only'){
-                write({type:'blocked',id:c.id,reason:result.reason,failures:'failures' in result?result.failures:[],http:statuses,limiter:limiter.snapshot()});
+                write({type:'blocked',id:c.id,reason:result.reason,failures:'failures' in result?result.failures:[],openaiDiagnostic:diagnostics,http:statuses,limiter:limiter.snapshot()});
+                console.log(JSON.stringify({case:c.id,status:'blocked',reason:result.reason,failures:'failures' in result?result.failures:[],openaiDiagnostic:diagnostics,http:statuses}));
                 break;
               }
               const obs=result.observations,inputs=prepareSeparateModeInputs(obs);
@@ -108,15 +151,16 @@ jobs:
               }
               // Existing collector strips quotes and raw provider content.
               // No text, credentials, or raw HTTP responses are recorded.
-              write({type:'observation',id:c.id,label:c.label,group:c.group,sourceSha256:sha(c.text),observations:obs,modeInputs:inputs,http:statuses,calibrationAuthorized:false,productionAuthorized:false});
+              write({type:'observation',openaiDiagnostic:diagnostics,id:c.id,label:c.label,group:c.group,sourceSha256:sha(c.text),observations:obs,modeInputs:inputs,http:statuses,calibrationAuthorized:false,productionAuthorized:false});
               completed++;
+              console.log(JSON.stringify({case:c.id,status:'paired_observation',balancedAi:obs.local.balanced.ai,medoAi:obs.local.strict.ai,geminiAi:obs.gemini.provisionalAiLikelihood,openaiAi:obs.openai.provisionalAiLikelihood,geminiVerdict:obs.gemini.verdict,openaiVerdict:obs.openai.verdict}));
             }
           }finally{
-            write({type:'end',completed,planned:13,attempts,limiter:limiter.snapshot(),calibrationAuthorized:false,productionAuthorized:false});
+            write({type:'end',completed,planned:10,attempts,limiter:limiter.snapshot(),calibrationAuthorized:false,productionAuthorized:false});
             closeSync(fd);
-            console.log(JSON.stringify({completed,planned:13,attempts}));
+            console.log(JSON.stringify({completed,planned:10,attempts}));
           }
-          if(completed!==13)process.exitCode=3;
+          if(completed!==10)process.exitCode=3;
           TS
           npm exec --yes --package=esbuild@0.25.0 -- esbuild lab-pilot-tmp/run.ts --bundle --platform=node --format=esm --outfile=lab-pilot-tmp/run.mjs
           node lab-pilot-tmp/run.mjs --preflight
