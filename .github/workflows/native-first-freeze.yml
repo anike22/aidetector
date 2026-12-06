@@ -1,4 +1,4 @@
-name: Final native-first laboratory freeze
+name: Final native-first non-blocking laboratory freeze
 on:
   push:
     branches: ['lab/website-detector-baseline-20261205']
@@ -26,7 +26,7 @@ jobs:
           test "$(git hash-object lab/detector/collectDualProviderEvidence.ts)" = c6cbacc26e1fe63cfb82132bc70af1821dc0a0f0
           test "$(git hash-object lab/detector/prepareSeparateModeInputs.ts)" = 9494b1223afcb496a532f8c932682c7f86f8dc3d
           test "$(git hash-object lab/detector/labRunLimiter.ts)" = 019e6dedd1b97274ed5619650f95b3fc2edeed5e
-      - name: Verify native result parity and optional evidence isolation
+      - name: Verify native result parity, API failures and non-blocking delivery
         run: |
           npm exec --yes --package=esbuild@0.25.0 -- esbuild lab/detector/nativeFirstFrozen.test.ts --bundle --platform=node --format=esm --outfile=/tmp/native-first-freeze.mjs
           node /tmp/native-first-freeze.mjs
