@@ -889,6 +889,41 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/best-ai-detector",
+      "destination": "/guides/best-ai-detector",
+      "permanent": true
+    },
+    {
+      "source": "/blog/ai-detection-accuracy-tests",
+      "destination": "/research/ai-detection-accuracy-tests",
+      "permanent": true
+    },
+    {
+      "source": "/blog/best-ai-detector",
+      "destination": "/guides/best-ai-detector",
+      "permanent": true
+    },
+    {
+      "source": "/blog/chatgpt-detector-comparison",
+      "destination": "/comparisons/chatgpt-detector-comparison",
+      "permanent": true
+    },
+    {
+      "source": "/blog/gpt-5-vs-gemini-detection",
+      "destination": "/research/gpt-5-vs-gemini-detection",
+      "permanent": true
+    },
+    {
+      "source": "/blog/how-ai-detection-works",
+      "destination": "/guides/how-ai-detection-works",
+      "permanent": true
+    },
+    {
+      "source": "/guides/multilingual-detection-guide",
+      "destination": "/research/language-benchmark-overview",
+      "permanent": true
+    },
+    {
       "source": "/hire-expert",
       "destination": "/services",
       "permanent": true
