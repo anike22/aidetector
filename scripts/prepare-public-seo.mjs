@@ -16,6 +16,7 @@ export async function prepare() {
   const seoRedirects = [
     {source: '/all-pages', destination: '/sitemap', permanent: true},
     {source: '/directory', destination: '/sitemap', permanent: true},
+    {source: '/organization', destination: '/organizations', permanent: true},
     {source: '/ai-detection-accuracy-tests', destination: '/research/ai-detection-accuracy-tests', permanent: true},
     {source: '/image-detector', destination: '/ai-image-detector', permanent: true},
   ];

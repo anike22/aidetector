@@ -445,6 +445,10 @@ for (const [source, destination] of retiredCustomerRoutes) {
 
  
 // Public organization guide and private management must remain separate.
+assert(config.redirects.some(r => r.source === '/organization' && r.destination === '/organizations' && r.permanent === true), 'Singular organization URL must permanently redirect to Organizations');
+assert(!config.rewrites.some(r => r.source === '/organization'), 'Legacy organization URL must not have a rewrite');
+assert(!redirectSources.has('/organizations'), 'Canonical Organizations URL must not redirect');
+assert(!allSitemapUrls.includes('https://aidetector.cx/organization'), 'Legacy organization URL must not appear in any sitemap');
 assert(urls.includes('https://aidetector.cx/organizations'), 'Organizations public landing missing from sitemap');
 assert(!allSitemapUrls.some(url => new URL(url).pathname.startsWith('/organizations/')), 'Private organization route in sitemap');
 assert(config.rewrites.some(r => r.source === '/organizations' && r.destination === '/prerender/organizations/index.html'), 'Organizations landing missing dedicated prerender');
