@@ -208,14 +208,14 @@ export default function EssaySubmitPage() {
           <Send className="h-5 w-5 text-primary" /> Submission Readiness
         </h2>
         <p className="text-sm text-muted-foreground mt-1">
-          Run a final check before submitting your essay to confirm all requirements are met.
+          Use this checklist to review your draft against selected criteria. Check your actual assignment requirements separately.
         </p>
       </div>
 
       <Alert className="mb-6">
         <Shield className="h-4 w-4" />
         <AlertDescription className="text-sm">
-          Readiness scores reflect completion of steps — they do not guarantee academic acceptance or certify that text is human-written. Always review your essay and comply with your institution's submission policies.
+          Readiness scores reflect completion of selected steps, not academic acceptance, authorship or compliance with every assignment requirement. Review your own work, verify citations and disclose AI assistance as required by your institution.
         </AlertDescription>
       </Alert>
 
@@ -234,9 +234,9 @@ export default function EssaySubmitPage() {
               <div className="flex-1 min-w-0 max-w-48">
                 <Progress value={readiness.score} className="h-3 mb-2" />
                 <p className="text-xs text-muted-foreground">
-                  {readiness.score >= 85 ? 'Ready to submit' :
-                   readiness.score >= 60 ? 'Almost ready — address warnings' :
-                   'Not ready — resolve issues first'}
+                  {readiness.score >= 85 ? 'Most checklist items complete' :
+                   readiness.score >= 60 ? 'Review remaining checklist warnings' :
+                   'Several checklist items need review'}
                 </p>
               </div>
             </div>
@@ -250,7 +250,7 @@ export default function EssaySubmitPage() {
           <CardContent className="py-10 text-center">
             <Send className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
             <p className="text-muted-foreground text-sm mb-4">
-              Run a readiness check to see if your essay is ready to submit.
+              Run a readiness check to identify items that may need your review.
             </p>
             <Button onClick={runCheck} disabled={running}>
               {running ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Checking…</> : <><Send className="h-4 w-4 mr-2" />Run Readiness Check</>}

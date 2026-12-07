@@ -184,7 +184,7 @@ export default function EssayOutlinePage() {
             <FileText className="h-5 w-5 text-primary" /> Outline Builder
           </h2>
           <p className="text-sm text-muted-foreground mt-0.5">
-            Structure your essay. Add, edit, reorder, and regenerate sections individually.
+            Organize your own research and arguments. Use outline suggestions as planning prompts, then develop each section independently.
           </p>
         </div>
         <Button

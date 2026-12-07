@@ -335,11 +335,15 @@ export default function StudentSubmitPage() {
             )}
           </div>
 
+          <p className="rounded-lg border border-border bg-muted/20 p-3 text-xs leading-relaxed text-muted-foreground">
+            <strong className="text-foreground">Before submitting:</strong> Make sure the essay reflects your own work, verify your sources and citations, follow your teacher’s AI-use rules, and disclose any assistance when required. Use the note below to provide relevant context to your teacher.
+          </p>
+
           {/* Note to teacher */}
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-muted-foreground">Note to Teacher <span className="text-xs">(optional)</span></label>
             <Textarea
-              placeholder="Any context or notes for your teacher…"
+              placeholder="Any context or required AI-use disclosure for your teacher…"
               value={studentNote}
               onChange={(e) => setStudentNote(e.target.value)}
               className="min-h-[80px] text-sm resize-none"
