@@ -104,6 +104,7 @@
     #disconnected p { margin: 8px 0; line-height: 1.5; }
     #sessionNotice { color: #92400e; }
   </style>
+  <link rel="stylesheet" href="humanizer.css">
 </head>
 <body>
   <h2><img src="icons/icon48.png" width="24" height="24" alt="logo" style="border-radius:4px;"> AIDetector.cx</h2>
@@ -132,6 +133,7 @@
     
     <div id="loading">Processing...</div>
     <div id="error"></div>
+    <section id="humanizerWorkspace" aria-label="AI Humanizer" hidden></section>
     <div id="resultBox" class="result">
       <div class="result-title" style="display: flex; justify-content: space-between; align-items: center;">
         <span id="resultTitle">Result</span>
@@ -145,6 +147,7 @@
     Powered by AIDetector.cx
   </div>
 
+  <script src="humanizer.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

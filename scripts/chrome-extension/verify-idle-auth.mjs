@@ -33,7 +33,7 @@ const activity=state.extensionAuth.lastActivity;now+=1000;await runSync(jwt('sam
 await disconnect(state.extensionAuth);await runSync(jwt('other'));assert(!state.extensionAuth);
 assert.equal(await syncWebsiteSession({token:jwt('bad')},sender('evil.aidetector.cx')),false);
 assert(!existsSync('public/chrome-extension/login.html')&&!existsSync('public/chrome-extension/login.js'));
-const manifest=JSON.parse(readFileSync('public/chrome-extension/manifest.json','utf8'));assert.equal(manifest.version,'1.0.19');assert(!manifest.permissions.includes('identity'));
+const manifest=JSON.parse(readFileSync('public/chrome-extension/manifest.json','utf8'));assert.equal(manifest.version,'1.0.20');assert(!manifest.permissions.includes('identity'));
 assert(!/https?:\/\/www\.aidetector\.cx/i.test(source));assert(!/https?:\/\/www\.aidetector\.cx/i.test(JSON.stringify(manifest)));
 const popupHTML=readFileSync('public/chrome-extension/popup.html','utf8');assert(popupHTML.includes('Welcome to AIDetector.cx')&&popupHTML.includes('Sign In to Continue'));
 assert(!popupHTML.includes('60 minutes'));assert.match(popupHTML,/id="sessionNotice"[^>]*hidden/);

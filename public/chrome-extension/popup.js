@@ -506,7 +506,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if(!session?.ok)throw Error(session?.error||'Authentication unavailable. Try again.');
       if(!session.connected){disconnectUI(session.reason);return;}
       authToken=session.token;
-      const endpoint = action === 'detect' ? `${API_URL}/chrome-refined-detector` : `${API_URL}/run-humanizer`;
+      const endpoint = `${API_URL}/chrome-refined-detector`;
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: {
@@ -514,13 +514,7 @@ document.addEventListener('DOMContentLoaded', () => {
           'Authorization': `Bearer ${authToken}`,
           ...(action === 'detect' ? { 'x-idempotency-key': crypto.randomUUID(), 'x-timezone': Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } : {})
         },
-        body: JSON.stringify(action === 'detect' ? { text, type: 'text', source: 'chrome-extension' } : { 
-          action, 
-          text,
-          level: '2',
-          tone: 'standard',
-          preserveSeo: true
-        })
+        body: JSON.stringify({ text, type: 'text', source: 'chrome-extension' })
       });
 
       if (!res.ok) {
@@ -553,45 +547,6 @@ document.addEventListener('DOMContentLoaded', () => {
         resultTitle.textContent = "AI Detection Analysis";
         renderWebsiteAnalysis(report);
         resultBox.classList.add('visible');
-      } else if (action === 'humanize') {
-        // Humanize returns SSE stream, but for extension popup we can just read the whole stream easily or read it chunk by chunk
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder('utf-8');
-        let fullOutput = '';
-        let buffer = '';
-        
-        resultTitle.textContent = "Humanized Text";
-        resultText.textContent = "Loading...";
-        btnCopy.style.display = 'block';
-        btnCopy.textContent = 'Copy';
-        btnCopy.disabled = true;
-        btnCopy.style.opacity = '0.5';
-        resultBox.classList.add('visible');
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) {
-            btnCopy.disabled = false;
-            btnCopy.style.opacity = '1';
-            break;
-          }
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || '';
-          for (const line of lines) {
-            if (line.startsWith('data: ')) {
-              const dataStr = line.slice(6).trim();
-              if (dataStr === '[DONE]') continue;
-              try {
-                const data = JSON.parse(dataStr);
-                if (data.text) {
-                  fullOutput += data.text;
-                  resultText.textContent = fullOutput;
-                }
-              } catch(e) {}
-            }
-          }
-        }
       }
     } catch (err) {
       showError(err.message, err.reconnect === true);
@@ -602,12 +557,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  const humanizer=ChromeHumanizer.mount({
+    root:document.getElementById('humanizerWorkspace'),baseUrl:API_URL,
+    getText:()=>inputText.value,countWords,
+    getToken:async()=>{
+      const session=await chrome.runtime.sendMessage({action:'auth_get'});
+      if(!session?.ok)throw Error(session?.error||'Authentication unavailable. Try again.');
+      if(!session.connected){disconnectUI(session.reason);return null;}
+      return session.token;
+    },
+    handleHttpError:async(status,payload,token)=>{
+      if(status===401){await chrome.runtime.sendMessage({action:'auth_rejected',token});showError(payload?.error||'Reconnect your account.',true);return;}
+      if(status===429&&(payload?.errorCode||payload?.error_code)==='FREE_AI_CAPACITY_EXHAUSTED'){showCapacityNotice(payload);return;}
+      const notice=creditNoticeFor(status,payload);
+      if(notice){showCreditNotice(notice);return;}
+      showError(payload?.error||payload?.message||'Humanizer request failed. Please try again.');
+    },
+    showError,onBusy:value=>{btnDetect.disabled=value;btnHumanize.disabled=value;btnGetPageText.disabled=value;inputText.disabled=value;},
+    onOpen:()=>{errorBox.style.display='none';resultBox.classList.remove('visible');}
+  });
   btnDetect.addEventListener('click', () => {
-    processApi('detect', inputText.value.trim());
+    if(humanizer.hide())processApi('detect', inputText.value.trim());
   });
 
   btnHumanize.addEventListener('click', () => {
-    processApi('humanize', inputText.value.trim());
+    humanizer.open();
   });
 
   btnCopy.addEventListener('click', () => {
