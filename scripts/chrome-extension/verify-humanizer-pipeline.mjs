@@ -17,7 +17,7 @@ const calls=[],errors=[];
 const alts=Array.from(H.SLOTS,([type],i)=>({alternative_type:type,status:'Completed',text:'Rewritten '+i,scores:{humanization_score:89+i,ai_signal_after:8+i}}));
 const opts={baseUrl:'https://example.invalid/functions/v1',getToken:async()=> 'test-token',handleHttpError:async(...x)=>errors.push(x),fetcher:async(url,req)=>{
  const payload=JSON.parse(req.body);calls.push({url,payload,headers:req.headers});
- if(payload.action==='create_job')return {ok:true,status:200,json:async()=>({success:true,job:{job_id:'job-1',status:'analyzing'}})};
+ if(payload.action==='create_job'&&payload.text==='Original text')return {ok:true,status:200,json:async()=>({success:true,job:{job_id:'job-1',status:'analyzing'}})};
  if(payload.action==='process_job')return {ok:true,status:200,json:async()=>({success:true,job:{job_id:'job-1',status:'completed',alternatives:alts,saved:true}})};
  if(payload.action==='select_alternative')return {ok:true,status:200,json:async()=>({success:true,job:{job_id:'job-1',humanized_text:alts[1].text}})};
  return {ok:false,status:403,json:async()=>({error_code:'DAILY_LIMIT_REACHED',error:'Daily limit reached'})};
