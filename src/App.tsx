@@ -4,6 +4,7 @@ import NotFoundPage from '@/pages/NotFoundPage';
 import IntersectObserver from '@/components/common/IntersectObserver';
 import RouteIndexing from '@/components/common/RouteIndexing';
 import RouteMeta from '@/components/common/RouteMeta';
+import GoogleAnalytics from '@/components/common/GoogleAnalytics';
 import { LeadCaptureModal } from '@/components/lead-capture/LeadCaptureModal';
 import { VisitorTracker } from '@/components/lead-capture/VisitorTracker';
 import { NotificationBell } from '@/components/lifecycle/NotificationBell';
@@ -35,6 +36,7 @@ function LifecycleUI() {
 const App = () => {
   return (
     <Router>
+      <GoogleAnalytics />
       <AuthProvider>
         <LeadCaptureProvider>
           <CustomerDataPlatformProvider>

@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '@/db/supabase';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
+import { ANALYTICS_ORIGIN, SETTINGS_EVENT } from '@/lib/publicAnalytics';
 
 const footerColumns = [
   {
@@ -182,6 +183,9 @@ export default function Footer() {
             © {new Date().getFullYear()} AIDetector.cx. All rights reserved. Provenance and attribution guaranteed.
           </p>
           <div className="flex flex-wrap items-center gap-6">
+            {typeof window !== 'undefined' && window.location.origin === ANALYTICS_ORIGIN && window.top === window.self && (
+              <button type="button" className="underline hover:text-primary" onClick={() => window.dispatchEvent(new Event(SETTINGS_EVENT))}>Cookie Settings</button>
+            )}
             <span className="flex items-center gap-1.5">
               <Shield className="w-3.5 h-3.5 text-emerald-500" /> Security controls in place
             </span>
