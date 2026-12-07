@@ -19,8 +19,18 @@ const address = previewServer.httpServer.address();
 if (!address || typeof address === 'string') throw new Error('Unable to determine prerender preview server address');
 const origin = `http://127.0.0.1:${address.port}`;
 let browser;
+const maxRenderAttempts = 3;
+async function launchPrerenderBrowser() {
+  return chromium.launch({headless:true, executablePath:await serverChromium.executablePath(), args:serverChromium.args.filter(arg => !['--single-process', '--disable-web-security', '--allow-running-insecure-content'].includes(arg))});
+}
+async function resetPrerenderBrowser() {
+  const previous = browser;
+  browser = undefined;
+  if (previous) await previous.close().catch(error => console.warn('[prerender-browser-close]', String(error).slice(0, 300)));
+  browser = await launchPrerenderBrowser();
+}
 try {
-  browser = await chromium.launch({headless:true, executablePath:await serverChromium.executablePath(), args:serverChromium.args.filter(arg => !['--single-process', '--disable-web-security', '--allow-running-insecure-content'].includes(arg))});
+  await resetPrerenderBrowser();
   async function createPrerenderContext() {
     const context = await browser.newContext();
     // No build-time visitors, lead submissions, usage deductions, ads or analytics.
@@ -49,11 +59,31 @@ try {
     let page;
     let lastError;
     let browserErrors = [];
-    for (let attempt = 1; attempt <= 2; attempt++) {
+    for (let attempt = 1; attempt <= maxRenderAttempts; attempt++) {
+      browserErrors = [];
+      const assetRequests = new Map();
+      let navigationStatus = null;
       try {
+        // A fresh browser process (not merely a fresh context) is required after a failed render.
+        if (!browser?.isConnected()) await resetPrerenderBrowser();
         context = await createPrerenderContext();
         page = await context.newPage();
-        browserErrors = [];
+        const localAssetPath = request => {
+          const url = new URL(request.url());
+          return url.origin === origin && ['document', 'script', 'stylesheet'].includes(request.resourceType()) ? url.pathname : null;
+        };
+        page.on('request', request => {
+          const asset = localAssetPath(request);
+          if (asset) assetRequests.set(asset, 'pending');
+        });
+        page.on('response', response => {
+          const asset = localAssetPath(response.request());
+          if (asset) assetRequests.set(asset, 'HTTP ' + response.status());
+        });
+        page.on('requestfailed', request => {
+          const asset = localAssetPath(request);
+          if (asset) assetRequests.set(asset, 'failed: ' + (request.failure()?.errorText || 'unknown'));
+        });
         page.on('pageerror', error => browserErrors.push(String(error).slice(0, 600)));
         page.on('requestfailed', request => {
           if (browserErrors.length < 12) browserErrors.push(`Failed request: ${request.url().slice(0, 180)} (${request.failure()?.errorText || 'unknown'})`);
@@ -62,7 +92,9 @@ try {
           if (message.type() === 'error') browserErrors.push(message.text().slice(0, 600));
         });
         // Commit confirms the local route responded; the H1/content checks below prove the app rendered.
-        await page.goto(origin + pathname, {waitUntil:'commit',timeout:45000});
+        const navigation = await page.goto(origin + pathname, {waitUntil:'domcontentloaded',timeout:45000});
+        navigationStatus = navigation?.status() ?? null;
+        if (!navigation?.ok()) throw new Error('Local preview navigation failed: HTTP ' + navigationStatus);
         await page.waitForSelector('h1', {state:'attached', timeout:45000});
         if (dedicatedDescriptions[pathname]) {
           await page.waitForFunction(expected => [...document.querySelectorAll('meta[name="description"]')].some(el => el.getAttribute('content') === expected), dedicatedDescriptions[pathname], {timeout:15000});
@@ -73,14 +105,24 @@ try {
         const bodyPreview = await page?.locator('body').innerText({timeout:1500}).catch(() => '') || '';
         const title = await page?.title().catch(() => '') || '';
         console.error('[prerender-debug]', JSON.stringify({
-          path: pathname, attempt, error: String(error),
-          url: page?.url(), title, bodyPreview: bodyPreview.slice(0, 450),
+          path: pathname, attempt, maxRenderAttempts, error: String(error),
+          url: page?.url(), title, navigationStatus, bodyPreview: bodyPreview.slice(0, 450),
+          browserConnected: browser?.isConnected() ?? false,
+          pendingOrFailedAssets: [...assetRequests].filter(([, status]) => status === 'pending' || status.startsWith('failed') || /^HTTP [45]/.test(status)).slice(0, 20),
+          assetCount: assetRequests.size,
           browserErrors: browserErrors.slice(0, 8),
         }));
         lastError = error;
         await context?.close().catch(() => {});
         context = null;
         page = null;
+        if (attempt < maxRenderAttempts) {
+          console.warn('[prerender-recovery] Restarting Chromium before retrying ' + pathname);
+          // Do not carry a potentially stalled renderer process into the next attempt.
+          const previous = browser;
+          browser = undefined;
+          await previous?.close().catch(error => console.warn('[prerender-browser-close]', String(error).slice(0, 300)));
+        }
       }
     }
     if (lastError || !page || !context) throw lastError || new Error('Unable to create prerender page');

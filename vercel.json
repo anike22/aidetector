@@ -901,6 +901,11 @@
   "outputDirectory": "dist",
   "redirects": [
     {
+      "source": "/organization",
+      "destination": "/organizations",
+      "permanent": true
+    },
+    {
       "source": "/best-ai-detector",
       "destination": "/guides/best-ai-detector",
       "permanent": true

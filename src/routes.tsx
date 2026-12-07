@@ -1154,6 +1154,12 @@ export const routes: RouteConfig[] = [
     element: <AgencyDashboardPage />,
   },
   {
+    name: 'Organization redirect',
+    path: '/organization',
+    element: <Navigate to="/organizations" replace />,
+    public: true,
+  },
+  {
     name: 'Organizations',
     path: '/organizations',
     element: <OrganizationsLandingPage />,
