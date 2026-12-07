@@ -58,7 +58,7 @@ export default function HumanizerPage() {
   const [loadingUsage, setLoadingUsage] = useState(true);
   
   // Config state
-  const [level, setLevel] = useState('2'); // 1: Light, 2: Balanced, 3: Advanced, 4: Stealth
+  const [level, setLevel] = useState('2'); // 1: Light, 2: Balanced, 3: Advanced, 4: Extensive
   const [tone, setTone] = useState('standard');
   const [preserveFacts, setPreserveFacts] = useState(true);
   const [preserveSeo, setPreserveSeo] = useState(true);
@@ -287,7 +287,7 @@ export default function HumanizerPage() {
           body: JSON.stringify({ 
             action: 'humanize',
             text: currentText,
-            level: '4', // Stealth Mode
+            level: '4', // Extensive rewrite
             tone,
             preserveFacts,
             preserveSeo
@@ -349,13 +349,13 @@ export default function HumanizerPage() {
           
           if (aiProb <= 10) {
             targetReached = true;
-            toast.success('Successfully reached target human score!');
+            toast.success('Rewrite completed. Review the result before use.');
           }
         }
       }
       
       if (!targetReached) {
-        toast.success('Max passes reached, but significantly improved human score.');
+        toast.success('Rewriting passes completed. Review the result before use.');
       }
       
       fetchUsage();
@@ -376,7 +376,7 @@ export default function HumanizerPage() {
     <div className="flex flex-col min-h-screen pt-20">
       <PageMeta 
         title="AI Content Humanizer | AIDetector.cx"
-        description="Transform AI-generated text into undetectable, natural human writing that bypasses all AI detectors while preserving your SEO."
+        description="Refine AI-assisted writing with adjustable tone and rewriting controls designed to preserve meaning and improve readability."
         canonicalUrl="https://aidetector.cx/humanizer"
       />
       <UpgradeModal
@@ -395,8 +395,9 @@ export default function HumanizerPage() {
               AI Humanizer <Badge className="bg-primary text-primary-foreground border-none font-bold text-xs uppercase tracking-wider py-1">Pro</Badge>
             </h1>
             <p className="text-muted-foreground mt-2 text-lg max-w-2xl">
-              Rewrite AI content to bypass detectors seamlessly. Preserve your tone, facts, and SEO rankings with our proprietary stealth engine.
+              Refine AI-assisted drafts for clarity, natural flow and tone. Review rewritten text to confirm facts, meaning and citations.
             </p>
+            <p className="mt-2 text-xs text-muted-foreground max-w-2xl">Use the Humanizer to improve readability, clarity, tone and sentence structure. Rewriting does not establish human authorship or guarantee any AI detection result. Review the output, check facts and citations, and disclose AI assistance where required by your institution, employer or publisher. Do not use rewritten content to misrepresent authorship or violate applicable academic or professional rules.</p>
           </div>
           
           <div className="flex items-center gap-3">
@@ -433,7 +434,7 @@ export default function HumanizerPage() {
                   <SelectItem value="1">Level 1: Light Rewrite</SelectItem>
                   <SelectItem value="2">Level 2: Balanced</SelectItem>
                   <SelectItem value="3">Level 3: Advanced</SelectItem>
-                  <SelectItem value="4">Level 4: Stealth Mode</SelectItem>
+                  <SelectItem value="4">Level 4: Extensive Rewrite</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -514,7 +515,7 @@ export default function HumanizerPage() {
             </CardHeader>
             <CardContent className="p-0 flex-1 relative">
               <Textarea 
-                placeholder={!isPro ? "Humanize is a Pro feature. Upgrade your plan to access unlimited humanization." : "Paste your AI-generated text here (or write something) to humanize it and bypass detectors..."}
+                placeholder={!isPro ? "Humanize is a Pro feature. Upgrade your plan to access unlimited humanization." : "Paste a draft to improve clarity, tone and readability..."}
                 className={`w-full h-full min-h-[400px] resize-none border-0 focus-visible:ring-0 rounded-none p-6 text-base leading-relaxed bg-transparent ${!isPro ? 'opacity-50 cursor-not-allowed bg-muted/30' : ''}`}
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
@@ -529,7 +530,7 @@ export default function HumanizerPage() {
                   </div>
                   <h3 className="text-xl font-bold text-navy mb-2">Upgrade to Pro</h3>
                   <p className="text-muted-foreground mb-6 max-w-sm mx-auto">
-                    Humanize is available exclusively for Pro users. Upgrade now to access unlimited humanization and bypass AI detectors.
+                    Humanize is available exclusively for Pro users. Upgrade to access the available rewriting tools.
                   </p>
                   <Button size="lg" className="w-full max-w-xs" onClick={() => navigate('/pricing')}>
                     View Plans

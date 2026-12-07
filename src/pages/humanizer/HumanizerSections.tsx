@@ -97,23 +97,23 @@ const RELATED_TOOLS = [
 const FAQS = [
   {
     q: 'What is an AI Humanizer?',
-    a: 'An AI humanizer is a writing tool that rewrites machine-generated text to read more naturally. It changes sentence structure, word choice, and rhythm while keeping the original meaning, facts, and intent intact.'
+    a: 'An AI humanizer revises AI-assisted text for natural phrasing, clarity and readability. It adjusts sentence structure, word choice and rhythm with the aim of preserving meaning, facts and intent.'
   },
   {
     q: 'How does the AIDetector.cx humanizer preserve meaning?',
-    a: 'Our system first analyzes the input to identify facts, protected terms, and semantic structure. It then generates alternatives and verifies that core claims remain unchanged. You can also lock specific keywords, names, and citations so they are never altered.'
+    a: 'Our system identifies facts, protected terms and semantic structure, generates alternatives, and checks for changes. You can lock keywords, names and citations. Review results to confirm that important details remain accurate.'
   },
   {
     q: 'Can I use the humanizer for academic or professional writing?',
-    a: 'Yes. Academic and Professional tones preserve formal register and technical vocabulary while improving sentence variety. Always follow your institution’s or publisher’s policies on AI-assisted writing.'
+    a: 'Academic and professional tones can help refine permitted drafts. Follow applicable AI-use and disclosure rules, and do not misrepresent authorship.'
   },
   {
     q: 'What file formats are supported?',
-    a: 'You can paste text directly or upload TXT, DOCX, PDF, RTF, and Markdown files up to 10MB. Documents are processed in memory and never stored after the request completes.'
+    a: 'You can paste text directly or upload TXT, DOCX, PDF, RTF, and Markdown files up to 10MB. Extracted text is sent for rewriting and may be retained to support jobs and saved history.'
   },
   {
     q: 'Is my content secure and private?',
-    a: 'Yes. We process content over encrypted connections, do not store your text after processing, and never use it for model training. Enterprise customers can also request dedicated processing environments.'
+    a: 'Text is sent for processing, and inputs and results may be retained to support rewriting jobs and history. See our Privacy Policy for retention, data handling and deletion options.'
   },
   {
     q: 'How long does humanization take?',
@@ -125,7 +125,7 @@ const FAQS = [
   },
   {
     q: 'How is this different from a basic paraphrasing tool?',
-    a: 'A paraphraser changes words to avoid duplication. Our humanizer is built to reduce AI-writing signals, preserve meaning, and produce alternatives with different levels of naturalness — not just synonym swaps.'
+    a: 'A basic paraphraser often substitutes words. Our humanizer focuses on readability, flow and meaning-preserving alternatives with different writing styles.'
   }
 ];
 
@@ -209,7 +209,7 @@ export default function HumanizerSections() {
               What is an AI Humanizer?
             </SectionHeading>
             <p className="text-sm md:text-base text-muted-foreground leading-relaxed text-pretty">
-              AI humanizers rewrite machine-generated text so it reads as if a person wrote it. They adjust sentence rhythm,
+              AI humanizers revise AI-assisted drafts to make them clearer and easier to read. They adjust sentence rhythm,
               vocabulary diversity, and transitions while protecting the facts, names, numbers, and citations that must stay
               the same. The goal is not to hide that AI was used — it is to make the final text clearer, more engaging, and
               more natural for real readers.
@@ -322,7 +322,7 @@ export default function HumanizerSections() {
                   <h3 className="text-base md:text-lg font-semibold">AI Humanizer</h3>
                 </div>
                 <p className="text-sm md:text-base text-muted-foreground leading-relaxed text-pretty">
-                  Designed to reduce AI-writing signals and improve readability while preserving the original meaning, facts,
+                  Designed to improve natural phrasing and readability while aiming to preserve the original meaning, facts,
                   and intent. It produces multiple alternatives and is ideal for refining AI-generated drafts into natural,
                   audience-ready content.
                 </p>

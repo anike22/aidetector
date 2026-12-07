@@ -365,7 +365,7 @@ export default function HumanizerResultPage() {
                   Protected Entities Audit
                 </DialogTitle>
                 <DialogDescription>
-                  The Analyze & Protect stages extracted these entities and guaranteed their preservation.
+                  The Analyze & Protect stages identified these entities for preservation. Review the rewritten text and verification results.
                 </DialogDescription>
               </DialogHeader>
               <div className="space-y-3 py-3 max-h-[350px] overflow-y-auto">

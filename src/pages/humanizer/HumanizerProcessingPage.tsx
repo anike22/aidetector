@@ -111,7 +111,7 @@ export default function HumanizerProcessingPage() {
   }, [jobId, navigate]);
 
   const stages: { id: HumanizationStatus; label: string; icon: any; description: string }[] = [
-    { id: 'analyzing', label: 'Input Analysis', icon: FileSearch, description: 'Analyzing topic, tone, entities, and AI signals.' },
+    { id: 'analyzing', label: 'Input Analysis', icon: FileSearch, description: 'Analyzing topic, tone, entities, and writing patterns.' },
     { id: 'planning', label: 'Humanization Planning', icon: Brain, description: 'Creating transformation plan and protecting facts.' },
     { id: 'rewriting', label: 'Controlled Rewrite', icon: PenTool, description: 'Improving rhythm, variation, and naturalness.' },
     { id: 'verifying', label: 'Verification', icon: ShieldCheck, description: 'Checking meaning preservation and factual integrity.' },
