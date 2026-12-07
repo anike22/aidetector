@@ -32,3 +32,8 @@ const popup=readFileSync('public/chrome-extension/popup.js','utf8');assert(!popu
 const html=readFileSync('public/chrome-extension/popup.html','utf8');assert(html.includes('id="humanizerWorkspace"')&&html.includes('src="humanizer.js"'));
 const css=readFileSync('public/chrome-extension/humanizer.css','utf8');assert(css.includes('repeat(3,minmax(0,1fr))'));
 console.log('Website Humanizer configuration, three alternatives, real score mapping, unchanged rejection, single-job pipeline and credit error routing passed.');
+
+// The popup viewport must not shrink or resize when switching to Humanizer.
+assert.match(html,/body\s*\{\s*width:\s*560px;\s*max-width:\s*100%/);
+assert.doesNotMatch(css,/(?:^|\n)\s*(?:body|html)(?:[.\s:{#]|$)[^{]*\{[^}]*\b(?:width|min-width|max-width)\s*:/m);
+console.log('Detector and Humanizer share the original popup width.');

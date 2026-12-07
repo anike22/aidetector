@@ -1,5 +1,5 @@
 /* Humanizer only: website-style configuration and three comparison cards. */
-body.humanizer-open { width: 760px; max-width: calc(100vw - 32px); }
+/* Inherit the same popup width as the detector. Do not resize the body on mode changes. */
 #humanizerWorkspace[hidden], #humanizerWorkspace [hidden] { display:none!important; }
 #humanizerWorkspace { color:#0f172a; font-size:13px; margin:12px 0; }
 #humanizerWorkspace * { box-sizing:border-box; }
