@@ -1,4 +1,3 @@
-import BenchmarkProofSection from '@/components/trust/BenchmarkProofSection';
 import TestimonialsAndEntitySection from '@/components/trust/TestimonialsAndEntitySection';
 import { applicationEntity, organizationEntity } from '@/lib/trustEvidence';
 import { lazy, Suspense, type ReactNode } from 'react';
@@ -165,7 +164,6 @@ export default function HomePage() {
 
         {/* 6. Evidence-backed Accuracy, Limitations, FAQs, and Newsletter */}
         <LazySection><AccuracySection /></LazySection>
-        <BenchmarkProofSection />
         <LazySection><CapabilitiesSection /></LazySection>
         <LazySection><FAQSection /></LazySection>
         <LazySection><NewsletterComponent /></LazySection>
