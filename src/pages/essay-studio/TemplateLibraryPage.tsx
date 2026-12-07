@@ -133,7 +133,7 @@ export default function TemplateLibraryPage() {
               <Card key={template.id} className="flex flex-col h-full hover:shadow-md transition-shadow">
                 <CardContent className="p-5 flex flex-col h-full">
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-semibold text-sm mb-2">{template.name}</h3>
+                    <h2 className="font-semibold text-sm mb-2">{template.name}</h2>
                     <p className="text-xs text-muted-foreground mb-3 line-clamp-2">{template.description}</p>
 
                     <div className="flex flex-wrap gap-1.5 mb-3">
@@ -174,6 +174,16 @@ export default function TemplateLibraryPage() {
             ))}
           </div>
         )}
+        <section aria-labelledby="template-guide" className="mt-10 border-t border-border pt-8 space-y-4 text-sm text-muted-foreground leading-relaxed">
+          <h2 id="template-guide" className="text-xl font-bold text-foreground">How to use an essay outline template</h2>
+          <p>An essay outline is a planning tool, not a finished essay. Choose a structure that matches your assignment, then adapt the sections to your research question, evidence and intended audience. A template can help you see whether your argument has a clear beginning, logical development and a conclusion that follows from the evidence.</p>
+          <h3 className="text-base font-semibold text-foreground">Choose a structure that fits your assignment</h3>
+          <p>For an argumentative essay, state a defensible thesis, group supporting evidence by claim and address a credible counterargument. A compare-and-contrast essay can organize each paragraph around a shared criterion. For an analytical essay, connect each interpretation to a specific passage, source or observation. Always follow your instructor’s requirements for length, structure and citation style.</p>
+          <h3 className="text-base font-semibold text-foreground">Turn your outline into your own draft</h3>
+          <p>Search or filter the available templates, review the outline preview and select Use Template to begin a draft in Essay Studio. You may need to sign in. Replace generic section prompts with your own questions, notes and source references. Write topic sentences that support your thesis and explain why each piece of evidence matters. Revise the outline when your research changes your argument.</p>
+          <h3 className="text-base font-semibold text-foreground">Review before submitting</h3>
+          <p>Check that each paragraph serves a purpose, that quotations and paraphrases are attributed, and that every cited source can be verified. Keep your research notes and earlier drafts as records of your writing process. A template supports organization; it does not replace independent thinking, accurate citations or your institution’s academic integrity rules.</p>
+        </section>
       </div>
     </MainLayout>
   );

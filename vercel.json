@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/guides/how-much-text-is-needed-for-accurate-ai-detection",
+      "destination": "/prerender/guides/how-much-text-is-needed-for-accurate-ai-detection/index.html"
+    },
+    {
       "source": "/research/education-ai-detection-study",
       "destination": "/prerender/research/education-ai-detection-study/index.html"
     },
@@ -693,12 +697,12 @@
       "destination": "/prerender/research/ai-detection-accuracy-tests/index.html"
     },
     {
-      "source": "/research/why-we-rejected-llm-only-ai-detection",
-      "destination": "/prerender/research/why-we-rejected-llm-only-ai-detection/index.html"
-    },
-    {
       "source": "/research/avoid-false-positives-institutional-ai-detectors",
       "destination": "/prerender/research/avoid-false-positives-institutional-ai-detectors/index.html"
+    },
+    {
+      "source": "/research/why-we-rejected-llm-only-ai-detection",
+      "destination": "/prerender/research/why-we-rejected-llm-only-ai-detection/index.html"
     },
     {
       "source": "/research/dual-engine-detection-methodology",
@@ -939,37 +943,37 @@
     },
     {
       "source": "/prospecting/projects/new",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
       "source": "/prospecting/projects/:projectId/companies",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
       "source": "/prospecting/companies/:companyId/decision-makers",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
       "source": "/prospecting/enrichment",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
       "source": "/prospecting/outreach/new",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
       "source": "/prospecting/competitor-intelligence",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
       "source": "/prospecting/premium-finders",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
@@ -979,7 +983,7 @@
     },
     {
       "source": "/prospecting",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
@@ -1014,7 +1018,7 @@
     },
     {
       "source": "/prospecting/crm",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
@@ -1184,6 +1188,15 @@
       ]
     },
     {
+      "source": "/promo/promo-captions.vtt",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/:path*",
       "headers": [
         {
@@ -1239,15 +1252,6 @@
     },
     {
       "source": "/workspaces/:path*",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, follow"
-        }
-      ]
-    },
-    {
-      "source": "/prospecting/:path*",
       "headers": [
         {
           "key": "X-Robots-Tag",
