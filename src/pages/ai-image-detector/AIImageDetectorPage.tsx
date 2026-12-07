@@ -1155,27 +1155,27 @@ export default function AIImageDetectorPage() {
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
           <div className="p-4 rounded-xl border border-border bg-card space-y-2">
-            <h4 className="font-semibold text-foreground text-sm flex items-center gap-1.5">
+            <h3 className="font-semibold text-foreground text-sm flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Compression Compensation
-            </h4>
+            </h3>
             <p className="text-muted-foreground leading-relaxed">
               Compensates for WhatsApp, WeChat, and TikTok aggressive JPEG re-compression so quantization artifacts are not mislabeled as AI noise.
             </p>
           </div>
 
           <div className="p-4 rounded-xl border border-border bg-card space-y-2">
-            <h4 className="font-semibold text-foreground text-sm flex items-center gap-1.5">
+            <h3 className="font-semibold text-foreground text-sm flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Multi-Signal Convergence
-            </h4>
+            </h3>
             <p className="text-muted-foreground leading-relaxed">
               Never makes an AI verdict based on a single heuristic. Requires multi-layer consensus between ELA, frequency residuals, and metadata.
             </p>
           </div>
 
           <div className="p-4 rounded-xl border border-border bg-card space-y-2">
-            <h4 className="font-semibold text-foreground text-sm flex items-center gap-1.5">
+            <h3 className="font-semibold text-foreground text-sm flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" /> Legitimate Filter Recognition
-            </h4>
+            </h3>
             <p className="text-muted-foreground leading-relaxed">
               Recognizes digital illustrations, smartphone Night Mode computational photography, and cosmetic smoothing as non-generative.
             </p>
@@ -1422,7 +1422,7 @@ export default function AIImageDetectorPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                 <div className="p-3.5 rounded-xl border border-border bg-card">
-                  <h4 className="font-semibold text-foreground text-xs mb-1">Key Factors Increasing Accuracy:</h4>
+                  <h3 className="font-semibold text-foreground text-xs mb-1">Key Factors Increasing Accuracy:</h3>
                   <ul className="list-disc list-inside space-y-1 text-[11px]">
                     <li>Original camera captures with unstripped EXIF</li>
                     <li>Uncompressed PNG or high-bitrate WebP/JPEG</li>
@@ -1431,7 +1431,7 @@ export default function AIImageDetectorPage() {
                   </ul>
                 </div>
                 <div className="p-3.5 rounded-xl border border-border bg-card">
-                  <h4 className="font-semibold text-foreground text-xs mb-1">Key Factors Degrading Signals:</h4>
+                  <h3 className="font-semibold text-foreground text-xs mb-1">Key Factors Degrading Signals:</h3>
                   <ul className="list-disc list-inside space-y-1 text-[11px]">
                     <li>Aggressive social re-compression (e.g. WhatsApp)</li>
                     <li>Extreme downsampling (&lt;400px width)</li>

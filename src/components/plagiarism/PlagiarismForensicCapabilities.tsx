@@ -208,13 +208,13 @@ export function PlagiarismForensicCapabilities({ onScrollToChecker }: Props) {
             </p>
             <div className="space-y-3 pt-2 text-xs">
               <div className="p-3 rounded-lg bg-card border border-border">
-                <h4 className="font-semibold text-foreground mb-1">Non-Overlapping Source Accounting</h4>
+                <h3 className="font-semibold text-foreground mb-1">Non-Overlapping Source Accounting</h3>
                 <p className="text-muted-foreground">
                   When multiple websites mirror the same press release or encyclopedia article, our engine clusters them into a single primary source cluster so duplicate mirrors do not artificially inflate your similarity score.
                 </p>
               </div>
               <div className="p-3 rounded-lg bg-card border border-border">
-                <h4 className="font-semibold text-foreground mb-1">Chronological Discovery Timeline</h4>
+                <h3 className="font-semibold text-foreground mb-1">Chronological Discovery Timeline</h3>
                 <p className="text-muted-foreground">
                   Discovered publications are sorted by earliest discovered publication date. We state this transparently as <em>"earliest source discovered during analysis"</em> rather than making absolute claims of origin.
                 </p>

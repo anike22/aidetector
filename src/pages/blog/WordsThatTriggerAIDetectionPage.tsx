@@ -295,7 +295,8 @@ function StickyToc({ activeId }: { activeId: string }) {
   );
 }
 
-function Callout({ title, children, variant = 'info' }: { title?: React.ReactNode; children: React.ReactNode; variant?: 'info' | 'warning' | 'success' }) {
+function Callout({ title, children, variant = 'info', headingLevel = 3 }: { headingLevel?: 2 | 3; title?: React.ReactNode; children: React.ReactNode; variant?: 'info' | 'warning' | 'success' }) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const styles = {
     info: 'bg-primary/5 border-primary/20 text-primary',
     warning: 'bg-warning/10 border-warning/20 text-warning',
@@ -303,7 +304,7 @@ function Callout({ title, children, variant = 'info' }: { title?: React.ReactNod
   };
   return (
     <div className={`my-8 rounded-2xl border p-6 ${styles[variant]}`}>
-      {title && <h3 className="mb-3 text-lg font-semibold">{title}</h3>}
+      {title && <Heading className="mb-3 text-lg font-semibold">{title}</Heading>}
       <div className="text-foreground/90 leading-relaxed text-sm md:text-base">{children}</div>
     </div>
   );
@@ -809,7 +810,7 @@ export default function WordsThatTriggerAIDetectionPage() {
 
           {/* Executive Summary */}
           <section id="executive-summary" className="scroll-mt-28">
-            <Callout title="Quick answer" variant="success">
+            <Callout headingLevel={2} title="Quick answer" variant="success">
               <p className="mb-3">
                 <strong>There is no universal list of words that trigger AI detection.</strong> Detectors analyze patterns across many sentences: sentence length distribution, transition frequency, vocabulary predictability, and semantic structure. A single word like "furthermore" or "leverage" is not a trigger unless it appears in a repetitive, machine-like context.
               </p>
