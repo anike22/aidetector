@@ -446,7 +446,11 @@
     },
     {
       "source": "/content-studio",
-      "destination": "/route-shells/content-studio.html"
+      "destination": "/prerender/content-studio/index.html"
+    },
+    {
+      "source": "/content-studio/workspace",
+      "destination": "/route-shells/content-studio/workspace.html"
     },
     {
       "source": "/content-studio/:id",
@@ -1242,15 +1246,6 @@
       ]
     },
     {
-      "source": "/content-studio/:path*",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, follow"
-        }
-      ]
-    },
-    {
       "source": "/workspaces/:path*",
       "headers": [
         {
@@ -1431,15 +1426,6 @@
       ]
     },
     {
-      "source": "/content-studio",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, follow"
-        }
-      ]
-    },
-    {
       "source": "/verified-authorship/register",
       "headers": [
         {
@@ -1477,6 +1463,24 @@
     },
     {
       "source": "/authorship/dashboard",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/content-studio/workspace",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, follow"
+        }
+      ]
+    },
+    {
+      "source": "/content-studio/:id",
       "headers": [
         {
           "key": "X-Robots-Tag",

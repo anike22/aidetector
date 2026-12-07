@@ -803,7 +803,7 @@ function AuthenticatedDashboard() {
                     <p className="text-sm text-muted-foreground mb-6 max-w-sm mx-auto text-pretty">
                       Build high-ranking content step by step — keyword analysis, SERP research, EEAT layers, humanization, and a full SEO audit before you publish.
                     </p>
-                    <Link to="/content-studio">
+                    <Link to="/content-studio/workspace">
                       <Button className="bg-primary text-primary-foreground gap-2 h-10" onClick={() => {}}>
                         <PenSquare className="w-4 h-4" /> Open Content Studio
                       </Button>

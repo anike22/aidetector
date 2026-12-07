@@ -50,6 +50,7 @@ const SignupPage = lazy(() => import('./pages/SignupPage'));
 const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'));
 const ResetPasswordConfirmPage = lazy(() => import('./pages/auth/ResetPasswordConfirmPage'));
 const ContentStudioPage = lazy(() => import('./pages/content-studio/ContentStudioPage'));
+const ContentStudioLandingPage = lazy(() => import('./pages/content-studio/ContentStudioLandingPage'));
 const ArticleWizardPage = lazy(() => import('./pages/content-studio/ArticleWizardPage'));
 const ApiPlatformPage = lazy(() => import('./pages/ApiPlatformPage'));
 const ApiDocsPage = lazy(() => import('./pages/api/ApiDocsPage'));
@@ -779,6 +780,12 @@ export const routes: RouteConfig[] = [
   {
     name: 'Content Studio',
     path: '/content-studio',
+    element: <ContentStudioLandingPage />,
+    public: true,
+  },
+  {
+    name: 'Content Studio Workspace',
+    path: '/content-studio/workspace',
     element: <ContentStudioPage />,
     public: true,
   },

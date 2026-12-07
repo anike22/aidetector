@@ -23,16 +23,17 @@ interface ArticleRow {
 }
 
 export default function ContentStudioPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [articles, setArticles] = useState<ArticleRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
-    if (!user) { navigate('/login'); return; }
+    if (authLoading) return;
+    if (!user) { navigate('/login?returnTo=' + encodeURIComponent('/content-studio/workspace'), { replace: true }); return; }
     fetchArticles();
-  }, [user]);
+  }, [user, authLoading]);
 
   const fetchArticles = async () => {
     setLoading(true);
@@ -64,6 +65,8 @@ export default function ContentStudioPage() {
     setArticles((prev) => prev.filter((a) => a.id !== id));
     toast.success('Article deleted.');
   };
+
+  if (authLoading || !user) return <MainLayout><div className="flex justify-center py-24" role="status"><Loader2 className="h-6 w-6 animate-spin" aria-label="Loading workspace" /></div></MainLayout>;
 
   return (
     <MainLayout>

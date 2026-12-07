@@ -187,7 +187,7 @@ for (const pathname of ['/essay-studio', '/essay-studio/templates', '/reports/sh
 for (const url of urls) {
   const parsed = new URL(url);
   assert.equal(parsed.origin, 'https://aidetector.cx');
-  assert(!/^\/(admin|account|dashboard|essay-studio\/|signup|register|content-studio)(\/|$)/.test(parsed.pathname));
+  assert(!/^\/(admin|account|dashboard|essay-studio\/|signup|register)(\/|$)/.test(parsed.pathname));
   const rewrite = config.rewrites.find(r => r.source === parsed.pathname);
   assert(rewrite, `Missing rewrite: ${url}`);
   const html = await readFile(path.join('dist', rewrite.destination), 'utf8');
@@ -276,6 +276,21 @@ assert(!/<h1\b|rel="canonical"|name="description"|name="robots"|property="og:|na
 assert(!appShell.includes('AI Detector: Free AI Checker For ChatGPT'), 'Homepage title leaked into SPA entry');
 assert(!config.rewrites.some(r => r.destination === '/index.html'), 'Application rewrites must never target the rendered homepage');
 assert(config.rewrites.some(r => r.source === '/embed/widget' && r.destination === '/app-shell.html'), 'Missing neutral SPA entry for embed widget');
+// Content Studio is public only at its exact landing URL.
+assert(urls.includes('https://aidetector.cx/content-studio'), 'Content Studio landing missing from sitemap');
+assert(!allSitemapUrls.some(url => new URL(url).pathname.startsWith('/content-studio/')), 'Private Content Studio URL in sitemap');
+assert(config.rewrites.some(r => r.source === '/content-studio' && r.destination === '/prerender/content-studio/index.html'), 'Content Studio landing must prerender');
+const studioWorkspaceIndex = config.rewrites.findIndex(r => r.source === '/content-studio/workspace');
+const studioEditorIndex = config.rewrites.findIndex(r => r.source === '/content-studio/:id');
+assert(studioWorkspaceIndex >= 0 && studioEditorIndex > studioWorkspaceIndex, 'Content Studio workspace must precede the dynamic article editor');
+assert(!config.headers.some(h => ['/content-studio','/content-studio/:path*'].includes(h.source) && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex'))), 'Content Studio landing must not inherit noindex');
+for (const source of ['/content-studio/workspace','/content-studio/:id']) {
+  assert(config.headers.some(h => h.source === source && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value.includes('noindex'))), 'Missing private Content Studio noindex: ' + source);
+}
+const studioHtml = await readFile('dist/prerender/content-studio/index.html', 'utf8');
+assert(studioHtml.includes('AI Content Studio for SEO article writing') && studioHtml.includes('A guided 12-step SEO article creation workflow'), 'Wrong Content Studio landing content');
+assert(!/name="robots"[^>]*noindex/.test(studioHtml), 'Public Content Studio landing is noindex');
+assert(studioHtml.includes('href="/content-studio/workspace"'), 'Content Studio workspace CTA missing');
 const shellTitles = new Set();
 assert.equal(routeShellMetadata.size, 20, 'Missing duplicate-title audit routes');
 for (const [route, metadata] of routeShellMetadata) {

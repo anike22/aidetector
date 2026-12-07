@@ -43,6 +43,13 @@ const products = [
     icon: FileSearch,
   },
   {
+    title: 'Content Studio',
+    description: 'Plan, draft, refine and review articles in a guided 12-step AI-assisted SEO writing workflow.',
+    href: '/content-studio',
+    action: 'Explore Content Studio',
+    icon: FileSearch,
+  },
+  {
     title: 'SEO Assistant',
     description: 'Improve content quality with SEO-focused analysis, readability guidance, and optimization recommendations.',
     href: '/seo-assistant',

@@ -12,7 +12,7 @@ export const routeShellMetadata = new Map([
   ["/case-studies", { title: "Research & Case Studies | AIDetector.cx", noindex: false }],
   ["/verified-authorship/verify", { title: "Verify Authorship | Public Verification Portal | AIDetector.cx", noindex: false }],
   ["/security", { title: "Security Center | AIDetector.cx", noindex: true }],
-  ["/content-studio", { title: "Content Studio | AIDetector.cx", noindex: true }],
+  ["/content-studio/workspace", { title: "Content Studio Workspace | AIDetector.cx", noindex: true }],
   ["/verified-authorship/register", { title: "Register Authorship | AIDetector.cx", noindex: true }],
   ["/developer", { title: "Developer Portal | AIDetector.cx", noindex: false }],
   ["/api/dashboard", { title: "API Dashboard | AIDetector.cx", noindex: true }],

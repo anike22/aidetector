@@ -64,7 +64,7 @@ const INITIAL_STATE: Omit<WizardState, 'articleId' | 'currentStep'> = {
 export default function ArticleWizardPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [state, setState] = useState<WizardState>({
@@ -76,10 +76,11 @@ export default function ArticleWizardPage() {
   const saveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    if (!user) { navigate('/login'); return; }
+    if (authLoading) return;
+    if (!user) { navigate('/login?returnTo=' + encodeURIComponent(id ? '/content-studio/' + id : '/content-studio/workspace'), { replace: true }); return; }
     if (id) loadArticle();
     else setLoading(false);
-  }, [id, user]);
+  }, [id, user, authLoading]);
 
   const loadArticle = async () => {
     if (!id) return;
@@ -91,7 +92,7 @@ export default function ArticleWizardPage() {
 
     if (error || !data) {
       toast.error('Article not found.');
-      navigate('/content-studio');
+      navigate('/content-studio/workspace');
       return;
     }
 
@@ -206,7 +207,7 @@ export default function ArticleWizardPage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
-  if (loading) {
+  if (loading || authLoading || !user) {
     return (
       <MainLayout>
         <div className="flex items-center justify-center py-24">
@@ -228,7 +229,7 @@ export default function ArticleWizardPage() {
               variant="ghost"
               size="sm"
               className="h-8 text-xs gap-1 text-muted-foreground hover:text-navy border-border border"
-              onClick={() => navigate('/content-studio')}
+              onClick={() => navigate('/content-studio/workspace')}
             >
               <ArrowLeft className="w-3.5 h-3.5" /> Back to Studio
             </Button>
