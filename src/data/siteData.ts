@@ -4,6 +4,7 @@ import { articleContentHtml, faqData } from './articles/can-universities-detect-
 import { AI_DIRECTORY_PRODUCTS } from './aiDirectoryData';
 import { sensitivityContentHtml, sensitivityFaq } from './articles/balanced-vs-aggressive-detection';
 import { chatgptComparisonHtml, chatgptComparisonFaq } from './articles/chatgpt-detector-comparison';
+import { llmDetectionBenchmarkPost } from './articles/llm-detection-benchmark';
 
 export interface AiTool {
   id: string;
@@ -580,6 +581,7 @@ export const BLOG_POSTS: BlogPost[] = [
     image: '/images/language-benchmark-framework.svg',
     featured: true,
   },
+  llmDetectionBenchmarkPost,
 ];
 
 export const FORUM_POSTS: ForumPost[] = [
