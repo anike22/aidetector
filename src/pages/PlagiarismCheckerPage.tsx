@@ -816,7 +816,7 @@ export default function PlagiarismCheckerPage() {
                   {/* Verified sources */}
                   <Card className="border-slate-800 bg-slate-900 shadow-card">
                     <CardHeader className="pb-2 pt-4 px-5 border-b border-slate-800">
-                      <h4 className="text-sm font-semibold text-white flex items-center justify-between">
+                      <h3 className="text-sm font-semibold text-white flex items-center justify-between">
                         <span className="flex items-center gap-2">
                           <Link2 className="w-4 h-4 text-primary" /> Verified Sources
                         </span>
@@ -825,7 +825,7 @@ export default function PlagiarismCheckerPage() {
                             ? 'Unavailable'
                             : `${result.sources.length} source${result.sources.length !== 1 ? 's' : ''}`}
                         </span>
-                      </h4>
+                      </h3>
                     </CardHeader>
                     <CardContent className="p-0">
                       {result.status === 'analysis_failed' || result.status === 'provider_unavailable' ? (
@@ -844,10 +844,10 @@ export default function PlagiarismCheckerPage() {
                             <div key={i} className="p-4 hover:bg-slate-800/40 transition-colors">
                               <div className="flex justify-between items-start gap-2 mb-1.5">
                                 <div className="flex-1 min-w-0">
-                                  <h5 className="font-medium text-xs text-slate-200 truncate" title={source.title}>
+                                  <h4 className="font-medium text-xs text-slate-200 truncate" title={source.title}>
                                     {source.title}
-                                  </h5>
-                                  <h6 className="text-[10px] text-slate-400 truncate">{source.publisher}</h6>
+                                  </h4>
+                                  <p className="text-[10px] text-slate-400 truncate">{source.publisher}</p>
                                 </div>
                                 <Badge className="bg-amber-500/10 text-amber-400 border-amber-500/20 shrink-0 text-[10px]">
                                   {source.matchContribution}%
@@ -1146,9 +1146,9 @@ export default function PlagiarismCheckerPage() {
             <span className="text-xs uppercase font-mono font-semibold text-muted-foreground tracking-wider">
               Integrated Content Integrity Ecosystem
             </span>
-            <h3 className="text-lg md:text-xl font-bold text-foreground mt-1">
+            <h2 className="text-lg md:text-xl font-bold text-foreground mt-1">
               Connect With AIDetector.cx Verification Tools
-            </h3>
+            </h2>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <a
