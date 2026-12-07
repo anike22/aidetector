@@ -939,37 +939,37 @@
     },
     {
       "source": "/prospecting/projects/new",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
       "source": "/prospecting/projects/:projectId/companies",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
       "source": "/prospecting/companies/:companyId/decision-makers",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
       "source": "/prospecting/enrichment",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
       "source": "/prospecting/outreach/new",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
       "source": "/prospecting/competitor-intelligence",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
       "source": "/prospecting/premium-finders",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
@@ -979,7 +979,7 @@
     },
     {
       "source": "/prospecting",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
@@ -1014,7 +1014,7 @@
     },
     {
       "source": "/prospecting/crm",
-      "destination": "/dashboard",
+      "destination": "/services",
       "permanent": true
     },
     {
@@ -1248,15 +1248,6 @@
     },
     {
       "source": "/workspaces/:path*",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, follow"
-        }
-      ]
-    },
-    {
-      "source": "/prospecting/:path*",
       "headers": [
         {
           "key": "X-Robots-Tag",
