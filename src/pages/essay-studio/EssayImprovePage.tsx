@@ -300,7 +300,7 @@ export default function EssayImprovePage() {
               <CardContent className="py-6 text-center">
                 <CheckCircle className="h-8 w-8 text-success mx-auto mb-2" />
                 <p className="text-sm font-medium text-success">No significant issues found</p>
-                <p className="text-xs text-muted-foreground mt-1">Your essay meets academic quality standards.</p>
+                <p className="text-xs text-muted-foreground mt-1">The automated analysis did not flag significant issues. Review your assignment rubric and verify sources independently.</p>
               </CardContent>
             </Card>
           )}

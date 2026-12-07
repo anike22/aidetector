@@ -346,7 +346,7 @@ export default function EssayStudioHomePage() {
               Essay Studio
             </h1>
             <p className="text-muted-foreground mt-1 text-sm md:text-base">
-              Plan, write, verify, and improve your academic work.
+              Plan, develop and revise your own academic work with research, writing and citation support.
             </p>
           </div>
           <Button onClick={handleNew} disabled={creating} size="lg" className="shrink-0">
@@ -354,6 +354,10 @@ export default function EssayStudioHomePage() {
             {creating ? 'Creating…' : 'New Essay'}
           </Button>
         </div>
+
+        <aside aria-label="Academic integrity" className="mb-6 rounded-lg border border-border bg-muted/20 p-4 text-sm text-muted-foreground leading-relaxed">
+          <strong className="text-foreground">Academic integrity and responsible AI use:</strong> Essay Studio supports independent research, planning, critical thinking, editing and citation. You are responsible for your own work. Follow your institution’s academic integrity and AI-use rules, verify sources, disclose AI assistance when required, and do not misrepresent authorship or submit work that violates those rules.
+        </aside>
 
         {/* Quick Actions */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-8">
@@ -654,8 +658,8 @@ export default function EssayStudioHomePage() {
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
                   {[
-                    { title: 'Intelligent Outline Builder', desc: 'Generate type-specific outlines you can edit, reorder, and regenerate section by section.' },
-                    { title: 'Dual Detector Verification', desc: 'Run both Balanced and Strict AI analysis inside your essay workspace — no copy-pasting needed.' },
+                    { title: 'Intelligent Outline Builder', desc: 'Create planning outlines with questions and research prompts to guide your own writing.' },
+                    { title: 'Dual AI Detection Analysis', desc: 'Review probabilistic AI detection estimates in your workspace; scores do not establish authorship.' },
                     { title: 'Essay Quality Score', desc: 'Get scored on 11 academic dimensions with specific, actionable recommendations for each weakness.' },
                   ].map(f => (
                     <div key={f.title} className="p-3 rounded-lg bg-background border border-border">

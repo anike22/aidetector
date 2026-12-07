@@ -28,12 +28,12 @@ type AssistAction =
   | 'improve_academic_tone';
 
 const ASSIST_ACTIONS: { key: AssistAction; label: string; desc: string }[] = [
-  { key: 'brainstorm', label: 'Brainstorm Ideas', desc: 'Suggest relevant ideas for the selected text' },
+  { key: 'brainstorm', label: 'Brainstorm Ideas', desc: 'Explore ideas and research questions for your own draft' },
   { key: 'explain_concept', label: 'Explain Concept', desc: 'Get a clear explanation of selected text' },
-  { key: 'suggest_argument', label: 'Suggest Arguments', desc: 'Strengthen your claim with more arguments' },
-  { key: 'strengthen_thesis', label: 'Strengthen Thesis', desc: 'Improve a thesis statement' },
+  { key: 'suggest_argument', label: 'Suggest Arguments', desc: 'Explore possible arguments to research and evaluate' },
+  { key: 'strengthen_thesis', label: 'Strengthen Thesis', desc: 'Get feedback and options for your own thesis' },
   { key: 'suggest_counterargument', label: 'Counterarguments', desc: 'Find opposing views to address' },
-  { key: 'improve_clarity', label: 'Improve Clarity', desc: 'Rewrite for clearer academic prose' },
+  { key: 'improve_clarity', label: 'Improve Clarity', desc: 'Edit your existing passage for clarity' },
   { key: 'improve_grammar', label: 'Fix Grammar', desc: 'Correct grammatical errors' },
   { key: 'make_concise', label: 'Make Concise', desc: 'Remove unnecessary words' },
   { key: 'improve_academic_tone', label: 'Academic Tone', desc: 'Elevate to scholarly register' },
@@ -221,6 +221,10 @@ export default function EssayWritePage() {
           </div>
         </div>
 
+        <p aria-label="Academic integrity" className="shrink-0 px-4 py-2 text-xs leading-relaxed text-muted-foreground border-b border-border bg-muted/20">
+          <strong className="text-foreground">Your work, your responsibility:</strong> Use suggestions to learn and revise your own writing. Follow assignment AI-use rules, verify sources and disclose assistance when required. Do not misrepresent authorship.
+        </p>
+
         {/* Version history dropdown */}
         {showVersions && (
           <div className="border-b border-border bg-card px-4 py-2 shrink-0">
@@ -277,7 +281,7 @@ export default function EssayWritePage() {
             <ScrollArea className="flex-1">
               <div className="p-3 space-y-1">
                 <p className="text-xs text-muted-foreground mb-3">
-                  Select text, then choose an action. Or use on the full essay.
+                  Select a passage, then choose an action. Without a selection, assistance uses the first 2,000 characters of your draft.
                 </p>
                 {ASSIST_ACTIONS.map(({ key, label, desc }) => (
                   <button
@@ -305,7 +309,7 @@ export default function EssayWritePage() {
                 <Separator />
                 <div className="p-3 flex-1 min-h-0 overflow-hidden flex flex-col">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-semibold">AI Suggestion</span>
+                    <span className="text-xs font-semibold">AI Suggestion — review before use</span>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -361,7 +365,7 @@ export default function EssayWritePage() {
             <div className="px-3 pb-3">
               <Card>
                 <CardHeader className="pb-1 pt-2 px-3">
-                  <CardTitle className="text-xs">AI Suggestion</CardTitle>
+                  <CardTitle className="text-xs">AI Suggestion — review before use</CardTitle>
                 </CardHeader>
                 <CardContent className="px-3 pb-2">
                   <p className="text-xs whitespace-pre-wrap">{assistResult}</p>
