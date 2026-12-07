@@ -133,7 +133,7 @@ const sections = [
       },
       {
         subtitle: 'Analytics Cookies',
-        text: 'With your consent, we use analytics cookies (via a privacy-respecting first-party system) to understand how users interact with our platform.',
+        text: 'With your consent, we use optional Google Analytics on selected public pages to understand visits and engagement. Google may process pseudonymous browser identifiers, device information, approximate location, page visits and referrer information. Our analytics integration does not intentionally send detector submissions, documents, account identifiers or private workspace URLs. Advertising personalization and Google Signals are disabled in the integration. You can reject or withdraw analytics consent via Cookie Settings. Learn how Google processes information at https://policies.google.com/privacy.',
       },
       {
         subtitle: 'Managing Cookies',
@@ -199,7 +199,7 @@ export default function PrivacyPolicyPage() {
         <div className="max-w-3xl mx-auto px-4 md:px-6">
           <Badge className="bg-primary/20 text-primary border-primary/30 mb-5">Legal</Badge>
           <h1 className="text-3xl md:text-4xl font-bold mb-3 text-balance">Privacy Policy</h1>
-          <p className="text-white/60 text-sm">Last Updated: November 22, 2026 · Effective: November 22, 2026</p>
+          <p className="text-white/60 text-sm">Last Updated: December 7, 2026 · Effective: December 7, 2026</p>
         </div>
       </section>
 

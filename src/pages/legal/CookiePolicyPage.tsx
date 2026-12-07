@@ -22,10 +22,12 @@ const cookieCategories: { id: string; title: string; required: boolean; descript
     id: 'analytics',
     title: 'Analytics Cookies',
     required: false,
-    description: 'With your consent, these cookies help us understand how visitors interact with the website — which pages are visited most, where users come from, and how they navigate. All data is aggregated and anonymous.',
+    description: 'With your consent, these cookies help us understand how visitors interact with the website — which pages are visited most, where users come from, and how they navigate. Reports are used in aggregate; Google Analytics may process pseudonymous identifiers and device and visit information.',
     cookies: [
       { name: '_aid_analytics', provider: 'AIDetector.cx (first-party)', purpose: 'Aggregated page view and session analytics', duration: '12 months' },
       { name: '_aid_session', provider: 'AIDetector.cx (first-party)', purpose: 'Tracks session sequence for funnel analysis', duration: 'Session' },
+      { name: '_ga', provider: 'Google Analytics', purpose: 'Distinguishes browsers for optional public-page analytics', duration: 'Up to 12 months' },
+      { name: '_ga_0R6NFN36ZG', provider: 'Google Analytics', purpose: 'Maintains analytics session state', duration: 'Up to 12 months' },
     ],
   },
   {
@@ -63,7 +65,7 @@ const sections = [
   {
     id: 'third-party',
     title: '3. Third-Party Cookies',
-    content: 'Some cookies are set by third-party services we use — specifically Cloudflare (security), Paystack and its authorized infrastructure providers (payments), and Supabase (backend). Paystack is a Stripe company. These providers have their own privacy policies, and we do not control the cookies they set beyond what is described in this policy.',
+    content: 'Some cookies are set by third-party services we use — specifically Cloudflare (security), Paystack and its authorized infrastructure providers (payments), Supabase (backend), and Google Analytics (optional public-page measurement). Paystack is a Stripe company. These providers have their own privacy policies, and we do not control the cookies they set beyond what is described in this policy.',
   },
   {
     id: 'managing',
@@ -74,7 +76,7 @@ Browser Settings: Most browsers allow you to view, block, or delete cookies thro
 
 Consent Banner: When you first visit AIDetector.cx, a cookie consent banner allows you to accept or reject non-essential cookies. You can change your preferences at any time via the "Cookie Settings" link in the footer.
 
-Provider Privacy Information: For Paystack, visit paystack.com/privacy. For Cloudflare, visit cloudflare.com/privacypolicy.`,
+Provider Privacy Information: For Paystack, visit paystack.com/privacy. For Cloudflare, visit cloudflare.com/privacypolicy. For Google Analytics, visit policies.google.com/privacy.`,
   },
   {
     id: 'updates',
@@ -96,7 +98,7 @@ export default function CookiePolicyPage() {
         <div className="max-w-3xl mx-auto px-4 md:px-6">
           <Badge className="bg-primary/20 text-primary border-primary/30 mb-5">Legal</Badge>
           <h1 className="text-3xl md:text-4xl font-bold mb-3 text-balance">Cookie Policy</h1>
-          <p className="text-white/60 text-sm">Last Updated: October 9, 2026 · Effective: October 9, 2026</p>
+          <p className="text-white/60 text-sm">Last Updated: December 7, 2026 · Effective: December 7, 2026</p>
         </div>
       </section>
 
