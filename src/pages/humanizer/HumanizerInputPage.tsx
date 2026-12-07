@@ -265,7 +265,7 @@ export default function HumanizerInputPage() {
                 name: 'What is an AI Humanizer?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'An AI humanizer is a writing tool that rewrites machine-generated text to sound more natural, authentic, and human-written.'
+                  text: 'An AI humanizer is a writing tool that revises AI-assisted text for natural phrasing, clarity, tone and readability.'
                 }
               },
               {
@@ -273,7 +273,7 @@ export default function HumanizerInputPage() {
                 name: 'How does the AIDetector.cx humanizer preserve meaning?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'It analyzes input to identify facts, protected terms, and semantic structure, then generates alternatives and verifies core claims remain unchanged.'
+                  text: 'It identifies facts, protected terms and semantic structure, generates alternatives, and checks for changes. Review the result to confirm accuracy.'
                 }
               },
               {
@@ -281,7 +281,7 @@ export default function HumanizerInputPage() {
                 name: 'Is my content secure and private?',
                 acceptedAnswer: {
                   '@type': 'Answer',
-                  text: 'Yes. Content is processed over encrypted connections, never stored after processing, and never used for model training.'
+                  text: 'Text is sent for processing, and inputs and results may be retained to support rewriting jobs and history. See our Privacy Policy for retention, data handling and deletion options.'
                 }
               }
             ]
@@ -303,14 +303,14 @@ export default function HumanizerInputPage() {
                 AI Humanizer That Rewrites AI Text Naturally Without Changing Meaning
               </h1>
               <p className="text-sm md:text-base lg:text-lg text-muted-foreground text-pretty max-w-2xl mx-auto">
-                Transform ChatGPT, GPT-5.5, Claude, Gemini, and other AI-generated content into authentic human writing. Preserve every fact, improve readability, and choose from multiple rewrite styles.
+                Refine AI-assisted drafts from ChatGPT, GPT-5.5, Claude, Gemini, and other writing tools. Improve readability, tone and flow with controls designed to preserve meaning, facts and citations.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 md:gap-3 text-sm text-muted-foreground max-w-2xl w-full md:w-auto">
               {[
-                'Preserve facts, meaning, and citations',
-                'Reduce robotic wording and AI signals',
+                'Controls to protect facts, meaning, and citations',
+                'Reduce repetitive and mechanical phrasing',
                 'Get multiple rewrite alternatives',
                 'Sentence-level analysis and control',
                 'Support for long documents up to 50,000 characters',
@@ -373,7 +373,7 @@ export default function HumanizerInputPage() {
 
             <div className="space-y-1 text-center md:text-center">
               <p className="text-xs text-muted-foreground">
-                Your content is processed securely and is never used for AI training.
+                Review our <Link to="/privacy" className="underline">Privacy Policy</Link> for information about processing, saved history and retention.
               </p>
               <p className="text-xs text-muted-foreground">
                 Supports TXT, DOCX, PDF, RTF, and Markdown files up to 10MB.
@@ -382,6 +382,12 @@ export default function HumanizerInputPage() {
           </div>
         </div>
       </section>
+
+      <aside aria-label="Responsible use" className="mx-auto mt-4 w-full max-w-6xl px-4">
+        <div className="rounded-lg border border-border bg-muted/20 p-3 text-xs leading-relaxed text-muted-foreground">
+          <strong className="text-foreground">Responsible use:</strong> Use the Humanizer to improve readability, clarity, tone and sentence structure. Rewriting does not establish human authorship or guarantee any AI detection result. Review the output, check facts and citations, and disclose AI assistance where required by your institution, employer or publisher. Do not use rewritten content to misrepresent authorship or violate applicable academic or professional rules.
+        </div>
+      </aside>
 
       {/* Editor */}
       <section ref={editorRef} className="scroll-mt-28 py-6 md:py-8 bg-background">
@@ -476,7 +482,7 @@ export default function HumanizerInputPage() {
                       {settings.level === 'light' && 'Improves grammar, fluency, and rhythm with minimal wording changes.'}
                       {settings.level === 'balanced' && 'Restructures sentences and improves naturalness while preserving style.'}
                       {settings.level === 'strong' && 'Makes deeper structural changes while preserving meaning and facts.'}
-                      {settings.level === 'advanced' && 'Rewrites paragraphs more substantially to remove strong AI signals.'}
+                      {settings.level === 'advanced' && 'Rewrites paragraphs more substantially to improve clarity, flow and structure.'}
                       {settings.level === 'custom' && 'Uses your specific configuration below.'}
                     </p>
                   </div>

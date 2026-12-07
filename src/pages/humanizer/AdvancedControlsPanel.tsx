@@ -141,7 +141,7 @@ export default function AdvancedControlsPanel({
                 onChange={(e) => update('wordsToPreserve', e.target.value)}
                 className="h-10"
               />
-              <p className="text-[11px] text-muted-foreground">Guaranteed 100% character-for-character preservation across all rewrites.</p>
+              <p className="text-[11px] text-muted-foreground">Locks are designed to preserve protected text. Review the result to confirm important details remain unchanged.</p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
