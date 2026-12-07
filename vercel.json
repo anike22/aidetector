@@ -1184,6 +1184,15 @@
       ]
     },
     {
+      "source": "/promo/promo-captions.vtt",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
+    {
       "source": "/:path*",
       "headers": [
         {

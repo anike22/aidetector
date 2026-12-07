@@ -23,6 +23,9 @@ for (const file of ['sitemap.xml', 'sitemap-guides.xml', 'sitemap-research.xml',
 }
 const config = JSON.parse(await readFile('vercel.json', 'utf8'));
 const redirectSources = new Set((config.redirects || []).map(({source}) => source));
+assert(config.headers.some(h => h.source === '/promo/promo-captions.vtt' && h.headers?.some(v => v.key === 'X-Robots-Tag' && v.value === 'noindex')), 'Promo captions must remain accessible but excluded from search indexing');
+assert(!redirectSources.has('/promo/promo-captions.vtt'), 'Promo captions must not redirect');
+assert((await readFile('dist/promo/promo-captions.vtt', 'utf8')).startsWith('WEBVTT'), 'Promo captions must remain a valid WebVTT asset');
 assert.equal(config.trailingSlash, false, 'Canonical URLs must remove trailing slashes');
 for (const source of ['/tools/12', '/tools/4', '/tools/2']) {
   assert(config.redirects.some(r => r.source === source && r.destination === '/tools' && r.permanent === true), `Broken legacy tool redirect: ${source}`);
