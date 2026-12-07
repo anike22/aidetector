@@ -443,7 +443,8 @@ function StickyToc({ activeId }: { activeId: string }) {
   );
 }
 
-function Callout({ title, children, variant = 'info' }: { title?: React.ReactNode; children: React.ReactNode; variant?: 'info' | 'warning' | 'success' }) {
+function Callout({ title, children, variant = 'info', headingLevel = 3 }: { headingLevel?: 2 | 3; title?: React.ReactNode; children: React.ReactNode; variant?: 'info' | 'warning' | 'success' }) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
   const styles = {
     info: 'bg-primary/5 border-primary/20 text-primary',
     warning: 'bg-warning/10 border-warning/20 text-warning',
@@ -451,7 +452,7 @@ function Callout({ title, children, variant = 'info' }: { title?: React.ReactNod
   };
   return (
     <div className={`my-8 rounded-2xl border p-6 ${styles[variant]}`}>
-      {title && <h3 className="mb-3 text-lg font-semibold">{title}</h3>}
+      {title && <Heading className="mb-3 text-lg font-semibold">{title}</Heading>}
       <div className="text-foreground/90 leading-relaxed text-sm md:text-base">{children}</div>
     </div>
   );
@@ -777,7 +778,7 @@ export default function BestAIDetectorPage() {
 
           {/* Executive Summary */}
           <section id="executive-summary" className="scroll-mt-28">
-            <Callout title="Quick Answer: What is the best AI detector?" variant="success">
+            <Callout headingLevel={2} title="Quick Answer: What is the best AI detector?" variant="success">
               <p className="mb-3">
                 <strong>For most professionals in 2026, AIDetector.cx is the best all-around AI detector.</strong> It combines AI detection, humanizer detection, plagiarism checking, file uploads, 30+ languages, a REST API, and team workspaces in a single workflow. It is especially strong for SEO teams, publishers, educators, and developers who need actionable, sentence-level analysis.
               </p>

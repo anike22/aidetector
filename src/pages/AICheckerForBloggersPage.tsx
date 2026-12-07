@@ -536,7 +536,7 @@ Use clear H2 and H3 subheadings, concise paragraphs, and bulleted takeaways to i
                 </div>
               </div>
               <div className="md:col-span-5 bg-card border border-border rounded-xl p-5 shadow-sm">
-                <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2">Freelance Editorial Checklist</h4>
+                <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2">Freelance Editorial Checklist</h3>
                 <p className="text-xs text-muted-foreground leading-relaxed text-pretty">
                   "Before sending my weekly batch of client deliverables, I run them through AIDetector.cx. The sentence-level highlight immediately shows me if my introductory paragraphs sound overly formulaic, and the cryptographic timestamp provides proof of human drafting origin."
                 </p>
@@ -555,7 +555,7 @@ Use clear H2 and H3 subheadings, concise paragraphs, and bulleted takeaways to i
         <section className="py-14 px-4 border-t border-border max-w-7xl mx-auto w-full">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             <div className="md:col-span-5 bg-card border border-border rounded-xl p-5 shadow-sm order-2 md:order-1">
-              <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2">Agency Editorial QA Pipeline</h4>
+              <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2">Agency Editorial QA Pipeline</h3>
               <p className="text-xs text-muted-foreground leading-relaxed text-pretty">
                 An editorial desk managing multiple remote contributors can apply consistent QA standards at every step:
               </p>
@@ -621,7 +621,7 @@ Use clear H2 and H3 subheadings, concise paragraphs, and bulleted takeaways to i
                 </div>
               </div>
               <div className="md:col-span-5 bg-card border border-border rounded-xl p-5 shadow-sm">
-                <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2">Publisher Quality Standards</h4>
+                <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2">Publisher Quality Standards</h3>
                 <ul className="space-y-2 text-xs text-muted-foreground">
                   <li className="flex items-start gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
@@ -645,7 +645,7 @@ Use clear H2 and H3 subheadings, concise paragraphs, and bulleted takeaways to i
         <section className="py-14 px-4 border-t border-border max-w-7xl mx-auto w-full">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
             <div className="md:col-span-5 bg-card border border-border rounded-xl p-5 shadow-sm order-2 md:order-1">
-              <h4 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2">Holistic SEO Content Matrix</h4>
+              <h3 className="text-xs font-bold text-foreground uppercase tracking-wider mb-2">Holistic SEO Content Matrix</h3>
               <p className="text-xs text-muted-foreground leading-relaxed text-pretty">
                 Detection alone does not create rank-worthy content. An effective SEO audit evaluates nine interconnected dimensions:
               </p>
