@@ -87,11 +87,12 @@ function FAQItem({ question, answer, isOpen, onToggle }: {
           )}
         />
       </button>
-      {isOpen && (
-        <p className="pb-5 text-sm md:text-base text-muted-foreground leading-relaxed text-pretty pr-9">
-          {answer}
-        </p>
-      )}
+      <p
+        hidden={!isOpen}
+        className="pb-5 text-sm md:text-base text-muted-foreground leading-relaxed text-pretty pr-9"
+      >
+        {answer}
+      </p>
     </div>
   );
 }

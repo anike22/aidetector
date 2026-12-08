@@ -7,7 +7,7 @@ import HomeSEOAssistantCTA from '@/components/home/HomeSEOAssistantCTA';
 import PageMeta from '@/components/common/PageMeta';
 import { useAuth } from '@/contexts/AuthContext';
 import { PersonalizedHome } from '@/components/personalization/PersonalizedHome';
-import { FAQ_DATA } from '@/components/home/FAQSection';
+import FAQSection, { FAQ_DATA } from '@/components/home/FAQSection';
 import { YOUTUBE_METADATA } from '@/components/promo/YouTubeSchemaDrawer';
 
 const PromoVideoSection = lazy(() => import('@/components/home/PromoVideoSection'));
@@ -21,7 +21,6 @@ const AccuracySection = lazy(() => import('@/components/home/AccuracySection'));
 const CapabilitiesSection = lazy(() => import('@/components/home/CapabilitiesSection'));
 const ResponsibleVerificationSection = lazy(() => import('@/components/home/ResponsibleVerificationSection'));
 const ProductSuiteSection = lazy(() => import('@/components/home/ProductSuiteSection'));
-const FAQSection = lazy(() => import('@/components/home/FAQSection'));
 const SEOAuthoritySection = lazy(() => import('@/components/home/SEOAuthoritySection'));
 const NewsletterComponent = lazy(() => import('@/components/home/NewsletterComponent').then((m) => ({ default: m.NewsletterComponent })));
 const CTASection = lazy(() => import('@/components/home/CTASection'));
@@ -119,12 +118,11 @@ export default function HomePage() {
     <MainLayout>
       <PageMeta
         title="AI Detector: Free AI Checker For ChatGPT, Gemini & Claude"
-        description="AI detector & Free AI checker for ChatGPT-6, Gemini, and Claude text. Get dual detection modes, 19+ languages, and explainable sentence-level results."
+        description="AI detector & Free AI checker for ChatGPT, Gemini, and Claude text. Get dual detection modes, 19+ languages, and explainable sentence-level results."
         canonicalUrl="https://aidetector.cx/"
         ogImage="https://aidetector.cx/brand/aidetector-home-og.webp"
         robots="index, follow, max-image-preview:large"
         ogTitle="AI Detector: Free AI Checker For ChatGPT, Gemini & Claude"
-        ogDescription="Free AI detector & checker for ChatGPT-6, Gemini, and Claude text. Get dual detection modes, 19+ languages, and explainable sentence-level results."
         schemas={SCHEMAS}
       />
       <div className="flex flex-col w-full">
@@ -165,7 +163,7 @@ export default function HomePage() {
         {/* 6. Evidence-backed Accuracy, Limitations, FAQs, and Newsletter */}
         <LazySection><AccuracySection /></LazySection>
         <LazySection><CapabilitiesSection /></LazySection>
-        <LazySection><FAQSection /></LazySection>
+        <FAQSection />
         <LazySection><NewsletterComponent /></LazySection>
         <LazySection><CTASection /></LazySection>
         <TestimonialsAndEntitySection />

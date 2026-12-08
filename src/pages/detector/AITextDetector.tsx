@@ -2,7 +2,6 @@ import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import ReviewPromptBanner from '@/components/trust/ReviewPromptBanner';
 import React, { useState, useRef, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import PageMeta from '@/components/common/PageMeta';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -628,11 +627,6 @@ export default function AITextDetector() {
 
   return (
     <div className="pt-6 pb-20">
-      <PageMeta
-        title="AI Detector – Free AI Content Checker | AIDetector.cx"
-        description="Free AI detector for ChatGPT, Claude, Gemini and AI-generated text. Dual Balanced and High-Sensitivity engines, multilingual support across 19+ languages, and sentence-level results."
-        canonicalUrl="https://aidetector.cx/detector"
-      />
       <UpgradeModal
         open={open}
         onOpenChange={closeUpgradeModal}
