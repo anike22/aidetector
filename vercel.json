@@ -1086,6 +1086,21 @@
       "permanent": true
     },
     {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/prerender/home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/prerender/home/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/image-detector",
       "destination": "/ai-image-detector",
       "permanent": true

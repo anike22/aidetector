@@ -27,6 +27,9 @@ assert(config.headers.some(h => h.source === '/promo/promo-captions.vtt' && h.he
 assert(!redirectSources.has('/promo/promo-captions.vtt'), 'Promo captions must not redirect');
 assert((await readFile('dist/promo/promo-captions.vtt', 'utf8')).startsWith('WEBVTT'), 'Promo captions must remain a valid WebVTT asset');
 assert.equal(config.trailingSlash, false, 'Canonical URLs must remove trailing slashes');
+for (const source of ['/index.html', '/prerender/home', '/prerender/home/index.html']) {
+  assert(config.redirects.some(r => r.source === source && r.destination === '/' && r.permanent === true), `Homepage alias must permanently redirect to /: ${source}`);
+}
 for (const source of ['/tools/12', '/tools/4', '/tools/2']) {
   assert(config.redirects.some(r => r.source === source && r.destination === '/tools' && r.permanent === true), `Broken legacy tool redirect: ${source}`);
 }
@@ -193,9 +196,14 @@ for (const url of urls) {
   const html = await readFile(path.join('dist', rewrite.destination), 'utf8');
   assert.equal((html.match(/<title>/g) || []).length, 1, `Duplicate title: ${url}`);
   assert.equal((html.match(/rel="canonical"/g) || []).length, 1, `Duplicate canonical: ${url}`);
-  assert(html.includes(`href="${url}"`), `Wrong canonical: ${url}`);
+  const canonicalTag = html.match(/<link\b[^>]*rel="canonical"[^>]*>/i)?.[0];
+  assert(canonicalTag?.includes(`href="${url}"`), `Wrong canonical: ${url}`);
+  assert(canonicalTag.includes('data-rh="true"'), `Client navigation cannot replace canonical: ${url}`);
   assert(/<h1\b/.test(html), `Missing heading: ${url}`);
-  assert(/name="description"/.test(html), `Missing description: ${url}`);
+  const descriptionTag = html.match(/<meta\b[^>]*name="description"[^>]*>/i)?.[0];
+  assert(descriptionTag?.includes('data-rh="true"'), `Missing or unmanaged description: ${url}`);
+  const preloads = html.match(/<link\b[^>]*rel="modulepreload"[^>]*>/gi) || [];
+  assert(!preloads.some(tag => /\bhref="https?:\/\/(?:localhost|127\.0\.0\.1|\[::1\])(?=[:/"])/i.test(tag)), `Local preview preload leaked into HTML: ${url}`);
   const title = html.match(/<title>([\s\S]*?)<\/title>/)?.[1]?.trim();
   const ogTitle = html.match(/<meta[^>]*property="og:title"[^>]*content="([^"]*)"/)?.[1]
     || html.match(/<meta[^>]*content="([^"]*)"[^>]*property="og:title"/)?.[1];
