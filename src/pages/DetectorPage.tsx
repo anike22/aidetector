@@ -165,10 +165,9 @@ export default function DetectorPage({ defaultTab }: { defaultTab?: TabId }) {
         disableExitIntent={false}
       />
       <PageMeta
-        title="AI Detector for ChatGPT, Gemini & Claude | AIDetector.cx"
-        description="Detect AI-generated text from ChatGPT, Gemini, Claude and more. Get sentence-level analysis, dual detection modes and multilingual results."
+        title="AI Content & Essay Checker — Sentence-Level Analysis | AIDetector.cx"
+        description="AI content & essay checker. Paste essays, articles or reports for sentence-by-sentence AI probability scores, mixed-content highlights & dual-mode analysis."
         canonicalUrl="https://aidetector.cx/detector"
-        ogTitle="AI Detector – Industry-Leading AI Content Detection | AIDetector.cx"
         schemas={SCHEMAS}
       />
 
