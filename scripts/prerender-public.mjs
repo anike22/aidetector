@@ -142,9 +142,14 @@ try {
         throw new Error('Missing publisher content');
       }
       if (/noindex/.test(document.querySelector('meta[name="robots"]')?.getAttribute('content') || '')) throw new Error('Public page is noindex');
-      const setMeta = (name, content) => {
-        document.querySelectorAll(`meta[name="${name}"]`).forEach(el => el.remove());
-        const el = document.createElement('meta'); el.name = name; el.content = content; document.head.append(el);
+      const setMeta = (name, content, attribute = 'name') => {
+        document.head.querySelectorAll(`meta[${attribute}="${name}"]`).forEach(el => el.remove());
+        const el = document.createElement('meta');
+        el.setAttribute(attribute, name);
+        el.content = content;
+        // Helmet replaces these route-specific tags during client navigation.
+        el.setAttribute('data-rh', 'true');
+        document.head.append(el);
       };
       const titles = [...document.querySelectorAll('title')];
       let title = titles.at(-1)?.textContent;
@@ -163,14 +168,6 @@ try {
       setMeta('description', description);
       // Social crawlers read the saved HTML, not React's later client-side head updates.
       // Explicitly serialize route-specific Open Graph and Twitter metadata into each prerender.
-      const setPropertyMeta = (property, content) => {
-        document.querySelectorAll(`meta[property="${property}"]`).forEach(el => el.remove());
-        const el = document.createElement('meta'); el.setAttribute('property', property); el.content = content; document.head.append(el);
-      };
-      const setNameMeta = (name, content) => {
-        document.querySelectorAll(`meta[name="${name}"]`).forEach(el => el.remove());
-        const el = document.createElement('meta'); el.name = name; el.content = content; document.head.append(el);
-      };
       const canonicalUrl = 'https://aidetector.cx' + pathname;
       const existingOgImage = document.querySelector('meta[property="og:image"]')?.getAttribute('content')?.trim();
       const ogImage = pathname === '/ai-checker-for-bloggers'
@@ -180,19 +177,27 @@ try {
           : (existingOgImage && !existingOgImage.includes('aidetector-home-og.webp')
             ? existingOgImage
             : 'https://aidetector.cx/brand/aidetector-icon.png');
-      setPropertyMeta('og:title', title);
-      setPropertyMeta('og:description', description);
-      setPropertyMeta('og:type', 'website');
-      setPropertyMeta('og:url', canonicalUrl);
-      setPropertyMeta('og:image', ogImage);
-      setPropertyMeta('og:site_name', 'AIDetector.cx');
-      setNameMeta('twitter:card', 'summary_large_image');
-      setNameMeta('twitter:title', title);
-      setNameMeta('twitter:description', description);
-      setNameMeta('twitter:image', ogImage);
+      setMeta('og:title', title, 'property');
+      setMeta('og:description', description, 'property');
+      setMeta('og:type', 'website', 'property');
+      setMeta('og:url', canonicalUrl, 'property');
+      setMeta('og:image', ogImage, 'property');
+      setMeta('og:site_name', 'AIDetector.cx', 'property');
+      setMeta('twitter:card', 'summary_large_image');
+      setMeta('twitter:title', title);
+      setMeta('twitter:description', description);
+      setMeta('twitter:image', ogImage);
       setMeta('robots', 'index, follow, max-image-preview:large');
       document.querySelectorAll('link[rel="canonical"]').forEach(el => el.remove());
-      const canonical = document.createElement('link'); canonical.rel = 'canonical'; canonical.href = 'https://aidetector.cx' + pathname; document.head.append(canonical);
+      const canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      canonical.href = canonicalUrl;
+      canonical.setAttribute('data-rh', 'true');
+      document.head.append(canonical);
+      // Drop absolute preload hints injected by lazy imports on the build's local preview server.
+      for (const link of document.head.querySelectorAll('link[rel="modulepreload"][href]')) {
+        if (link.getAttribute('href').startsWith(location.origin + '/')) link.remove();
+      }
       // Transient overlays do not belong in a saved anonymous page.
       document.querySelectorAll('[role="dialog"], [data-sonner-toaster]').forEach(el => el.remove());
       return '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
