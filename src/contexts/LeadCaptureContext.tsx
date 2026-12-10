@@ -297,6 +297,8 @@ export function LeadCaptureProvider({ children }: { children: ReactNode }) {
     (config: PopupConfig) => {
       if (!isEnabled) return;
       const isExit = config.trigger_type === 'exit_intent';
+      // Disable promotional signup popups; keep explicit usage-limit notices.
+      if (config.trigger_type !== 'usage_limit') return;
       if (!canShow(isExit)) return;
       currentPopupRef.current = config;
       setActivePopup(config);
