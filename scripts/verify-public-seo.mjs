@@ -304,7 +304,10 @@ for (const url of urls) {
     assert(html.includes('Scan, detect, and fully optimize your blog posts for SEO in one click.'), 'Missing Bloggers SEO description');
   }
   assert(!/name="robots"[^>]*noindex/.test(html), `Noindex: ${url}`);
-  assert(!/pagead2\.googlesyndication\.com/.test(html), `Global ad script: ${url}`);
+  // Allow only the approved publisher's exact AdSense loader; reject any other global ad script.
+  const approvedAdSenseLoader = /<script\s+async(?:=""|="async")?\s+src="https:\/\/pagead2\.googlesyndication\.com\/pagead\/js\/adsbygoogle\.js\?client=ca-pub-6001480370836006"\s+crossorigin="anonymous"\s*><\/script>/g;
+  const approvedAdSenseMatches = html.match(approvedAdSenseLoader) || [];
+  assert(approvedAdSenseMatches.length <= 1 && !/pagead2\.googlesyndication\.com/.test(html.replace(approvedAdSenseLoader, '')), `Global ad script: ${url}`);
 }
 // Explicitly check distinct metadata for public pages previously classified as duplicates.
 const flaggedPaths = [
