@@ -126,6 +126,8 @@ for (const [source, destination] of [
   ['/blog/best-ai-detector', '/guides/best-ai-detector'],
   ['/blog/chatgpt-detector-comparison', '/comparisons/chatgpt-detector-comparison'],
   ['/blog/gpt-5-vs-gemini-detection', '/research/gpt-5-vs-gemini-detection'],
+  ['/research/false-positive-analysis', '/research/avoid-false-positives-institutional-ai-detectors'],
+  ['/ai-detection-accuracy-tests', '/research/ai-detection-accuracy-tests'],
   ['/blog/how-ai-detection-works', '/guides/how-ai-detection-works'],
   ['/guides/multilingual-detection-guide', '/research/language-benchmark-overview'],
 ]) {
@@ -136,6 +138,67 @@ for (const [source, destination] of [
   assert(allSitemapUrls.includes('https://aidetector.cx' + destination), `Canonical article missing from sitemap: ${destination}`);
   assert(config.rewrites.some(r => r.source === destination && r.destination === `/prerender${destination}/index.html`), `Canonical article must have a prerender: ${destination}`);
   await readFile(`dist/prerender${destination}/index.html`, 'utf8');
+}
+// Search Console reported legacy and alternate URLs for these exact landing pages.
+// Expose one canonical page, never a second public URL for its generated HTML.
+const gscReportedDestinations = [
+  '/research/gpt-5-vs-gemini-detection',
+  '/research/avoid-false-positives-institutional-ai-detectors',
+  '/research/ai-detection-accuracy-tests',
+  '/research/why-we-rejected-llm-only-ai-detection',
+  '/guides/words-that-trigger-ai-detection',
+  '/guides/understanding-ai-detection-scores',
+  '/ai-checker-for-bloggers',
+];
+const gscRetiredPaths = new Set([
+  '/blog/gpt-5-vs-gemini-detection',
+  '/research/false-positive-analysis',
+  '/ai-detection-accuracy-tests',
+  '/blog/ai-detection-accuracy-tests',
+]);
+for (const pathname of gscReportedDestinations) {
+  const canonical = 'https://aidetector.cx' + pathname;
+  assert(urls.includes(canonical), `Reported canonical page missing from sitemap: ${pathname}`);
+  assert(!redirectSources.has(pathname), `Reported canonical page redirects: ${pathname}`);
+  const rewrites = config.rewrites.filter(r => r.source === pathname);
+  assert.equal(rewrites.length, 1, `Expected one rewrite for ${pathname}`);
+  assert.equal(rewrites[0].destination, `/prerender${pathname}/index.html`);
+  for (const source of [`/prerender${pathname}`, `/prerender${pathname}/index.html`]) {
+    gscRetiredPaths.add(source);
+    const rules = config.redirects.filter(r => r.source === source);
+    assert.equal(rules.length, 1, `Expected one generated-HTML alias redirect: ${source}`);
+    assert.equal(rules[0].destination, pathname, `Generated-HTML alias must point directly to its canonical page: ${source}`);
+    assert.equal(rules[0].permanent, true, `Generated-HTML alias must redirect permanently: ${source}`);
+    assert(!config.rewrites.some(r => r.source === source), `Generated-HTML alias must not serve a public rewrite: ${source}`);
+  }
+  const pageHtml = await readFile(path.join('dist', rewrites[0].destination), 'utf8');
+  assert.equal((pageHtml.match(/<h1\b/gi) || []).length, 1, `Missing or duplicate heading on ${pathname}`);
+  assert(!/name="robots"[^>]*noindex/i.test(pageHtml), `Reported canonical page is noindex: ${pathname}`);
+}
+for (const url of allSitemapUrls) {
+  const parsed = new URL(url);
+  assert(!gscRetiredPaths.has(parsed.pathname), `Reported legacy or generated-HTML URL in sitemap: ${url}`);
+  if (gscReportedDestinations.includes(parsed.pathname) || parsed.pathname === '/') {
+    assert(!parsed.search && !parsed.hash, `Reported page has a noncanonical sitemap variant: ${url}`);
+  }
+}
+// Check actual exported hyperlinks as well as source files. Dynamic article cards
+// and rich-text content must not send crawlers back through these legacy redirects.
+// Functional sample and affiliate query strings on clean canonical paths stay valid.
+for (const url of urls) {
+  const rewrite = config.rewrites.find(r => r.source === new URL(url).pathname);
+  const html = await readFile(path.join('dist', rewrite.destination), 'utf8');
+  for (const [, href] of html.matchAll(/<a\b[^>]*\bhref="([^"]*)"/gi)) {
+    let target;
+    try { target = new URL(href, url); } catch { continue; }
+    if (!['aidetector.cx', 'www.aidetector.cx'].includes(target.hostname)) continue;
+    const pathname = target.pathname.replace(/\/+$/, '') || '/';
+    assert(!gscRetiredPaths.has(pathname), `Rendered internal link to reported legacy URL in ${url}: ${href}`);
+    if (gscReportedDestinations.includes(pathname)) {
+      assert.equal(target.origin, 'https://aidetector.cx', `Noncanonical origin in rendered link from ${url}: ${href}`);
+      assert.equal(target.pathname, pathname, `Noncanonical trailing slash in rendered link from ${url}: ${href}`);
+    }
+  }
 }
 // Guard against soft-404 regressions without disabling legitimate feature-controlled pages.
 assert(!config.rewrites.some(r => r.source.includes('((?!assets/')), 'Blanket SPA rewrite can cause soft 404s');
