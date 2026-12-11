@@ -26,12 +26,41 @@ document.addEventListener('DOMContentLoaded', () => {
   let authToken = null;
   const API_URL = 'https://opivtrfgurwndilnbfmm.supabase.co/functions/v1';
 
-  chrome.storage.local.get(['sb_token', 'pendingDetection'], (result) => {
-    if (result.sb_token) {
-      authToken = result.sb_token;
-      disconnectedBox.style.display = 'none';
-      mainUI.style.display = 'block';
-      
+  const disconnectUI = (reason = null) => {
+    const notice=document.getElementById('sessionNotice');
+    notice.textContent=reason==='inactivity'?'Your session has expired due to inactivity. Please sign in again.':'';
+    notice.hidden=reason!=='inactivity';
+    authToken=null;
+    disconnectedBox.style.display='block';
+    mainUI.style.display='none';
+    resultBox.classList.remove('visible');
+    resultText.replaceChildren();
+  };
+  const openLogin=()=>chrome.runtime.sendMessage({action:'auth_connect'}).then(result=>{if(!result?.ok)throw Error(result?.error||'Unable to open AIDetector.cx login.');}).catch(error=>{document.getElementById('signInMessage').textContent=error.message;});
+  btnConnect.addEventListener('click',openLogin);
+  document.getElementById('btnLogout').addEventListener('click',async()=>{
+    await chrome.runtime.sendMessage({action:'auth_logout'});disconnectUI();
+  });
+  chrome.storage.onChanged.addListener((changes,area)=>{
+    if(area==='local' && changes.extensionAuth && !changes.extensionAuth.newValue){
+      chrome.storage.local.get('extensionLogoutReason').then(({extensionLogoutReason})=>disconnectUI(extensionLogoutReason)).catch(()=>disconnectUI());
+    }else if(area==='local' && changes.extensionAuth?.newValue && !changes.extensionAuth.oldValue && !authToken){
+      // Refresh the popup only after a successful website session handoff.
+      window.location.reload();
+    }
+  });
+  let popupActivityAt=0;
+  for(const type of ['pointerdown','keydown','wheel','pointermove'])document.addEventListener(type,event=>{
+    if(event.isTrusted && Date.now()-popupActivityAt>=15000){popupActivityAt=Date.now();chrome.runtime.sendMessage({action:'auth_activity'}).catch(()=>{});}
+  },{passive:true});
+  // The worker enforces expiry before returning a token, including after browser restart.
+  chrome.runtime.sendMessage({action:'auth_get'}).then(async session=>{
+    if(!session?.ok){disconnectedBox.style.display='block';mainUI.style.display='none';document.getElementById('signInMessage').textContent=session?.error||'Unable to check your session. Reopen the extension to retry.';return;}
+    if(!session.connected){disconnectUI(session.reason);return;}
+    authToken=session.token;
+    disconnectedBox.style.display='none';
+    mainUI.style.display='block';
+    const result=await chrome.storage.local.get('pendingDetection');
       if (result.pendingDetection) {
         inputText.value = result.pendingDetection.text;
         updateWordCount();
@@ -48,15 +77,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         getPageText('getSelectedText');
       }
-    } else {
-      disconnectedBox.style.display = 'block';
-      mainUI.style.display = 'none';
-    }
-  });
-
-  btnConnect.addEventListener('click', () => {
-    chrome.tabs.create({ url: "https://aidetector.cx/dashboard" });
-  });
+  }).catch(disconnectUI);
 
   const getPageText = (actionType) => {
     chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
@@ -103,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
     reconnectButton.textContent = 'Reconnect / Check Login';
     reconnectButton.style.cssText = 'margin-top:8px; width:100%; background:#ef4444; color:white; border:none; padding:6px; border-radius:4px;';
     reconnectButton.addEventListener('click', () => {
-      chrome.tabs.create({ url: "https://aidetector.cx/dashboard" });
+      openLogin();
     });
     if (reconnect) errorBox.appendChild(reconnectButton);
     errorBox.style.display = 'block';
@@ -123,6 +144,47 @@ document.addEventListener('DOMContentLoaded', () => {
     plans.style.cssText = 'width:100%; background:#2563eb; color:white; border:none; padding:8px; border-radius:6px;';
     plans.addEventListener('click', () => chrome.tabs.create({ url: 'https://aidetector.cx/pricing' }));
     errorBox.append(heading, detail, plans);
+    errorBox.style.cssText = 'display:block;color:#92400e;background:#fffbeb;border-color:#fde68a;';
+    resultBox.classList.remove('visible');
+  };
+
+  // Distinguish renewable limits from paid-only features and non-billing errors.
+  const creditNoticeFor = (status, payload) => {
+    if (![402, 403, 429].includes(status) || !payload || typeof payload !== 'object') return null;
+    const code = String(payload.errorCode || payload.error_code || '').toUpperCase();
+    const message = [payload.error, payload.message, payload.detail, payload.details].filter(v => typeof v === 'string').join(' ');
+    const daily = /^(?:DAILY_(?:LIMIT|CREDIT|CREDITS|QUOTA|CHECKS)(?:_EXCEEDED|_EXHAUSTED|_REACHED)?|FREE_DAILY_LIMIT(?:_REACHED)?|DAILY_USAGE_LIMIT)$/.test(code)
+      || /daily (?:free )?(?:credit[s]?|check[s]?|quota|limit|allowance|usage).*?(?:used|exhaust|reach|exceed|limit)|(?:reach|exhaust|exceed).*?daily (?:limit|quota|credit|check)/i.test(message);
+    const rawReset = payload.reset_at || payload.resetAt;
+    const reset = typeof rawReset === 'string' ? Date.parse(rawReset) : NaN;
+    const hasReset = Number.isFinite(reset) && reset > Date.now();
+    const billing = daily || /^(?:UPGRADE_REQUIRED|TRIAL_EXHAUSTED|CREDITS_EXHAUSTED|INSUFFICIENT_CREDITS|PLAN_REQUIRED|CREDIT_LIMIT_REACHED|FREE_LIMIT_REACHED)$/.test(code)
+      || payload.upgrade_required === true
+      || /(?:active (?:pro |paid )?subscription|requires (?:a |an )?(?:pro|paid|business)|insufficient credits|credits? (?:exhausted|used up)|upgrade (?:your plan|to continue)|trial checks used)/i.test(message);
+    if (!billing) return null;
+    if (daily || hasReset) {
+      const resetText = hasReset ? ' Your next reset is ' + new Date(reset).toLocaleString(undefined, {dateStyle:'medium',timeStyle:'short'}) + '.' : '';
+      return {title:daily?'Daily credit limit reached':'Credit limit reached',detail:'Upgrade your plan for more access, or wait for your credits to reset.' + resetText};
+    }
+    if (/^(?:TRIAL_EXHAUSTED|CREDITS_EXHAUSTED|INSUFFICIENT_CREDITS)$/.test(code)) {
+      return {title:'Credits exhausted',detail:'Upgrade your plan or add credits to continue. If your allowance renews, you can also wait for its next reset.'};
+    }
+    return {title:'Upgrade to continue',detail:'Upgrade your plan for more access. If you have reached a daily credit limit, you can also wait for your allowance to reset.'};
+  };
+
+  const showCreditNotice = (notice) => {
+    errorBox.replaceChildren();
+    const heading = document.createElement('strong');
+    heading.textContent = notice.title;
+    const detail = document.createElement('p');
+    detail.textContent = notice.detail;
+    detail.style.margin = '8px 0';
+    const upgrade = document.createElement('button');
+    upgrade.type = 'button';
+    upgrade.textContent = 'View Plans / Upgrade';
+    upgrade.style.cssText = 'width:100%; background:#2563eb; color:white; border:none; padding:8px; border-radius:6px;';
+    upgrade.addEventListener('click', () => chrome.tabs.create({ url: 'https://aidetector.cx/pricing' }));
+    errorBox.append(heading, detail, upgrade);
     errorBox.style.cssText = 'display:block;color:#92400e;background:#fffbeb;border-color:#fde68a;';
     resultBox.classList.remove('visible');
   };
@@ -278,14 +340,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const humanColor = '#047857', aiColor = '#b91c1c', mixedColor = '#b45309';
     const pretty = value => typeof value === 'string' ? value.replace(/-/g, ' ') : '';
     const overall = report.overall;
-    const balanced = section('Balanced Detector — Recommended');
-    paragraph(balanced, 'Calibrated for balanced accuracy and reduced false positives.', 'detection-note');
-    const hero = node('div', 'detection-overview');
-    hero.append(node('span', 'detection-label', 'AI Probability'), node('strong', 'detection-score', overall.aiProbability + '%'), node('strong', '', overall.verdictLabel || pretty(overall.verdict)));
-    balanced.append(hero);
+    // Presentation only: both authoritative mode results stay independent.
+    const comparison = node('div', 'dual-mode-grid');
+    const modeCard = (title, variant, description, score, verdict) => {
+      const card = node('section', 'mode-card mode-card-' + variant);
+      card.append(node('h3', 'mode-title', title));
+      paragraph(card, description, 'mode-description');
+      const hero = node('div', 'detection-overview mode-score');
+      hero.append(node('span', 'detection-label', 'AI Probability'),
+        node('strong', 'detection-score', score + '%'),
+        node('strong', 'mode-verdict', verdict));
+      card.append(hero);
+      comparison.append(card);
+      return card;
+    };
+    const balanced = modeCard('Balanced Detector — Recommended', 'balanced',
+      'Balanced accuracy and reduced false positives.', overall.aiProbability,
+      overall.verdictLabel || pretty(overall.verdict));
     bar(balanced, 'AI', overall.aiProbability, aiColor);
     bar(balanced, 'Human', overall.humanProbability, humanColor);
     bar(balanced, 'Mixed', overall.mixedProbability, mixedColor);
+    const high = modeCard('High-Sensitivity Analysis — Strict', 'strict',
+      'Flags weaker AI-like patterns.', strict.ai, strict.risk + ' Risk');
+    bar(high, 'AI', strict.ai, aiColor);
+    bar(high, 'Human', strict.human, humanColor);
+    paragraph(high, 'Two categories only: AI and Human.', 'mode-note');
+    panel.append(comparison);
+    const details = section('Balanced Analysis Details');
     const metrics = node('dl', 'detection-metrics');
     metric(metrics, 'Risk level', overall.riskLevel);
     metric(metrics, 'Confidence', overall.confidence, '%');
@@ -293,18 +374,13 @@ document.addEventListener('DOMContentLoaded', () => {
     metric(metrics, 'Language', report.language?.primary?.name);
     metric(metrics, 'Content type', report.contentType);
     metric(metrics, 'Word count', report.textSufficiency?.wordCount);
-    balanced.append(metrics);
-    if (report.textSufficiency?.status && report.textSufficiency.status !== 'ok') paragraph(balanced, 'Text is ' + report.textSufficiency.status + '. Min recommended: ' + report.textSufficiency.minRecommended + ' words.', 'detection-note');
-
-    const high = section('High-Sensitivity Analysis — Strict');
-    paragraph(high, 'Stricter screen flagging weaker AI-like patterns. Not inherently more accurate.', 'detection-note');
-    bar(high, 'AI', strict.ai, aiColor);
-    bar(high, 'Human', strict.human, humanColor);
-    paragraph(high, strict.risk + ' Risk');
-    paragraph(high, 'This detector is intentionally more sensitive and may flag polished, formal or heavily edited human writing.', 'detection-note');
+    details.append(metrics);
+    if (report.textSufficiency?.status && report.textSufficiency.status !== 'ok') paragraph(details, 'Text is ' + report.textSufficiency.status + '. Min recommended: ' + report.textSufficiency.minRecommended + ' words.', 'detection-note');
+    const strictDetails = section('High-Sensitivity Analysis Details', true);
+    paragraph(strictDetails, 'This detector is intentionally more sensitive and may flag polished, formal or heavily edited human writing. It is not inherently more accurate.', 'detection-note');
     if (strict.recommendations?.length) {
-      high.append(node('strong', '', 'Engine Signals'));
-      bullets(high, strict.recommendations);
+      strictDetails.append(node('strong', '', 'Engine Signals'));
+      bullets(strictDetails, strict.recommendations);
     }
     const diff = Math.abs(overall.aiProbability - strict.ai);
     const bHuman = overall.aiProbability < 40, bAi = overall.aiProbability >= 65;
@@ -426,7 +502,11 @@ document.addEventListener('DOMContentLoaded', () => {
     btnCopy.style.display = 'none';
 
     try {
-      const endpoint = action === 'detect' ? `${API_URL}/chrome-refined-detector` : `${API_URL}/run-humanizer`;
+      const session=await chrome.runtime.sendMessage({action:'auth_get'});
+      if(!session?.ok)throw Error(session?.error||'Authentication unavailable. Try again.');
+      if(!session.connected){disconnectUI(session.reason);return;}
+      authToken=session.token;
+      const endpoint = `${API_URL}/chrome-refined-detector`;
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: {
@@ -434,25 +514,25 @@ document.addEventListener('DOMContentLoaded', () => {
           'Authorization': `Bearer ${authToken}`,
           ...(action === 'detect' ? { 'x-idempotency-key': crypto.randomUUID(), 'x-timezone': Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } : {})
         },
-        body: JSON.stringify(action === 'detect' ? { text, type: 'text', source: 'chrome-extension' } : { 
-          action, 
-          text,
-          level: '2',
-          tone: 'standard',
-          preserveSeo: true
-        })
+        body: JSON.stringify({ text, type: 'text', source: 'chrome-extension' })
       });
 
       if (!res.ok) {
-        if (action === 'detect' && res.status === 429) {
+        if ([402, 403, 429].includes(res.status)) {
           const payload = await res.clone().json().catch(() => null);
-          if (payload?.errorCode === 'FREE_AI_CAPACITY_EXHAUSTED') {
+          if (res.status === 429 && (payload?.errorCode || payload?.error_code) === 'FREE_AI_CAPACITY_EXHAUSTED') {
             showCapacityNotice(payload);
+            return;
+          }
+          const notice = creditNoticeFor(res.status, payload);
+          if (notice) {
+            showCreditNotice(notice);
             return;
           }
         }
         const error = new Error(await getApiErrorMessage(res));
         error.reconnect = res.status === 401;
+        if(error.reconnect)await chrome.runtime.sendMessage({action:'auth_rejected',token:authToken});
         throw error;
       }
 
@@ -467,45 +547,6 @@ document.addEventListener('DOMContentLoaded', () => {
         resultTitle.textContent = "AI Detection Analysis";
         renderWebsiteAnalysis(report);
         resultBox.classList.add('visible');
-      } else if (action === 'humanize') {
-        // Humanize returns SSE stream, but for extension popup we can just read the whole stream easily or read it chunk by chunk
-        const reader = res.body.getReader();
-        const decoder = new TextDecoder('utf-8');
-        let fullOutput = '';
-        let buffer = '';
-        
-        resultTitle.textContent = "Humanized Text";
-        resultText.textContent = "Loading...";
-        btnCopy.style.display = 'block';
-        btnCopy.textContent = 'Copy';
-        btnCopy.disabled = true;
-        btnCopy.style.opacity = '0.5';
-        resultBox.classList.add('visible');
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) {
-            btnCopy.disabled = false;
-            btnCopy.style.opacity = '1';
-            break;
-          }
-          buffer += decoder.decode(value, { stream: true });
-          const lines = buffer.split('\n');
-          buffer = lines.pop() || '';
-          for (const line of lines) {
-            if (line.startsWith('data: ')) {
-              const dataStr = line.slice(6).trim();
-              if (dataStr === '[DONE]') continue;
-              try {
-                const data = JSON.parse(dataStr);
-                if (data.text) {
-                  fullOutput += data.text;
-                  resultText.textContent = fullOutput;
-                }
-              } catch(e) {}
-            }
-          }
-        }
       }
     } catch (err) {
       showError(err.message, err.reconnect === true);
@@ -516,12 +557,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
+  const humanizer=ChromeHumanizer.mount({
+    root:document.getElementById('humanizerWorkspace'),baseUrl:API_URL,
+    getText:()=>inputText.value,countWords,
+    getToken:async()=>{
+      const session=await chrome.runtime.sendMessage({action:'auth_get'});
+      if(!session?.ok)throw Error(session?.error||'Authentication unavailable. Try again.');
+      if(!session.connected){disconnectUI(session.reason);return null;}
+      return session.token;
+    },
+    handleHttpError:async(status,payload,token)=>{
+      if(status===401){await chrome.runtime.sendMessage({action:'auth_rejected',token});showError(payload?.error||'Reconnect your account.',true);return;}
+      if(status===429&&(payload?.errorCode||payload?.error_code)==='FREE_AI_CAPACITY_EXHAUSTED'){showCapacityNotice(payload);return;}
+      const notice=creditNoticeFor(status,payload);
+      if(notice){showCreditNotice(notice);return;}
+      showError(payload?.error||payload?.message||'Humanizer request failed. Please try again.');
+    },
+    showError,onBusy:value=>{btnDetect.disabled=value;btnHumanize.disabled=value;btnGetPageText.disabled=value;inputText.disabled=value;},
+    onOpen:()=>{errorBox.style.display='none';resultBox.classList.remove('visible');}
+  });
   btnDetect.addEventListener('click', () => {
-    processApi('detect', inputText.value.trim());
+    if(humanizer.hide())processApi('detect', inputText.value.trim());
   });
 
   btnHumanize.addEventListener('click', () => {
-    processApi('humanize', inputText.value.trim());
+    humanizer.open();
   });
 
   btnCopy.addEventListener('click', () => {

@@ -1,0 +1,45 @@
+/* Humanizer only: website-style configuration and three comparison cards. */
+/* Inherit the same popup width as the detector. Do not resize the body on mode changes. */
+#humanizerWorkspace[hidden], #humanizerWorkspace [hidden] { display:none!important; }
+#humanizerWorkspace { color:#0f172a; font-size:13px; margin:12px 0; }
+#humanizerWorkspace * { box-sizing:border-box; }
+.hz-config,.hz-results { background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:12px; }
+.hz-heading { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+.hz-heading h3,#humanizerWorkspace h3 { font-size:18px; margin:0; color:#0f172a; }
+.hz-fields { border:0; padding:0; margin:0; min-width:0; }
+.hz-config-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.hz-field { display:flex; flex-direction:column; gap:5px; min-width:0; font-weight:500; }
+.hz-control { width:100%; padding:8px; border:1px solid #dbe0e8; border-radius:7px; background:#fff; color:#172033; font:inherit; margin:0; }
+.hz-level-help { color:#64748b; line-height:1.4; font-weight:400; }
+.hz-field textarea { min-height:65px; height:65px; resize:vertical; }
+.hz-advanced,.hz-group { border:1px solid #e2e8f0; border-radius:8px; padding:10px; margin-top:12px; }
+.hz-advanced summary,.hz-group summary { cursor:pointer; font-weight:600; }
+.hz-group-body { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin-top:10px; }
+.hz-check { display:flex; align-items:center; gap:7px; border:1px solid #e2e8f0; padding:8px; border-radius:6px; font-size:12px; }
+.hz-check input { accent-color:#615bf6; }
+.hz-actions,.hz-card-actions { display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:12px; }
+#humanizerWorkspace .hz-primary,#humanizerWorkspace .hz-outline { display:inline-flex; align-items:center; justify-content:center; text-align:center; text-decoration:none; font-size:12px; line-height:1.4; padding:8px 9px; font-weight:600; border:1px solid #e2e8f0; border-radius:7px; cursor:pointer; }
+#humanizerWorkspace .hz-primary { color:white; background:#615bf6; border-color:#615bf6; }
+#humanizerWorkspace .hz-outline { background:#fff; color:#172033; }
+.hz-state,.hz-subtitle { color:#64748b; line-height:1.5; }
+.hz-state:empty { display:none; }
+.hz-saved { color:#047857; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:7px; padding:7px; }
+.hz-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; align-items:stretch; }
+.hz-card { min-width:0; border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; display:flex; flex-direction:column; background:#fff; box-shadow:0 1px 3px #0f172a0d; }
+.hz-card-header { padding:12px 10px; background:#fafafa; border-bottom:1px solid #e2e8f0; min-height:135px; }
+.hz-card-name { display:flex; gap:6px; align-items:center; margin:0; font-size:15px; color:#0f172a; }
+.hz-card-name svg { flex-shrink:0; color:#615bf6; }
+.hz-description { font-size:12px; line-height:1.45; color:#64748b; margin:8px 0; min-height:46px; }
+.hz-status { display:inline-block; padding:4px 8px; border-radius:20px; background:#f1f5f9; font-size:11px; color:#475569; }
+.hz-completed { color:#15803d; background:#dcfce7; }
+.hz-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 7px; padding:12px 10px; border-bottom:1px solid #e2e8f0; }
+.hz-metric { display:flex; flex-direction:column; gap:4px; color:#64748b; font-size:11px; }
+.hz-metric strong { font-size:19px; font-weight:700; }
+.hz-green { color:#16a34a; } .hz-amber { color:#ca8a04; } .hz-red { color:#dc2626; }
+.hz-preview-label { font-size:10px; font-weight:700; color:#64748b; margin:12px 10px 0; }
+.hz-preview,.hz-final-text { font:inherit; font-size:12px; line-height:1.55; white-space:pre-wrap; overflow-wrap:anywhere; max-height:200px; overflow:auto; margin:8px 10px 12px; flex:1; }
+.hz-final-text { max-height:350px; font-size:14px; }
+.hz-card-actions { border-top:1px solid #e2e8f0; padding:10px; margin-top:auto; }
+.hz-card-actions button { min-width:0; flex:1 1 100%; }
+.hz-unavailable { padding:10px; color:#64748b; line-height:1.5; }
+@media(max-width:530px){.hz-cards { grid-template-columns:1fr; }.hz-config-grid,.hz-group-body {grid-template-columns:1fr;}.hz-card-header,.hz-description {min-height:0;}.hz-card-actions button {flex:1;}}

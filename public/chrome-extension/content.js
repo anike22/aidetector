@@ -182,3 +182,12 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     sendResponse({ text: text || "", title: document.title, url: window.location.href });
   }
 });
+
+// Only an interaction timestamp is communicated; no keys, page text, URL or history.
+let lastActivityMessage=0;
+function noteBrowserActivity(event){
+  if(!event.isTrusted||document.visibilityState!=='visible'||!document.hasFocus())return;
+  const now=Date.now();if(now-lastActivityMessage<15000)return;lastActivityMessage=now;
+  chrome.runtime.sendMessage({action:'auth_activity'}).catch(()=>{});
+}
+for(const type of ['pointerdown','keydown','wheel','touchstart','pointermove'])document.addEventListener(type,noteBrowserActivity,{capture:true,passive:true});
