@@ -155,11 +155,11 @@ export default function AIVideoDetector() {
   };
 
   const handleModeSelect = (newMode: VideoAnalysisMode) => {
-    if (newMode === 'forensic') {
+    if (newMode === 'forensic' || newMode === 'high_sensitivity') {
       const isPaid = summary?.isPaidActive;
       if (!isPaid) {
         openUpgradeModal({
-          featureName: 'Forensic Video Mode',
+          featureName: VIDEO_MODE_CONFIGS[newMode].name,
           trigger: 'pro_feature',
           remaining: summary?.creditsBalance || 0,
           limit: 10,
@@ -193,9 +193,11 @@ export default function AIVideoDetector() {
     const reservation = await reserveVideoScan(mode, Math.ceil(durationSeconds));
     if (!reservation.allowed) {
       if (!user && ['TRIAL_EXHAUSTED', 'REGISTER_REQUIRED', 'GUEST_SESSION_RATE_LIMITED'].includes(reservation.errorCode || '')) {
-        toast.info('Your free check for today has been used. Sign in to continue.');
+        toast.info(reservation.errorCode === 'TRIAL_EXHAUSTED'
+          ? 'You’ve used all your free guest checks for this 24-hour period. Sign in to continue.'
+          : reservation.reason || 'Sign in to continue with your checks.');
         navigate('/login?returnTo=' + encodeURIComponent('/ai-video-detector'));
-      } else if (user && reservation.errorCode === 'TRIAL_EXHAUSTED') {
+      } else if (user && (reservation.errorCode === 'TRIAL_EXHAUSTED' || (reservation.errorCode === 'UPGRADE_REQUIRED' && mode === 'balanced' && summary?.plan === 'free'))) {
         toast.info('You’ve used all your free checks. Choose a plan to continue.');
         navigate('/pricing');
       } else {
@@ -319,7 +321,6 @@ export default function AIVideoDetector() {
             featureSlug={billingFeatureSlug}
             operationCost={VIDEO_MODE_CONFIGS[mode].creditCost}
             operationCostLabel={`${VIDEO_MODE_CONFIGS[mode].name} Video Scan`}
-            hideGuestUsage
           />
 
           {/* Mode Switcher */}
@@ -332,7 +333,7 @@ export default function AIVideoDetector() {
               {(['balanced', 'high_sensitivity', 'forensic'] as VideoAnalysisMode[]).map((m) => {
                 const conf = VIDEO_MODE_CONFIGS[m];
                 const isSelected = mode === m;
-                const isLocked = m === 'forensic' && !summary?.isPaidActive;
+                const isLocked = m !== 'balanced' && !summary?.isPaidActive;
 
                 return (
                   <div

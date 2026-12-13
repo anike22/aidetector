@@ -103,7 +103,7 @@ type TabId = 'text' | 'image' | 'video' | 'deepfake-image' | 'deepfake-video' | 
 const TABS: { id: TabId; label: string; icon: any; badge?: string }[] = [
   { id: 'text', label: 'AI Text Detector', icon: FileText },
   { id: 'image', label: 'AI Image Detector', icon: ImageIcon },
-  { id: 'video', label: 'AI Video Detector', icon: Video, badge: 'Premium' },
+  { id: 'video', label: 'AI Video Detector', icon: Video },
   { id: 'deepfake-image', label: 'Deepfake Image', icon: ScanFace, badge: 'Premium' },
   { id: 'deepfake-video', label: 'Deepfake Video', icon: ScanFace, badge: 'Premium' },
   { id: 'voice', label: 'AI Voice Detector', icon: Mic, badge: 'Premium' },

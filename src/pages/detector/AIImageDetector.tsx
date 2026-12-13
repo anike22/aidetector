@@ -84,9 +84,11 @@ export default function AIImageDetector() {
       if (!reservation.allowed) {
         setScanning(false);
         if (!user && ['TRIAL_EXHAUSTED', 'REGISTER_REQUIRED', 'GUEST_SESSION_RATE_LIMITED'].includes(reservation.errorCode || '')) {
-          toast.info('Your free check for today has been used. Sign in to continue.');
+          toast.info(reservation.errorCode === 'TRIAL_EXHAUSTED'
+          ? 'You’ve used all your free guest checks for this 24-hour period. Sign in to continue.'
+          : reservation.reason || 'Sign in to continue with your checks.');
           navigate('/login?returnTo=' + encodeURIComponent('/detector?tab=image'));
-        } else if (user && reservation.errorCode === 'TRIAL_EXHAUSTED') {
+        } else if (user && (reservation.errorCode === 'TRIAL_EXHAUSTED' || (reservation.errorCode === 'UPGRADE_REQUIRED' && summary?.plan === 'free'))) {
           toast.info('You’ve used all your free checks. Choose a plan to continue.');
           navigate('/pricing');
         } else {
@@ -146,7 +148,7 @@ export default function AIImageDetector() {
       />
 
       {/* Live Usage Banner */}
-      <LiveUsagePanel featureSlug={FEATURE_SLUG} operationCost={5} hideGuestUsage />
+      <LiveUsagePanel featureSlug={FEATURE_SLUG} operationCost={5} />
 
       {/* Mode Navigation Tabs */}
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as any)} className="w-full">

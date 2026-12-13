@@ -347,9 +347,11 @@ export default function AIImageDetectorPage() {
       if (!reservation.allowed) {
         setScanning(false);
         if (!user && ['TRIAL_EXHAUSTED', 'REGISTER_REQUIRED', 'GUEST_SESSION_RATE_LIMITED'].includes(reservation.errorCode || '')) {
-          toast.info('Your free check for today has been used. Sign in to continue.');
+          toast.info(reservation.errorCode === 'TRIAL_EXHAUSTED'
+          ? 'You’ve used all your free guest checks for this 24-hour period. Sign in to continue.'
+          : reservation.reason || 'Sign in to continue with your checks.');
           navigate('/login?returnTo=' + encodeURIComponent('/ai-image-detector'));
-        } else if (user && reservation.errorCode === 'TRIAL_EXHAUSTED') {
+        } else if (user && (reservation.errorCode === 'TRIAL_EXHAUSTED' || (reservation.errorCode === 'UPGRADE_REQUIRED' && analysisMode === 'balanced' && summary?.plan === 'free'))) {
           toast.info('You’ve used all your free checks. Choose a plan to continue.');
           navigate('/pricing');
         } else {
@@ -493,7 +495,7 @@ export default function AIImageDetectorPage() {
       {/* ── SECTION 1: AI IMAGE DETECTOR TOOL (Primary Above-The-Fold Scanner) ── */}
       <section ref={scannerRef} className="max-w-6xl mx-auto px-4 md:px-6 py-8 space-y-6">
         {/* Live Usage Quota & Credit Cost */}
-        <LiveUsagePanel featureSlug={billingFeatureSlug} operationCost={analysisMode === 'high_sensitivity' ? 10 : 5} hideGuestUsage />
+        <LiveUsagePanel featureSlug={billingFeatureSlug} operationCost={analysisMode === 'high_sensitivity' ? 10 : 5} />
 
         {/* Scanner Card Container */}
         <Card className="border-border bg-card shadow-sm">
