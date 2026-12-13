@@ -250,6 +250,8 @@ export interface ReservationResponse {
   allowed: boolean;
   reservationId?: string | null;
   isTrialCheck?: boolean;
+  plan?: string | null;
+  trialChecksRemaining?: number | null;
   reason?: string | null;
   errorCode?: string | null;
 }
@@ -306,6 +308,8 @@ export async function reserveEntitlement(
       allowed,
       reservationId: row.reservation_id || null,
       isTrialCheck: Boolean(row.is_trial_check),
+      plan: typeof row.plan === 'string' ? row.plan : null,
+      trialChecksRemaining: typeof row.trial_checks_remaining === 'number' ? row.trial_checks_remaining : null,
       reason: !userId && row.error_code === 'TRIAL_EXHAUSTED'
         ? 'Your free guest check for today has been used. Sign in to continue.'
         : row.reason || null,

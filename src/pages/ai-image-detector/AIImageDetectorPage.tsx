@@ -71,6 +71,7 @@ import { useEntitlement } from '@/hooks/useEntitlement';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUpgradeModal } from '@/hooks/useUpgradeModal';
 import { reserveImageScan, finalizeImageScan } from '@/lib/entitlementsApi';
+import { getMediaScanDenial } from '@/lib/mediaScanAccess';
 import { toast } from 'sonner';
 
 const IMAGE_ACCEPT = '.jpg,.jpeg,.png,.webp,.tiff,.avif,.heic';
@@ -345,23 +346,18 @@ export default function AIImageDetectorPage() {
     try {
       const reservation = await reserveImageScan(billingFeatureSlug, analysisMode === 'high_sensitivity' ? 10 : 5);
       if (!reservation.allowed) {
-        setScanning(false);
-        if (!user && ['TRIAL_EXHAUSTED', 'REGISTER_REQUIRED', 'GUEST_SESSION_RATE_LIMITED'].includes(reservation.errorCode || '')) {
-          toast.info(reservation.errorCode === 'TRIAL_EXHAUSTED'
-          ? 'You’ve used all your free guest checks for this 24-hour period. Sign in to continue.'
-          : reservation.reason || 'Sign in to continue with your checks.');
+        const denial = getMediaScanDenial(reservation, !user, analysisMode === 'balanced');
+        if (denial.action === 'sign_in') {
+          toast.info(denial.message);
           navigate('/login?returnTo=' + encodeURIComponent('/ai-image-detector'));
-        } else if (user && (reservation.errorCode === 'TRIAL_EXHAUSTED' || (reservation.errorCode === 'UPGRADE_REQUIRED' && analysisMode === 'balanced' && summary?.plan === 'free'))) {
-          toast.info('You’ve used all your free checks. Choose a plan to continue.');
+        } else if (denial.action === 'plans') {
+          toast.info(denial.message);
           navigate('/pricing');
         } else {
-          openUpgradeModal({
-            featureName: 'AI Image Detector',
-            trigger: reservation.errorCode === 'DAILY_LIMIT_REACHED' ? 'limit_reached' : 'pro_feature',
-            remaining: summary?.creditsBalance ?? 0,
-            limit: 5,
-          });
-          toast.error(reservation.reason || 'This image analysis mode requires a paid plan.');
+          toast.error(denial.message);
+          if (denial.action === 'upgrade') {
+            openUpgradeModal({ featureName: 'AI Image Detector', trigger: 'pro_feature', remaining: summary?.creditsBalance ?? 0, limit: 5 });
+          }
         }
         return;
       }
@@ -522,7 +518,7 @@ export default function AIImageDetectorPage() {
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
-                  Balanced Mode
+                  Balanced Mode{!summary?.isPaidActive ? ' · Free checks' : ''}
                 </button>
                 <button
                   type="button"
@@ -539,7 +535,7 @@ export default function AIImageDetectorPage() {
                       : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
-                  High-Sensitivity
+                  High-Sensitivity{!summary?.isPaidActive ? ' · Pro' : ''}
                 </button>
               </div>
             </div>

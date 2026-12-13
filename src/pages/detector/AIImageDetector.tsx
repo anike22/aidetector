@@ -24,6 +24,7 @@ import { useUpgradeModal } from '@/hooks/useUpgradeModal';
 import UpgradeModal from '@/components/common/UpgradeModal';
 import { LiveUsagePanel } from '@/components/common/LiveUsagePanel';
 import { reserveImageScan, finalizeImageScan } from '@/lib/entitlementsApi';
+import { getMediaScanDenial } from '@/lib/mediaScanAccess';
 
 const IMAGE_ACCEPT = '.jpg,.jpeg,.png,.webp,.tiff,.avif,.heic';
 const IMAGE_ACCEPT_LABEL = 'JPEG, PNG, WEBP, TIFF, AVIF, HEIC';
@@ -82,18 +83,18 @@ export default function AIImageDetector() {
     try {
       const reservation = await reserveImageScan(FEATURE_SLUG, 5);
       if (!reservation.allowed) {
-        setScanning(false);
-        if (!user && ['TRIAL_EXHAUSTED', 'REGISTER_REQUIRED', 'GUEST_SESSION_RATE_LIMITED'].includes(reservation.errorCode || '')) {
-          toast.info(reservation.errorCode === 'TRIAL_EXHAUSTED'
-          ? 'You’ve used all your free guest checks for this 24-hour period. Sign in to continue.'
-          : reservation.reason || 'Sign in to continue with your checks.');
+        const denial = getMediaScanDenial(reservation, !user, true);
+        if (denial.action === 'sign_in') {
+          toast.info(denial.message);
           navigate('/login?returnTo=' + encodeURIComponent('/detector?tab=image'));
-        } else if (user && (reservation.errorCode === 'TRIAL_EXHAUSTED' || (reservation.errorCode === 'UPGRADE_REQUIRED' && summary?.plan === 'free'))) {
-          toast.info('You’ve used all your free checks. Choose a plan to continue.');
+        } else if (denial.action === 'plans') {
+          toast.info(denial.message);
           navigate('/pricing');
         } else {
-          toast.error(reservation.reason || 'This image analysis mode requires a paid plan.');
-          openUpgradeModal({ featureName: 'AI Image Detector', trigger: 'pro_feature', remaining: summary?.creditsBalance ?? 0, limit: 5 });
+          toast.error(denial.message);
+          if (denial.action === 'upgrade') {
+            openUpgradeModal({ featureName: 'AI Image Detector', trigger: 'pro_feature', remaining: summary?.creditsBalance ?? 0, limit: 5 });
+          }
         }
         return;
       }
@@ -248,7 +249,7 @@ export default function AIImageDetector() {
                   className="bg-primary text-primary-foreground h-11 font-semibold gap-2 shadow-sm text-sm"
                   onClick={handleAnalyze}
                 >
-                  <Zap className="w-4 h-4" /> Run Comprehensive Forensic Analysis
+                  <Zap className="w-4 h-4" /> Analyze Image
                 </Button>
               )}
 

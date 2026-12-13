@@ -30,6 +30,7 @@ import { useUpgradeModal } from '@/hooks/useUpgradeModal';
 import UpgradeModal from '@/components/common/UpgradeModal';
 import { LiveUsagePanel } from '@/components/common/LiveUsagePanel';
 import { reserveVideoScan, finalizeVideoScan } from '@/lib/entitlementsApi';
+import { getMediaScanDenial } from '@/lib/mediaScanAccess';
 import VideoAIProbabilityCupCard from '@/components/detector/VideoAIProbabilityCupCard';
 
 const FEATURE_SLUG = 'ai_video_detector';
@@ -190,24 +191,22 @@ export default function AIVideoDetector() {
       toast.error(error instanceof Error ? error.message : 'Invalid video');
       return;
     }
-    const reservation = await reserveVideoScan(mode, Math.ceil(durationSeconds));
+    const reservation = await reserveVideoScan(mode, Math.ceil(durationSeconds)).catch((error: unknown): Awaited<ReturnType<typeof reserveVideoScan>> => ({
+      allowed: false, success: false, errorCode: 'EXCEPTION', reason: error instanceof Error ? error.message : 'Unable to verify scan access. Please retry.',
+    }));
     if (!reservation.allowed) {
-      if (!user && ['TRIAL_EXHAUSTED', 'REGISTER_REQUIRED', 'GUEST_SESSION_RATE_LIMITED'].includes(reservation.errorCode || '')) {
-        toast.info(reservation.errorCode === 'TRIAL_EXHAUSTED'
-          ? 'You’ve used all your free guest checks for this 24-hour period. Sign in to continue.'
-          : reservation.reason || 'Sign in to continue with your checks.');
+      const denial = getMediaScanDenial(reservation, !user, mode === 'balanced');
+      if (denial.action === 'sign_in') {
+        toast.info(denial.message);
         navigate('/login?returnTo=' + encodeURIComponent('/ai-video-detector'));
-      } else if (user && (reservation.errorCode === 'TRIAL_EXHAUSTED' || (reservation.errorCode === 'UPGRADE_REQUIRED' && mode === 'balanced' && summary?.plan === 'free'))) {
-        toast.info('You’ve used all your free checks. Choose a plan to continue.');
+      } else if (denial.action === 'plans') {
+        toast.info(denial.message);
         navigate('/pricing');
       } else {
-        toast.error(reservation.reason || 'This video analysis mode requires a paid plan.');
-        openUpgradeModal({
-          featureName: VIDEO_MODE_CONFIGS[mode].name,
-          trigger: 'pro_feature',
-          remaining: summary?.creditsBalance ?? 0,
-          limit: 15,
-        });
+        toast.error(denial.message);
+        if (denial.action === 'upgrade') {
+          openUpgradeModal({ featureName: VIDEO_MODE_CONFIGS[mode].name, trigger: 'pro_feature', remaining: summary?.creditsBalance ?? 0, limit: 15 });
+        }
       }
       return;
     }
@@ -319,7 +318,7 @@ export default function AIVideoDetector() {
           {/* Live Usage & Quota Panel */}
           <LiveUsagePanel
             featureSlug={billingFeatureSlug}
-            operationCost={VIDEO_MODE_CONFIGS[mode].creditCost}
+            operationCost={mode === 'balanced' ? 15 : VIDEO_MODE_CONFIGS[mode].creditCost}
             operationCostLabel={`${VIDEO_MODE_CONFIGS[mode].name} Video Scan`}
           />
 
@@ -351,7 +350,7 @@ export default function AIVideoDetector() {
                         {isLocked && <Lock className="w-3.5 h-3.5 text-amber-500" />}
                       </div>
                       <Badge variant={conf.badgeVariant} className="text-[10px]">
-                        {conf.creditCost} Credits
+                        {summary?.isPaidActive ? `${m === 'balanced' ? 15 : conf.creditCost} credits` : m === 'balanced' ? '1 free check' : 'Paid mode'}
                       </Badge>
                     </div>
                     <div className="text-xs text-muted-foreground leading-relaxed mb-2">
@@ -496,7 +495,7 @@ export default function AIVideoDetector() {
                           ) : (
                             <>
                               <Sparkles className="w-4 h-4" />
-                              Run Forensic Analysis
+                              Analyze Video with {VIDEO_MODE_CONFIGS[mode].name}
                             </>
                           )}
                         </Button>
