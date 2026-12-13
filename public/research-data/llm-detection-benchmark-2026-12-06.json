@@ -9,6 +9,8 @@
   },
   "protocol": {
     "documents": 15,
+    "generationModel": "GPT-6.2",
+    "generationModelProvenance": "Retrospectively confirmed by the benchmark operator; exact model identifier was not recorded in the original fixture.",
     "providerRequests": 30,
     "balancedVersion": "2.5.1",
     "balancedMapping": "likely-ai and mostly-ai-human-edited => AI; likely-human and mostly-human-ai-assisted => human; all other verdicts => inconclusive",
@@ -19,11 +21,11 @@
     "temperature": 0,
     "maxOutputTokens": 1600,
     "strictAccuracy": "Correct binary classifications / all attempted documents; abstentions and invalid responses count as not correct.",
-    "aiRefinedClass": "AI-positive; all five passages were generated and rewritten by ChatGPT with no human editing.",
+    "aiRefinedClass": "AI-positive; all five passages were generated and rewritten by ChatGPT (GPT-6.2) with no human editing.",
     "provenance": "Human samples were attributed in the laboratory fixture to pre-generative-AI public government publications; source transcription and authorship were not independently audited.",
     "limitations": [
       "Small, selected English sample; 81–142 words per document.",
-      "AI examples from ChatGPT only; no cross-model or multilingual accuracy claim.",
+      "AI examples from ChatGPT (GPT-6.2) only; model identity is retrospectively operator-confirmed, not independently logged in the original fixture. No cross-model or multilingual accuracy claim.",
       "Human passages were official publications, not a representative sample of contemporary personal, academic or commercial writing.",
       "Different native and provider decision rules; results apply to this protocol and these configurations only.",
       "No same-document V1/V2 comparison or combined-engine calibration.",
@@ -271,7 +273,7 @@
     {
       "id": "a01",
       "label": "ai",
-      "source": "New ChatGPT synthetic original, 2026-12-06; fictional public speech",
+      "source": "New ChatGPT (GPT-6.2) synthetic original, 2026-12-06; fictional public speech",
       "words": 100,
       "sha256": "5b5ab966853eeb03d5cf4a21174cf1989ceea36003ad5e94883800e5110c2ced",
       "results": {
@@ -305,7 +307,7 @@
     {
       "id": "r01",
       "label": "ai_refined",
-      "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+      "source": "ChatGPT (GPT-6.2) synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
       "words": 96,
       "sha256": "a85f6e9ba1872e69d1a9939d675f3aaf60c33161144ec466555c0decaed8b6aa",
       "results": {
@@ -374,7 +376,7 @@
     {
       "id": "a02",
       "label": "ai",
-      "source": "New ChatGPT synthetic original, 2026-12-06; fictional field report",
+      "source": "New ChatGPT (GPT-6.2) synthetic original, 2026-12-06; fictional field report",
       "words": 100,
       "sha256": "6c11b6e84427992f1e76a8509891796270ec1a8f9d8f3fd17cd76ac4e50652e4",
       "results": {
@@ -408,7 +410,7 @@
     {
       "id": "r02",
       "label": "ai_refined",
-      "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+      "source": "ChatGPT (GPT-6.2) synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
       "words": 101,
       "sha256": "f62b015801423e535766e2f7dbb7237763f629c22d2ecf612b69747d0388efab",
       "results": {
@@ -478,7 +480,7 @@
     {
       "id": "a03",
       "label": "ai",
-      "source": "New ChatGPT synthetic original, 2026-12-06; educational explanation",
+      "source": "New ChatGPT (GPT-6.2) synthetic original, 2026-12-06; educational explanation",
       "words": 98,
       "sha256": "27e475902b93c6ad26e6dede9a64c318fac8488cd5815eed53d976dcf9ed3aa3",
       "results": {
@@ -513,7 +515,7 @@
     {
       "id": "r03",
       "label": "ai_refined",
-      "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+      "source": "ChatGPT (GPT-6.2) synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
       "words": 93,
       "sha256": "ebd54fa44b5d94679f7be8f789f6e6de4eeb9ef21fb9c044096a38ee298b6a7f",
       "results": {
@@ -583,7 +585,7 @@
     {
       "id": "a04",
       "label": "ai",
-      "source": "New ChatGPT synthetic original, 2026-12-06; fictional personal narrative",
+      "source": "New ChatGPT (GPT-6.2) synthetic original, 2026-12-06; fictional personal narrative",
       "words": 102,
       "sha256": "0ec4daf70b206d10ea99c53e318316335a08ad914595299f0fbe322522c9741b",
       "results": {
@@ -618,7 +620,7 @@
     {
       "id": "r04",
       "label": "ai_refined",
-      "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+      "source": "ChatGPT (GPT-6.2) synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
       "words": 98,
       "sha256": "5b176e1554e6d627b9ebc300b5cba4d9f402aa6c2615228a8f42bb636579cc09",
       "results": {
@@ -688,7 +690,7 @@
     {
       "id": "a05",
       "label": "ai",
-      "source": "New ChatGPT synthetic original, 2026-12-06; public policy commentary",
+      "source": "New ChatGPT (GPT-6.2) synthetic original, 2026-12-06; public policy commentary",
       "words": 95,
       "sha256": "86ed28c1434b60836ec6f21392803dd0395930e977b2f80cdabc5c4f6f4efe8b",
       "results": {
@@ -723,7 +725,7 @@
     {
       "id": "r05",
       "label": "ai_refined",
-      "source": "ChatGPT synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
+      "source": "ChatGPT (GPT-6.2) synthetic rewrite, 2026-12-06; separate generated draft; no human editing",
       "words": 97,
       "sha256": "96f7994ac3a36fe55ba2a864dec18f511144f7c0291fe7e18e59d7d374a1dffb",
       "results": {

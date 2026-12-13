@@ -5,7 +5,6 @@ import PageMeta from '@/components/common/PageMeta';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import {
   Table,
   TableBody,
@@ -34,7 +33,6 @@ import {
   FileSearch,
   ArrowRight,
   Clock,
-  ScrollText,
 } from 'lucide-react';
 
 const CANONICAL_URL = 'https://aidetector.cx/guides/best-ai-detector';
@@ -577,14 +575,9 @@ const articleSchema = {
     'A transparent, in-depth comparison of the top AI detectors in 2026, including AIDetector.cx, GPTZero, Originality.ai, Copyleaks, Winston AI, ZeroGPT, Sapling, Scribbr, QuillBot, Pangram, and Turnitin.',
   image: OG_IMAGE,
   author: {
-    '@type': 'Person',
-    name: 'Dr. Elena Voss',
-    description: 'Computational linguist and editorial lead at AIDetector.cx',
-  },
-  reviewer: {
-    '@type': 'Person',
-    name: 'Marcus Chen',
-    description: 'Senior machine-learning engineer and detection researcher',
+    '@type': 'Organization',
+    name: 'AIDetector.cx Editorial Team',
+    url: 'https://aidetector.cx/about',
   },
   publisher: {
     '@type': 'Organization',
@@ -733,18 +726,8 @@ export default function BestAIDetectorPage() {
                   <Users className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Author</p>
-                  <p className="font-semibold text-foreground">Dr. Elena Voss</p>
-                </div>
-              </div>
-              <div className="hidden h-10 w-px bg-border md:block" />
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                  <ScrollText className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Reviewer</p>
-                  <p className="font-semibold text-foreground">Marcus Chen, MLE</p>
+                  <p className="text-xs text-muted-foreground">Author &amp; editorial responsibility</p>
+                  <p className="font-semibold text-foreground">AIDetector.cx Editorial Team</p>
                 </div>
               </div>
               <div className="hidden h-10 w-px bg-border md:block" />
@@ -1138,23 +1121,23 @@ export default function BestAIDetectorPage() {
           {/* FAQ */}
           <section id="faq" className="scroll-mt-28 py-4">
             <h2 className="mb-5 text-2xl font-bold text-balance md:text-4xl">Frequently Asked Questions</h2>
-            <Accordion type="single" collapsible className="w-full">
+            <div className="w-full">
               {faqs.map((faq, index) => (
-                <AccordionItem key={index} value={`faq-${index}`}>
-                  <AccordionTrigger className="text-left text-base font-medium hover:no-underline">{faq.q}</AccordionTrigger>
-                  <AccordionContent className="text-muted-foreground leading-relaxed">
+                <details key={index} name="article-faq" className="border-b border-border">
+                  <summary className="cursor-pointer py-4 text-left text-base font-medium">{faq.q}</summary>
+                  <div className="pb-4 text-sm text-muted-foreground leading-relaxed">
                     <span dangerouslySetInnerHTML={{ __html: faq.a }} />
-                  </AccordionContent>
-                </AccordionItem>
+                  </div>
+                </details>
               ))}
-            </Accordion>
+            </div>
           </section>
 
           {/* Sources */}
           <section id="sources" className="scroll-mt-28 py-4">
             <h2 className="mb-5 text-2xl font-bold text-balance md:text-4xl">Sources, Editorial Process & Disclosure</h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
-              This article was researched and written by Dr. Elena Voss, a computational linguist, and reviewed by Marcus Chen, a senior machine-learning engineer at AIDetector.cx. It was last updated on June 1, 2026.
+              This article is published under the editorial responsibility of the AIDetector.cx Editorial Team. It was last updated on June 1, 2026.
             </p>
             <h3 className="mb-3 text-xl font-semibold">Editorial Process</h3>
             <ul className="mb-6 space-y-2">

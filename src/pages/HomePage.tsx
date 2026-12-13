@@ -35,7 +35,7 @@ const SCHEMAS = [
     '@type': 'WebSite',
     name: 'AIDetector.cx',
     url: 'https://aidetector.cx/',
-    description: 'Free AI detector & checker for ChatGPT-6, Gemini, and Claude text. Get dual detection modes, 19+ languages, and explainable sentence-level results.',
+    description: 'AI detector & Free AI checker for ChatGPT-6.2, Gemini, and Claude text. Get dual detection modes, 19+ languages, and explainable sentence-level results.',
   },
   {
     '@context': 'https://schema.org',
@@ -60,7 +60,7 @@ const SCHEMAS = [
     applicationCategory: 'UtilitiesApplication',
     operatingSystem: 'Web',
     url: 'https://aidetector.cx/',
-    description: 'Free AI detector & checker for ChatGPT-6, Gemini, and Claude text. Get dual detection modes, 19+ languages, and explainable sentence-level results.',
+    description: 'AI detector & Free AI checker for ChatGPT-6.2, Gemini, and Claude text. Get dual detection modes, 19+ languages, and explainable sentence-level results.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock' },
     featureList: [
       'Free AI Detector',
@@ -105,7 +105,7 @@ const SCHEMAS = [
     operatingSystem: 'Any',
     url: 'https://aidetector.cx/',
     image: 'https://aidetector.cx/brand/aidetector-detection-results.webp',
-    description: 'Free AI detector and checker for ChatGPT-6, Gemini, and Claude text, with dual detection modes, 19+ languages, and explainable sentence-level results.',
+    description: 'AI detector & Free AI checker for ChatGPT-6.2, Gemini, and Claude text. Get dual detection modes, 19+ languages, and explainable sentence-level results.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   },
   YOUTUBE_METADATA.schemaJsonLd,
@@ -118,7 +118,7 @@ export default function HomePage() {
     <MainLayout>
       <PageMeta
         title="AI Detector: Free AI Checker For ChatGPT, Gemini & Claude"
-        description="AI detector & Free AI checker for ChatGPT, Gemini, and Claude text. Get dual detection modes, 19+ languages, and explainable sentence-level results."
+        description="AI detector & Free AI checker for ChatGPT-6.2, Gemini, and Claude text. Get dual detection modes, 19+ languages, and explainable sentence-level results."
         canonicalUrl="https://aidetector.cx/"
         ogImage="https://aidetector.cx/brand/aidetector-home-og.webp"
         robots="index, follow, max-image-preview:large"

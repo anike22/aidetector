@@ -7,13 +7,11 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Progress } from '@/components/ui/progress';
 import {
   BookOpen,
   Users,
   Clock,
-  ScrollText,
   ShieldCheck,
   ChevronRight,
   Search,
@@ -640,14 +638,9 @@ const articleSchema = {
     'A transparent guide to words and phrases commonly associated with AI-generated writing. Learn what detectors actually analyze, why some patterns look artificial, and how to write more naturally.',
   image: OG_IMAGE,
   author: {
-    '@type': 'Person',
-    name: 'Dr. Elena Voss',
-    description: 'Computational linguist and editorial lead at AIDetector.cx',
-  },
-  reviewer: {
-    '@type': 'Person',
-    name: 'Marcus Chen',
-    description: 'Senior machine-learning engineer and detection researcher',
+    '@type': 'Organization',
+    name: 'AIDetector.cx Editorial Team',
+    url: 'https://aidetector.cx/about',
   },
   publisher: {
     '@type': 'Organization',
@@ -765,18 +758,8 @@ export default function WordsThatTriggerAIDetectionPage() {
                   <Users className="h-6 w-6 text-primary" />
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Author</p>
-                  <p className="font-semibold text-foreground">Dr. Elena Voss</p>
-                </div>
-              </div>
-              <div className="hidden h-10 w-px bg-border md:block" />
-              <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                  <ScrollText className="h-6 w-6 text-primary" />
-                </div>
-                <div>
-                  <p className="text-xs text-muted-foreground">Reviewer</p>
-                  <p className="font-semibold text-foreground">Marcus Chen, MLE</p>
+                  <p className="text-xs text-muted-foreground">Author &amp; editorial responsibility</p>
+                  <p className="font-semibold text-foreground">AIDetector.cx Editorial Team</p>
                 </div>
               </div>
               <div className="hidden h-10 w-px bg-border md:block" />
@@ -1145,23 +1128,23 @@ export default function WordsThatTriggerAIDetectionPage() {
           {/* FAQ */}
           <section id="faq" className="scroll-mt-28 py-4">
             <h2 className="mb-5 text-2xl font-bold text-balance md:text-4xl">Frequently Asked Questions</h2>
-            <Accordion type="single" collapsible className="w-full">
+            <div className="w-full">
               {faqs.map((faq, index) => (
-                <AccordionItem key={index} value={`faq-${index}`}>
-                  <AccordionTrigger className="text-left text-base font-medium hover:no-underline">{faq.q}</AccordionTrigger>
-                  <AccordionContent className="leading-relaxed text-muted-foreground">
+                <details key={index} name="article-faq" className="border-b border-border">
+                  <summary className="cursor-pointer py-4 text-left text-base font-medium">{faq.q}</summary>
+                  <div className="pb-4 text-sm leading-relaxed text-muted-foreground">
                     <span dangerouslySetInnerHTML={{ __html: faq.a }} />
-                  </AccordionContent>
-                </AccordionItem>
+                  </div>
+                </details>
               ))}
-            </Accordion>
+            </div>
           </section>
 
           {/* Sources */}
           <section id="sources" className="scroll-mt-28 py-4">
             <h2 className="mb-5 text-2xl font-bold text-balance md:text-4xl">Sources, Editorial Policy & Disclosure</h2>
             <p className="mb-4 leading-relaxed text-muted-foreground">
-              This article was written by Dr. Elena Voss and reviewed by Marcus Chen, a senior machine-learning engineer at AIDetector.cx. It was last updated on June 1, 2026. Our goal is to provide transparent, evidence-based guidance rather than a clickbait list of forbidden words.
+              This article is published under the editorial responsibility of the AIDetector.cx Editorial Team. It was last updated on June 1, 2026. Our goal is to provide transparent, evidence-based guidance rather than a clickbait list of forbidden words.
             </p>
             <h3 className="mb-3 text-xl font-semibold">Editorial policy</h3>
             <ul className="mb-6 space-y-2">
