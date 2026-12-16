@@ -183,7 +183,7 @@ export default function AboutPage() {
                   Dual-mode statistical analysis (Balanced and High-Sensitivity), explainable sentence-level scoring, real-time word counting, and multilingual plagiarism comparison against indexed digital literature.
                 </p>
                 <div className="pt-3 border-t border-border flex flex-wrap gap-2 text-xs">
-                  <Link to="/ai-detector" className="inline-flex items-center text-primary font-medium hover:underline">
+                  <Link to="/" className="inline-flex items-center text-primary font-medium hover:underline">
                     AI Text Detector →
                   </Link>
                   <span className="text-muted-foreground/40">•</span>
@@ -191,7 +191,7 @@ export default function AboutPage() {
                     Plagiarism Checker →
                   </Link>
                   <span className="text-muted-foreground/40">•</span>
-                  <Link to="/verified-authorship" className="inline-flex items-center text-primary font-medium hover:underline">
+                  <Link to="/authorship" className="inline-flex items-center text-primary font-medium hover:underline">
                     Verified Authorship →
                   </Link>
                 </div>
@@ -280,7 +280,7 @@ export default function AboutPage() {
                     AI Tools Directory →
                   </Link>
                   <span className="text-muted-foreground/40">•</span>
-                  <Link to="/compare" className="inline-flex items-center text-primary font-medium hover:underline">
+                  <Link to="/tools/compare" className="inline-flex items-center text-primary font-medium hover:underline">
                     Compare AI Tools →
                   </Link>
                 </div>
@@ -595,7 +595,7 @@ export default function AboutPage() {
           </p>
           <div className="flex items-center justify-center gap-3">
             <Button asChild size="lg" className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold px-6 gap-2">
-              <Link to="/ai-detector">
+              <Link to="/">
                 Try AI Detector <ArrowRight className="w-4 h-4" />
               </Link>
             </Button>

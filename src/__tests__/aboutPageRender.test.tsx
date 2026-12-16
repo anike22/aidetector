@@ -64,9 +64,9 @@ describe('AboutPage Component Rendering and Transparency Verification', () => {
     expect(html).toContain('Developer &amp; Directory Ecosystem');
 
     // Verify key internal links exist
-    expect(html).toContain('href="/ai-detector"');
+    expect(html).toContain('href="/"');
     expect(html).toContain('href="/plagiarism-checker"');
-    expect(html).toContain('href="/verified-authorship"');
+    expect(html).toContain('href="/authorship"');
     expect(html).toContain('href="/ai-image-detector"');
     expect(html).toContain('href="/ai-video-detector"');
     expect(html).toContain('href="/seo-assistant"');
@@ -133,7 +133,7 @@ describe('AboutPage Component Rendering and Transparency Verification', () => {
     expect(html).toContain('Understand Your Content');
     expect(html).toContain('Analyze content with AIDetector.cx and review the signals behind the result.');
     expect(html).toContain('Try AI Detector');
-    expect(html).toContain('href="/ai-detector"');
+    expect(html).toContain('href="/"');
   });
 
   it('11. renders Trust & Transparency links', () => {
