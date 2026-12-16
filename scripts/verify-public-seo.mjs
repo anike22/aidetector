@@ -85,12 +85,14 @@ const redirectPaths = [...redirectSources].filter(source => !source.includes(':'
 const redirectLinkPattern = redirectPaths.length
   ? new RegExp(String.raw`(?:to|href)\s*[:=]\s*["'](?:https?:\/\/(?:www\.)?aidetector\.cx)?(?:${redirectPaths.join('|')})(?:[?#"'])`)
   : null;
+const redirectingLinkFiles = [];
 for (const file of sourceFiles) {
   const source = await readFile(file, 'utf8');
   assert(!/https?:\/\/www\.aidetector\.cx/i.test(source), `Non-canonical www host reference in ${file}`);
   assert(!/http:\/\/aidetector\.cx/i.test(source), `Insecure absolute internal URL in ${file}`);
-  assert(!redirectLinkPattern?.test(source), `Internal link points to a redirecting path in ${file}`);
+  if (redirectLinkPattern?.test(source)) redirectingLinkFiles.push(file);
 }
+assert.equal(redirectingLinkFiles.length, 0, `Internal links point to redirecting paths in:\n${redirectingLinkFiles.join('\n')}`);
 const embedHtml = await readFile('dist/prerender/embed/index.html', 'utf8');
 assert(embedHtml.includes('Free AI detector widget for your website'), 'Embed distribution page must prerender its main heading');
 assert(embedHtml.includes('https://aidetector.cx/embed/widget'), 'Embed page must preview the isolated widget endpoint');

@@ -181,23 +181,23 @@ describe('AIDetector.cx Billing System Repair & Integrity Audit', () => {
     it('verifies monthly credit grants by plan tier for both monthly and annual subscriptions', () => {
       const monthlyGrants = {
         free: 0,
-        pro: 300,
-        pro_plus: 1000,
-        business: 3000,
+        pro: 3000,
+        pro_plus: 10000,
+        business: 30000,
         enterprise: 15000,
       };
 
-      expect(monthlyGrants.pro).toBe(300);
-      expect(monthlyGrants.pro_plus).toBe(1000);
-      expect(monthlyGrants.business).toBe(3000);
+      expect(monthlyGrants.pro).toBe(3000);
+      expect(monthlyGrants.pro_plus).toBe(10000);
+      expect(monthlyGrants.business).toBe(30000);
 
-      // Annual subscriptions receive monthly allocation (e.g. 300/mo, NOT 3,600 upfront)
+      // Annual subscriptions receive monthly allocation (e.g. 3,000/mo, NOT 36,000 upfront)
       const annualBillingInterval = 'year';
       const annualMonthlyCreditGrant = (plan: 'pro' | 'pro_plus' | 'business') => monthlyGrants[plan];
 
-      expect(annualMonthlyCreditGrant('pro')).toBe(300);
-      expect(annualMonthlyCreditGrant('pro_plus')).toBe(1000);
-      expect(annualMonthlyCreditGrant('business')).toBe(3000);
+      expect(annualMonthlyCreditGrant('pro')).toBe(3000);
+      expect(annualMonthlyCreditGrant('pro_plus')).toBe(10000);
+      expect(annualMonthlyCreditGrant('business')).toBe(30000);
     });
 
     it('monthly refill updates plan allocation while preserving separately purchased top-up credits', () => {

@@ -358,19 +358,19 @@ const PLAN_DETAILS: Record<string, any> = {
   pro: {
     name: 'Pro',
     desc: '$12/month · Cancel anytime',
-    features: ['300 monthly credits', 'Advanced detector modes', 'PDF exports', 'Priority support'],
+    features: ['3,000 monthly credits', 'Advanced detector modes', 'PDF exports', 'Priority support'],
     icon: '⚡',
   },
   pro_plus: {
     name: 'Pro Plus',
     desc: '$29/month · Cancel anytime',
-    features: ['1,000 monthly credits', 'Forensic detector modes', 'Bulk processing', 'Priority support'],
+    features: ['10,000 monthly credits', 'Forensic detector modes', 'Bulk processing', 'Priority support'],
     icon: '✨',
   },
   business: {
     name: 'Business',
     desc: '$79/month · Billed monthly',
-    features: ['3,000 monthly credits', '5 team seats', 'REST API access', 'Shared team accounting'],
+    features: ['30,000 monthly credits', '5 team seats', 'REST API access', 'Shared team accounting'],
     icon: '🏢',
   }
 };

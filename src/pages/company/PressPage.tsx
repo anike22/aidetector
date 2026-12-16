@@ -93,7 +93,7 @@ export const PRODUCTS_OVERVIEW = [
     title: 'Verified Digital Authorship',
     category: 'Provenance & IP',
     description: 'Cryptographic registration and verifiable authorship tracking codes to authenticate original human authorship and content provenance.',
-    href: '/verified-authorship',
+    href: '/authorship',
     icon: Award,
     highlights: ['Cryptographic verification', 'Public tracking codes', 'Embeddable authorship seals']
   },

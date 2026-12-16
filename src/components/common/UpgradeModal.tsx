@@ -129,7 +129,7 @@ export default function UpgradeModal({
 
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-bold">$12</span>
-              <span className="text-muted-foreground">/month (300 credits)</span>
+              <span className="text-muted-foreground">/month (3,000 credits)</span>
             </div>
           </div>
 

@@ -73,12 +73,12 @@ const DISPLAY_PLANS: DisplayPlan[] = [
     monthlyPrice: 12,
     annualTotal: 120,
     annualMonthly: 10,
-    monthlyCredits: 300,
+    monthlyCredits: 3000,
     trialChecks: 'Paid Credits',
     description: 'For professional writers, educators, and solo researchers',
     badge: 'Popular',
     features: [
-      '300 monthly credits (refilled monthly on both monthly & annual billing)',
+      '3,000 monthly credits (refilled monthly on both monthly & annual billing)',
       'Aggressive & High-Sensitivity dual detection',
       'Full Humanizer & Rewrite engine modes',
       'Full Plagiarism deep database search',
@@ -100,13 +100,13 @@ const DISPLAY_PLANS: DisplayPlan[] = [
     monthlyPrice: 29,
     annualTotal: 290,
     annualMonthly: 24.17,
-    monthlyCredits: 1000,
+    monthlyCredits: 10000,
     trialChecks: 'Paid Credits',
     description: 'For high-volume creators, publishers, and power agencies',
     badge: 'Best Value',
     primary: true,
     features: [
-      '1,000 monthly credits (refilled monthly)',
+      '10,000 monthly credits (refilled monthly)',
       'Forensic Video & Deepfake analysis (6 cr/30s)',
       'Bulk batch document & file processing',
       'Priority multi-engine processing queue',
@@ -126,11 +126,11 @@ const DISPLAY_PLANS: DisplayPlan[] = [
     monthlyPrice: 79,
     annualTotal: 790,
     annualMonthly: 65.83,
-    monthlyCredits: 3000,
+    monthlyCredits: 30000,
     trialChecks: 'Paid Credits',
     description: 'For organizations, teams, and high-throughput content workflows',
     features: [
-      '3,000 monthly credits with shared team workspace pool',
+      '30,000 monthly credits with shared team workspace pool',
       'Up to 5 team member seats included',
       'REST API access & Webhook integration',
       'WordPress & Chrome extension team licensing',
@@ -184,7 +184,7 @@ const FAQS = [
   },
   {
     q: 'How does credit allocation work on Annual plans?',
-    a: 'Annual plans are billed upfront at a discounted rate ($120/yr for Pro, $290/yr for Pro Plus, $790/yr for Business). Your credits are allocated monthly on your billing anniversary (e.g. 300 credits each month for Pro, 1,000/mo for Pro Plus, 3,000/mo for Business) rather than all at once, ensuring consistent monthly usage.',
+    a: 'Annual plans are billed upfront at a discounted rate ($120/yr for Pro, $290/yr for Pro Plus, $790/yr for Business). Your credits are allocated monthly on your billing anniversary (e.g. 3,000 credits each month for Pro, 10,000/mo for Pro Plus, 30,000/mo for Business) rather than all at once, ensuring consistent monthly usage.',
   },
   {
     q: 'How are credits calculated for different tools?',
@@ -196,7 +196,7 @@ const FAQS = [
   },
   {
     q: 'Can I share credits with my team?',
-    a: 'Yes! The Business plan includes up to 5 team member seats with a shared 3,000 monthly credit pool, centralized audit ledger, and REST API access.',
+    a: 'Yes! The Business plan includes up to 5 team member seats with a shared 30,000 monthly credit pool, centralized audit ledger, and REST API access.',
   },
   {
     q: 'Can I upgrade, downgrade, or cancel at any time?',
