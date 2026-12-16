@@ -299,7 +299,7 @@ for (const url of urls) {
     || html.match(/<meta[^>]*content="([^"]*)"[^>]*name="twitter:description"/)?.[1];
   assert(title && ogTitle === title && twitterTitle === title, `Social title does not match page title: ${url}`);
   if (parsed.pathname === '/') {
-    assert.equal(title.replaceAll('&amp;', '&'), 'AI Detector: Free AI Checker For ChatGPT, Gemini & GPT-6.2', 'Homepage title must match the approved SEO title');
+    assert.equal(title.replaceAll('&amp;', '&'), 'AI Detector: Free AI Checker For ChatGPT, Gemini & GPT-6.3', 'Homepage title must match the approved SEO title');
   }
   if (parsed.pathname === '/services') {
     assert.equal(title.replaceAll('&amp;', '&'), 'Products & Services | AI Detection, Writing & SEO Tools | AIDetector.cx', 'Services must expose its own SEO title');
@@ -307,7 +307,7 @@ for (const url of urls) {
   }
   assert(description && ogDescription === description && twitterDescription === description, `Social description does not match page description: ${url}`);
   if (url === 'https://aidetector.cx/') {
-    assert.equal(description.replaceAll('&amp;', '&'), 'AI detector & Free AI checker for ChatGPT (GPT-6.2), Gemini and Claude. Get dual detection modes, 19+ languages and explainable sentence-level results.', 'Homepage description must match the approved SEO description');
+    assert.equal(description.replaceAll('&amp;', '&'), 'AI detector & Free AI checker for ChatGPT (GPT-6.3), Gemini and Claude. Get dual detection modes, 19+ languages and explainable sentence-level results.', 'Homepage description must match the approved SEO description');
   }
   assert(/property="og:image"/.test(html) && /name="twitter:image"/.test(html), `Missing social image metadata: ${url}`);
   if (parsed.pathname === '/ai-checker-for-bloggers') {
