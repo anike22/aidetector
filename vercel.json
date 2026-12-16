@@ -385,10 +385,6 @@
       "destination": "/prerender/blog/chatgpt-5-claude-3-5-gemini-ai-detection/index.html"
     },
     {
-      "source": "/blog/how-our-ai-detector-works",
-      "destination": "/prerender/blog/how-our-ai-detector-works/index.html"
-    },
-    {
       "source": "/blog/perplexity-ai-detection-predictable-next-word-choices",
       "destination": "/prerender/blog/perplexity-ai-detection-predictable-next-word-choices/index.html"
     },
@@ -900,6 +896,26 @@
   "buildCommand": "npm run build:production",
   "outputDirectory": "dist",
   "redirects": [
+    {
+      "source": "/blog/how-our-ai-detector-works",
+      "destination": "/guides/how-ai-detection-works",
+      "permanent": true
+    },
+    {
+      "source": "/verified-authorship",
+      "destination": "/authorship",
+      "permanent": true
+    },
+    {
+      "source": "/compare",
+      "destination": "/tools/compare",
+      "permanent": true
+    },
+    {
+      "source": "/ai-detector",
+      "destination": "/",
+      "permanent": true
+    },
     {
       "source": "/organization",
       "destination": "/organizations",

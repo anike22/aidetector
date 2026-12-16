@@ -53,6 +53,23 @@ assert(urls.includes('https://aidetector.cx/detector'), 'Detector page missing f
 assert(urls.includes('https://aidetector.cx/plagiarism-checker'), 'Plagiarism checker missing from the primary sitemap');
 assert(urls.includes('https://aidetector.cx/'), 'Homepage missing from the primary sitemap');
 
+// Search Console legacy 404s: exact redirects to existing routes, not duplicate pages.
+for (const [source, destination] of [
+  ['/blog/how-our-ai-detector-works', '/guides/how-ai-detection-works'],
+  ['/verified-authorship', '/authorship'],
+  ['/compare', '/tools/compare'],
+  ['/ai-detector', '/'],
+]) {
+  assert.equal(config.redirects.filter(r => r.source === source).length, 1, `Expected one legacy redirect: ${source}`);
+  assert(config.redirects.some(r => r.source === source && r.destination === destination && r.permanent === true), `Missing permanent legacy redirect: ${source}`);
+  assert(!config.rewrites.some(r => r.source === source), `Legacy URL must not have a rewrite: ${source}`);
+  assert(!redirectSources.has(destination), `Legacy redirect chain: ${destination}`);
+  const target = config.rewrites.find(r => r.source === destination);
+  assert(target, `Missing destination rewrite: ${destination}`);
+  await readFile(path.join('dist', target.destination), 'utf8');
+  assert(!allSitemapUrls.includes('https://aidetector.cx' + source), `Legacy URL in sitemap: ${source}`);
+}
+
 async function listTextFiles(directory) {
   const entries = await readdir(directory, {withFileTypes: true});
   const files = [];
