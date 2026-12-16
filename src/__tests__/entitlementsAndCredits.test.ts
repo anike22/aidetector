@@ -26,30 +26,30 @@ describe('Entitlements & Central Rate Table System', () => {
       expect(free.limits.maxWordsPerCheck).toBe(1000);
     });
 
-    it('Pro plan matches $12/mo ($120/yr) with 300 monthly credits', () => {
+    it('Pro plan matches $12/mo ($120/yr) with 3,000 monthly credits', () => {
       const pro = PLAN_TIERS.pro;
       expect(pro.monthlyPrice).toBe(12);
       expect(pro.annualPrice).toBe(120);
       expect(pro.annualMonthlyEquivalent).toBe(10);
-      expect(pro.monthlyCredits).toBe(300);
+      expect(pro.monthlyCredits).toBe(3000);
       expect(pro.limits.maxWordsPerCheck).toBe(10000);
     });
 
-    it('Pro Plus plan matches $29/mo ($290/yr) with 1,000 monthly credits', () => {
+    it('Pro Plus plan matches $29/mo ($290/yr) with 10,000 monthly credits', () => {
       const proPlus = PLAN_TIERS.pro_plus;
       expect(proPlus.monthlyPrice).toBe(29);
       expect(proPlus.annualPrice).toBe(290);
       expect(proPlus.annualMonthlyEquivalent).toBeCloseTo(24.17, 1);
-      expect(proPlus.monthlyCredits).toBe(1000);
+      expect(proPlus.monthlyCredits).toBe(10000);
       expect(proPlus.limits.forensicMode).toBe(true);
     });
 
-    it('Business plan matches $79/mo ($790/yr) with 3,000 monthly credits & 5 team seats', () => {
+    it('Business plan matches $79/mo ($790/yr) with 30,000 monthly credits & 5 team seats', () => {
       const biz = PLAN_TIERS.business;
       expect(biz.monthlyPrice).toBe(79);
       expect(biz.annualPrice).toBe(790);
       expect(biz.annualMonthlyEquivalent).toBeCloseTo(65.83, 1);
-      expect(biz.monthlyCredits).toBe(3000);
+      expect(biz.monthlyCredits).toBe(30000);
       expect(biz.limits.teamSeats).toBe(5);
       expect(biz.limits.apiAccess).toBe(true);
     });

@@ -3,10 +3,10 @@ import { PLAN_TIERS, RATE_TABLE, calculateOperationCreditCost } from '@/lib/enti
 
 describe('Team Member Credit Allocation and Subscription Refill Specifications', () => {
   describe('Plan Tier Credit Capacities & Team Seats', () => {
-    it('defines Business plan with 3,000 monthly credits and team seats', () => {
+    it('defines Business plan with 30,000 monthly credits and team seats', () => {
       const businessPlan = PLAN_TIERS.business;
       expect(businessPlan).toBeDefined();
-      expect(businessPlan.monthlyCredits).toBe(3000);
+      expect(businessPlan.monthlyCredits).toBe(30000);
       expect(businessPlan.monthlyPrice).toBe(79);
       expect(businessPlan.features).toEqual(expect.arrayContaining([
         expect.stringMatching(/team|seats/i)
@@ -45,17 +45,17 @@ describe('Team Member Credit Allocation and Subscription Refill Specifications',
     it('calculates correct monthly refill grants by plan ID', () => {
       const getGrantForPlan = (planId: string): number => {
         switch (planId) {
-          case 'pro': return 300;
-          case 'pro_plus': return 1000;
-          case 'business': return 3000;
+          case 'pro': return 3000;
+          case 'pro_plus': return 10000;
+          case 'business': return 30000;
           case 'enterprise': return 10000;
           default: return 300;
         }
       };
 
-      expect(getGrantForPlan('pro')).toBe(300);
-      expect(getGrantForPlan('pro_plus')).toBe(1000);
-      expect(getGrantForPlan('business')).toBe(3000);
+      expect(getGrantForPlan('pro')).toBe(3000);
+      expect(getGrantForPlan('pro_plus')).toBe(10000);
+      expect(getGrantForPlan('business')).toBe(30000);
       expect(getGrantForPlan('enterprise')).toBe(10000);
     });
 
