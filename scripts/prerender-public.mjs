@@ -96,6 +96,9 @@ try {
         navigationStatus = navigation?.status() ?? null;
         if (!navigation?.ok()) throw new Error('Local preview navigation failed: HTTP ' + navigationStatus);
         await page.waitForSelector('h1', {state:'attached', timeout:45000});
+        if (pathname === '/') {
+          await page.getByRole('heading', {name: 'How Our AI Detector Works', exact: true}).waitFor({state:'attached', timeout:15000});
+        }
         if (dedicatedDescriptions[pathname]) {
           await page.waitForFunction(expected => [...document.querySelectorAll('meta[name="description"]')].some(el => el.getAttribute('content') === expected), dedicatedDescriptions[pathname], {timeout:15000});
         }
@@ -129,6 +132,9 @@ try {
     // Strict content checks below remain authoritative.
     if (new URL(page.url()).pathname !== pathname) throw new Error(`Redirected public page: ${pathname}`);
     const html = await page.evaluate(({pathname, expectedDescription}) => {
+      if (pathname === '/' && document.querySelector('[data-home-section-failed]')) {
+        throw new Error('Cannot publish a homepage with a failed section');
+      }
       const h1 = document.querySelector('h1')?.textContent?.trim();
       const rootText = document.querySelector('#root')?.textContent?.trim() || '';
       const loginFormIsPresent = pathname === '/login'
@@ -255,6 +261,42 @@ try {
   }
   // Vercel serves the physical root index before rewrites.
   await writeFile(path.join(dist, 'index.html'), await readFile(path.join(dist, 'prerender/home/index.html')));
+  // Exercise the actual saved HTML in a fresh browser context. Block one
+  // optional import, never submit content or contact external services.
+  const testContext = await browser.newContext({ serviceWorkers: 'block' });
+  try {
+    const testPage = await testContext.newPage();
+    let blocked = false;
+    await testPage.route('**/*', route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== origin || route.request().method() !== 'GET') return route.abort();
+      if (/\/HowItWorksSection-[^/]+\.js$/.test(url.pathname)) {
+        blocked = true;
+        return route.abort('failed');
+      }
+      return route.continue();
+    });
+    await testPage.goto(origin + '/', { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await testPage.waitForSelector('#root [data-home-section-failed]', { state: 'attached', timeout: 15000 });
+    if (!blocked) throw new Error('Did not intercept HowItWorksSection');
+    await testPage.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))));
+    await testPage.evaluate(() => {
+      const root = document.querySelector('#root');
+      const descriptions = document.querySelectorAll('meta[name="description"]');
+      const canonicals = document.querySelectorAll('link[rel="canonical"]');
+      if (document.querySelectorAll('#root').length !== 1 ||
+          !root?.querySelector('h1')?.textContent?.trim() ||
+          !root.textContent.includes('What is an AI detector?') ||
+          root.querySelectorAll('[data-home-section-failed]').length !== 1 ||
+          descriptions.length !== 1 || !descriptions[0].content.trim() ||
+          canonicals.length !== 1 || canonicals[0].href !== 'https://aidetector.cx/') {
+        throw new Error('Homepage content or metadata lost after a failed section import');
+      }
+    });
+    console.log('Verified homepage H1, FAQ, description and canonical with HowItWorksSection blocked.');
+  } finally {
+    await testContext.close();
+  }
 } finally {
   await browser?.close();
   await previewServer?.close();
