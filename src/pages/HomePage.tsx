@@ -1,6 +1,7 @@
 import TestimonialsAndEntitySection from '@/components/trust/TestimonialsAndEntitySection';
 import { applicationEntity, organizationEntity } from '@/lib/trustEvidence';
-import { lazy, Suspense, type ReactNode } from 'react';
+import RouteErrorBoundary from '@/components/RouteErrorBoundary';
+import { Component, lazy, Suspense, type ReactNode } from 'react';
 import MainLayout from '@/components/layouts/MainLayout';
 import HeroSection from '@/components/home/HeroSection';
 import HomeSEOAssistantCTA from '@/components/home/HomeSEOAssistantCTA';
@@ -25,9 +26,20 @@ const SEOAuthoritySection = lazy(() => import('@/components/home/SEOAuthoritySec
 const NewsletterComponent = lazy(() => import('@/components/home/NewsletterComponent').then((m) => ({ default: m.NewsletterComponent })));
 const CTASection = lazy(() => import('@/components/home/CTASection'));
 
-const LazySection = ({ children }: { children: ReactNode }) => (
-  <Suspense fallback={<div className="h-16" />}>{children}</Suspense>
-);
+// Suspense handles pending imports. A rejected import must stay local to
+// its own section so the hero, FAQ and Helmet tags remain mounted.
+class LazySection extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (this.state.failed) return <span hidden data-home-section-failed="" />;
+    return <Suspense fallback={<div className="h-16" />}>{this.props.children}</Suspense>;
+  }
+}
 
 const SCHEMAS = [
   {
@@ -115,7 +127,7 @@ export default function HomePage() {
   const { user } = useAuth();
 
   return (
-    <MainLayout>
+    <>
       <PageMeta
         title="AI Detector: Free AI Checker For ChatGPT, Gemini & GPT-6.3"
         description="AI detector & Free AI checker for ChatGPT (GPT-6.3), Gemini and Claude. Get dual detection modes, 19+ languages and explainable sentence-level results."
@@ -125,49 +137,53 @@ export default function HomePage() {
         ogTitle="AI Detector: Free AI Checker For ChatGPT, Gemini & GPT-6.3"
         schemas={SCHEMAS}
       />
-      <div className="flex flex-col w-full">
-        {user && <PersonalizedHome />}
-        {/* 1. First Section: Working Detector + Preserved Hero Introduction & Badges */}
-        <HeroSection />
-        <section className="mx-auto w-full max-w-6xl px-4 py-6 md:px-6">
-          <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
-            <div><h2 className="text-lg font-bold">AI Detector for Chrome</h2><p className="text-sm text-muted-foreground">Detect AI-generated text and humanize content directly in your browser.</p></div>
-            <a href="https://chrome.google.com/webstore/detail/bipkiipijfoiigmlbcgkcaoimeffhala" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90"><img src="/brand/chrome-logo.svg" alt="" width="24" height="24" className="rounded" />Add to Chrome — Free</a>
+      <RouteErrorBoundary>
+        <MainLayout>
+          <div className="flex flex-col w-full">
+            {user && <PersonalizedHome />}
+            {/* 1. First Section: Working Detector + Preserved Hero Introduction & Badges */}
+            <HeroSection />
+            <section className="mx-auto w-full max-w-6xl px-4 py-6 md:px-6">
+              <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+                <div><h2 className="text-lg font-bold">AI Detector for Chrome</h2><p className="text-sm text-muted-foreground">Detect AI-generated text and humanize content directly in your browser.</p></div>
+                <a href="https://chrome.google.com/webstore/detail/bipkiipijfoiigmlbcgkcaoimeffhala" target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90"><img src="/brand/chrome-logo.svg" alt="" width="24" height="24" className="rounded" />Add to Chrome — Free</a>
+              </div>
+            </section>
+
+            {/* Contextual CTA for SEO Assistant / AI Checker for Bloggers */}
+            <HomeSEOAssistantCTA />
+
+            {/* 2. How Detection Works & Interpreting Existing Modes */}
+            <LazySection><TwoPerspectivesSection /></LazySection>
+            <LazySection><MultilingualSection /></LazySection>
+            <LazySection><HowItWorksSection /></LazySection>
+
+            {/* 3. Product Demonstration Video (Placed after How It Works) */}
+            <LazySection><PromoVideoSection /></LazySection>
+
+            <LazySection><SentenceLevelSection /></LazySection>
+            <LazySection><ChatGPTSection /></LazySection>
+
+            {/* 3. Relevant Active Tools Suite & Use Cases */}
+            <LazySection><ProductSuiteSection /></LazySection>
+            <LazySection><AudienceIntentSection /></LazySection>
+
+            {/* 4. Verification and Authorship Features */}
+            <LazySection><ResponsibleVerificationSection /></LazySection>
+
+            {/* 5. Enterprise API and Supported Integrations */}
+            <LazySection><SEOAuthoritySection /></LazySection>
+
+            {/* 6. Evidence-backed Accuracy, Limitations, FAQs, and Newsletter */}
+            <LazySection><AccuracySection /></LazySection>
+            <LazySection><CapabilitiesSection /></LazySection>
+            <FAQSection />
+            <LazySection><NewsletterComponent /></LazySection>
+            <LazySection><CTASection /></LazySection>
+            <TestimonialsAndEntitySection />
           </div>
-        </section>
-
-        {/* Contextual CTA for SEO Assistant / AI Checker for Bloggers */}
-        <HomeSEOAssistantCTA />
-
-        {/* 2. How Detection Works & Interpreting Existing Modes */}
-        <LazySection><TwoPerspectivesSection /></LazySection>
-        <LazySection><MultilingualSection /></LazySection>
-        <LazySection><HowItWorksSection /></LazySection>
-
-        {/* 3. Product Demonstration Video (Placed after How It Works) */}
-        <LazySection><PromoVideoSection /></LazySection>
-
-        <LazySection><SentenceLevelSection /></LazySection>
-        <LazySection><ChatGPTSection /></LazySection>
-
-        {/* 3. Relevant Active Tools Suite & Use Cases */}
-        <LazySection><ProductSuiteSection /></LazySection>
-        <LazySection><AudienceIntentSection /></LazySection>
-
-        {/* 4. Verification and Authorship Features */}
-        <LazySection><ResponsibleVerificationSection /></LazySection>
-
-        {/* 5. Enterprise API and Supported Integrations */}
-        <LazySection><SEOAuthoritySection /></LazySection>
-
-        {/* 6. Evidence-backed Accuracy, Limitations, FAQs, and Newsletter */}
-        <LazySection><AccuracySection /></LazySection>
-        <LazySection><CapabilitiesSection /></LazySection>
-        <FAQSection />
-        <LazySection><NewsletterComponent /></LazySection>
-        <LazySection><CTASection /></LazySection>
-        <TestimonialsAndEntitySection />
-      </div>
-    </MainLayout>
+        </MainLayout>
+      </RouteErrorBoundary>
+    </>
   );
 }
