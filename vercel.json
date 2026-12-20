@@ -257,6 +257,10 @@
       "destination": "/app-shell.html"
     },
     {
+      "source": "/igbo-ai-detector",
+      "destination": "/prerender/igbo-ai-detector/index.html"
+    },
+    {
       "source": "/african-language-ai-detector",
       "destination": "/prerender/african-language-ai-detector/index.html"
     },

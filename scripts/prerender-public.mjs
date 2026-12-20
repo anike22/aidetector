@@ -175,7 +175,7 @@ try {
       // Social crawlers read the saved HTML, not React's later client-side head updates.
       // Explicitly serialize route-specific Open Graph and Twitter metadata into each prerender.
       const canonicalUrl = 'https://aidetector.cx' + pathname;
-      const africa = pathname === '/african-language-ai-detector';
+      const africa = ['/african-language-ai-detector', '/igbo-ai-detector'].includes(pathname);
       if (africa) {
         // A build visitor's usage is never the next reader's entitlement.
         // Strip only the two live status panels from the static detector shell.
@@ -197,8 +197,13 @@ try {
           if (schema['@type'] === 'WebApplication' && schema.url === 'https://aidetector.cx/') tag.remove();
         });
       }
+      if (pathname === '/igbo-ai-detector') {
+        const fallback = document.createElement('noscript');
+        fallback.innerHTML = '<style>.ig-example[hidden]{display:block!important}.ig-tabs,.ig-copy{display:none}</style>';
+        document.head.append(fallback);
+      }
       const existingOgImage = document.querySelector('meta[property="og:image"]')?.getAttribute('content')?.trim();
-      const ogImage = africa ? 'https://aidetector.cx/images/african-language-ai-detector.webp'
+      const ogImage = africa ? 'https://aidetector.cx/images' + pathname + '.webp'
         : pathname === '/ai-checker-for-bloggers'
         ? 'https://aidetector.cx/AI%20Checker%20For%20Bloggers.jpg'
         : pathname === '/'
@@ -236,6 +241,10 @@ try {
     const directory = path.join(dist, 'prerender', pathname === '/' ? 'home' : pathname.slice(1));
     await mkdir(directory, {recursive:true});
     await writeFile(path.join(directory, 'index.html'), html);
+    if (pathname === '/igbo-ai-detector' && process.env.VERCEL_ENV === 'preview') {
+      const { reviewIgbo } = await import('./review-igbo-preview.mjs');
+      await reviewIgbo(page, dist, browserErrors);
+    }
     if (pathname === '/african-language-ai-detector' && process.env.VERCEL_ENV === 'preview') {
       const { reviewAfricaPreview } = await import('./review-africa-preview.mjs');
       await reviewAfricaPreview(page, dist, browserErrors);

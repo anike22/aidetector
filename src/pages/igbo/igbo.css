@@ -1,0 +1,32 @@
+.ig-page .al-hero{padding:clamp(15px,2vw,26px);background:linear-gradient(115deg,#eff1ff,#def7f0)}
+.ig-page .al-hero h1{font-size:clamp(32px,4vw,48px)}
+.ig-page .al-hero p{max-width:72ch;font-size:16px}
+.ig-page .al-hero [lang=ig]{margin-top:5px}
+.ig-page .al-hero svg{max-width:245px;width:24%}
+.ig-page .al-crumb{font-size:13px;padding:12px 0}
+.ig-page .al-links{justify-content:center;border-block:1px solid #cdd4e4;padding:8px 0}
+.ig-page .al-guide{margin:22px auto}
+.ig-page .al-guide h2,.ig-page .al-guide h3{line-height:1.35}
+.ig-page [lang=ig]{line-height:1.85;letter-spacing:normal}
+.ig-flow,.ig-letters,.ig-tone,.ig-compare,.ig-map{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));margin:20px 0}
+.ig-flow li,.ig-letters>div,.ig-compare>div,.ig-tone>div{border:1px solid #d8dfec;border-radius:16px;padding:14px;line-height:1.55;font-size:16px}
+.ig-flow li{margin:0;background:#f4f6ff}
+.ig-flow svg{margin-bottom:10px}
+.ig-letters b,.ig-tone strong{display:block;font-size:30px;color:#263173}
+.ig-letters p{margin:6px 0}
+.ig-letters code{display:block;font-size:13px;margin-bottom:10px}
+.ig-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.ig-page .al-guide button{border:1px solid #7c8da9;border-radius:10px;padding:8px 12px;background:#fff;color:#19235b;font-size:15px;min-height:44px;font-weight:600}
+.ig-page .al-guide button:is([aria-selected=true],[aria-pressed=true],:hover){color:#fff;background:#343a98}
+.ig-copy small:empty{display:none}
+.ig-example,.ig-native,.ig-highlight{background:#eff9f7;border-radius:16px;padding:clamp(14px,3vw,24px);margin:22px 0}
+.ig-example h3,.ig-native h2,.ig-highlight h3,.ig-compare h3{margin-top:0}
+.ig-example p[lang=ig]{color:#07564c;font-size:21px;font-weight:600}
+.ig-map{grid-template-columns:1.4fr 1fr;align-items:center}
+.ig-map svg{width:100%;height:auto}
+.ig-map g{cursor:pointer}
+.ig-map g:is(:hover,:focus-visible) path{stroke:#152043;stroke-width:3}
+.ig-native{font-size:18px}
+.ig-page .al-action+p{margin:16px 0 0}
+@media(max-width:680px){.ig-map,.ig-compare{grid-template-columns:1fr}.ig-page .al-hero svg{display:none}.ig-letters,.ig-tone,.ig-flow{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.ig-flow li,.ig-letters>div,.ig-tone>div{padding:9px;font-size:15px}.ig-page .al-guide button{font-size:14px;padding:7px 9px}.ig-page .al-hero p{font-size:15px}.ig-page .al-hero a{margin:0 10px 0 0}.ig-page .al-crumb{font-size:12px}}
+@media print{.ig-example[hidden]{display:block}.ig-tabs,.ig-copy{display:none}}
