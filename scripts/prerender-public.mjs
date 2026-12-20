@@ -175,7 +175,7 @@ try {
       // Social crawlers read the saved HTML, not React's later client-side head updates.
       // Explicitly serialize route-specific Open Graph and Twitter metadata into each prerender.
       const canonicalUrl = 'https://aidetector.cx' + pathname;
-      const africa = ['/african-language-ai-detector', '/igbo-ai-detector'].includes(pathname);
+      const africa = ['/african-language-ai-detector', '/igbo-ai-detector', '/yoruba-ai-detector'].includes(pathname);
       if (africa) {
         // A build visitor's usage is never the next reader's entitlement.
         // Strip only the two live status panels from the static detector shell.
@@ -200,6 +200,11 @@ try {
       if (pathname === '/igbo-ai-detector') {
         const fallback = document.createElement('noscript');
         fallback.innerHTML = '<style>.ig-example[hidden]{display:block!important}.ig-tabs,.ig-copy{display:none}</style>';
+        document.head.append(fallback);
+      }
+      if (pathname === '/yoruba-ai-detector') {
+        const fallback = document.createElement('noscript');
+        fallback.innerHTML = '<style>.yo-example[hidden]{display:block!important}.yo-controls,.yo-copy{display:none}</style>';
         document.head.append(fallback);
       }
       const existingOgImage = document.querySelector('meta[property="og:image"]')?.getAttribute('content')?.trim();
@@ -241,6 +246,10 @@ try {
     const directory = path.join(dist, 'prerender', pathname === '/' ? 'home' : pathname.slice(1));
     await mkdir(directory, {recursive:true});
     await writeFile(path.join(directory, 'index.html'), html);
+    if (pathname === '/yoruba-ai-detector' && process.env.VERCEL_ENV === 'preview') {
+      const { reviewYoruba } = await import('./review-yoruba-preview.mjs');
+      await reviewYoruba(page, dist, browserErrors);
+    }
     if (pathname === '/igbo-ai-detector' && process.env.VERCEL_ENV === 'preview') {
       const { reviewIgbo } = await import('./review-igbo-preview.mjs');
       await reviewIgbo(page, dist, browserErrors);

@@ -88,6 +88,6 @@ export default function Reading(){
  <ul className="al-refs">{sources.map(([by,title,url,note])=><li key={url}>{by}. <a href={url}>{title}</a>. {note}</li>)}</ul>
  <h2>Related tools</h2>
  <p>For other editing tasks, explore the <a href="/grammar-checker">grammar checker</a>, <a href="/ai-summarizer">AI summarizer</a> and <a href="/citation-verifier">citation verification</a>. Check each tool’s language coverage separately. Read the <a href="/research">research library</a>, <a href="/privacy">privacy policy</a> and <a href="/terms">terms of service</a> before sharing sensitive material.</p>
- <div className="al-box"><h3>Ready to Check Your Igbo Writing?</h3><a className="al-action" href="#check">Check Igbo Text for AI ↑</a><p><a href="/african-language-ai-detector">Explore African Language AI Detectors</a></p></div>
+ <div className="al-box"><h3>Ready to Check Your Igbo Writing?</h3><a className="al-action" href="#check">Check Igbo Text for AI ↑</a><p><a href="/african-language-ai-detector">Explore African Language AI Detectors</a> · <a href="/yoruba-ai-detector">Yoruba AI Detector</a></p></div>
  </article>
 }

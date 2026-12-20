@@ -257,6 +257,10 @@
       "destination": "/app-shell.html"
     },
     {
+      "source": "/yoruba-ai-detector",
+      "destination": "/prerender/yoruba-ai-detector/index.html"
+    },
+    {
       "source": "/igbo-ai-detector",
       "destination": "/prerender/igbo-ai-detector/index.html"
     },
