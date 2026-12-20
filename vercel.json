@@ -257,6 +257,10 @@
       "destination": "/app-shell.html"
     },
     {
+      "source": "/african-language-ai-detector",
+      "destination": "/prerender/african-language-ai-detector/index.html"
+    },
+    {
       "source": "/ai-checker-for-bloggers",
       "destination": "/prerender/ai-checker-for-bloggers/index.html"
     },

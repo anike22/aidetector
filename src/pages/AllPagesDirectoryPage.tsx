@@ -41,6 +41,13 @@ const PAGE_SECTIONS: { id: string; name: string; icon: any; description: string;
         isKeyAction: true,
       },
       {
+        title: 'African Language AI Detector',
+        url: '/african-language-ai-detector',
+        description: 'Check original writing and explore language support, scripts and multilingual review.',
+        category: 'Writing Tools',
+        access: 'Public',
+      },
+      {
         title: 'Word Counter & AI Detector',
         url: '/word-counter',
         description: 'Instant client-side word, character, sentence, and paragraph counter with integrated AI pattern analysis.',

@@ -1,0 +1,42 @@
+import { useState } from 'react';
+import { languages } from './languages';
+import paths from './regions.json';
+
+const areas = Object.entries(paths);
+const fold = (s:string) => s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
+export function Atlas({active='',choose}:{active?:string;choose?:(region:string)=>void}) {
+  return <svg viewBox="0 0 555 530" aria-hidden={!choose} aria-label={choose ? 'Filter the directory by region' : undefined} role={choose?'group':undefined}>
+    {areas.map(([area,d],i)=><path key={area} d={d} stroke="white" strokeWidth="2"
+      fill={['#5c62d6','#008473','#353f9b','#119b92','#28326a'][i]}
+      opacity={!active||active===area?1:0.32}
+      {...(choose ? {role:'button',tabIndex:0,'aria-label':area+' Africa','aria-pressed':area===active,
+        onClick:()=>choose(area),onKeyDown:(e:React.KeyboardEvent)=>{if(['Enter',' '].includes(e.key)){e.preventDefault();choose(area)}}} : {})}/>)}
+  </svg>
+}
+export default function Explorer(){
+  const [query,search]=useState('');
+  const [region,setRegion]=useState('');
+  const [reverse,sort]=useState(false);
+  const choose=(name:string)=>setRegion(name===region?'':name);
+  const items=languages.filter(l=>(!region||l.regions.split(' ').includes(region))&&fold([l.name,l.native,l.code].join(' ')).includes(fold(query)));
+  if(reverse) items.reverse();
+  return <section id="languages" className="al-block">
+    <div className="al-label">Language explorer</div><h2>Find a language or writing system</h2>
+    <p>Search in English or by a local name. Selecting a region only filters these cards. It leaves your text and the detector settings alone.</p>
+    <div className="al-key"><p><b>Language-specific calibration</b> The detector has settings for this language. Coverage can still vary by script and dialect.</p>
+    <p><b>Identification only</b> The system has rules to recognise the language and uses general settings for scoring.</p>
+    <p><b>Guide only</b> You can read about the language here. Accepting pasted text gives no assurance of specific support.</p></div>
+    <div className="al-explore">
+    <aside><h3>Explore by region</h3><Atlas active={region} choose={choose}/>
+    <div className="al-chips">{areas.map(([name])=><button type="button" key={name} aria-pressed={region===name} onClick={()=>choose(name)}>{name} Africa</button>)}</div>
+    <small>Geographic guide based on QGIS country outlines and <a href="https://unstats.un.org/unsd/methodology/m49/">UN regions</a>. Language communities cross boundaries. Cards may appear in more than one region.</small></aside>
+    <div><div className="al-filters"><label>Language name or code<input type="search" value={query} placeholder="Try Yorùbá or ig" onChange={e=>search(e.target.value)}/></label>
+    <button type="button" onClick={()=>sort(!reverse)} aria-label="Reverse alphabetical order">{reverse?'Z → A':'A → Z'}</button>
+    <button type="button" onClick={()=>{search('');setRegion('');sort(false)}}>Reset</button></div>
+    <p role="status">{items.length ? items.length+' of '+languages.length+' languages'+(region?' · '+region+' Africa':'') : 'No matches. Clear the region or try another spelling.'}</p>
+    <div className="al-cards">{items.map(l=><article key={l.code}><span className={'al-status '+(l.status==='Guide only'?'al-muted':'')}>{l.status}</span>
+    <h3>{l.name} <small>· {l.code}</small></h3><bdi lang={l.code}>{l.native}</bdi>
+    <small>{l.regions.split(' ').map(x=>x+' Africa').join(', ')} · {l.script}</small>
+    <p>{l.note}</p></article>)}</div></div></div>
+  </section>
+}

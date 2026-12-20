@@ -175,8 +175,31 @@ try {
       // Social crawlers read the saved HTML, not React's later client-side head updates.
       // Explicitly serialize route-specific Open Graph and Twitter metadata into each prerender.
       const canonicalUrl = 'https://aidetector.cx' + pathname;
+      const africa = pathname === '/african-language-ai-detector';
+      if (africa) {
+        // A build visitor's usage is never the next reader's entitlement.
+        // Strip only the two live status panels from the static detector shell.
+        const form = document.querySelector('#check textarea')?.closest('.grid[class~="lg:grid-cols-12"]');
+        const usage = form?.previousElementSibling;
+        if (!usage?.classList.contains('md:grid-cols-3')) throw new Error('Review African page snapshot boundaries');
+        usage.previousElementSibling?.querySelector(':scope > .shrink-0')?.remove();
+        usage.remove();
+        // Vite injects a loopback URL when loading the lazy route stylesheet.
+        for (const link of document.querySelectorAll('link[rel="stylesheet"][href]')) {
+          const href = new URL(link.href);
+          if (href.origin === location.origin && href.pathname.startsWith('/assets/')) {
+            link.setAttribute('href', href.pathname + href.search);
+          }
+        }
+        // Keep this page's graph in place of the static homepage application markup.
+        document.querySelectorAll('script[type="application/ld+json"]').forEach(tag => {
+          const schema = JSON.parse(tag.textContent);
+          if (schema['@type'] === 'WebApplication' && schema.url === 'https://aidetector.cx/') tag.remove();
+        });
+      }
       const existingOgImage = document.querySelector('meta[property="og:image"]')?.getAttribute('content')?.trim();
-      const ogImage = pathname === '/ai-checker-for-bloggers'
+      const ogImage = africa ? 'https://aidetector.cx/images/african-language-ai-detector.webp'
+        : pathname === '/ai-checker-for-bloggers'
         ? 'https://aidetector.cx/AI%20Checker%20For%20Bloggers.jpg'
         : pathname === '/'
           ? (existingOgImage || 'https://aidetector.cx/brand/aidetector-home-og.webp')
@@ -193,7 +216,9 @@ try {
       setMeta('twitter:title', title);
       setMeta('twitter:description', description);
       setMeta('twitter:image', ogImage);
-      setMeta('robots', 'index, follow, max-image-preview:large');
+      setMeta('robots', africa
+        ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+        : 'index, follow, max-image-preview:large');
       document.querySelectorAll('link[rel="canonical"]').forEach(el => el.remove());
       const canonical = document.createElement('link');
       canonical.rel = 'canonical';
@@ -211,6 +236,10 @@ try {
     const directory = path.join(dist, 'prerender', pathname === '/' ? 'home' : pathname.slice(1));
     await mkdir(directory, {recursive:true});
     await writeFile(path.join(directory, 'index.html'), html);
+    if (pathname === '/african-language-ai-detector' && process.env.VERCEL_ENV === 'preview') {
+      const { reviewAfricaPreview } = await import('./review-africa-preview.mjs');
+      await reviewAfricaPreview(page, dist, browserErrors);
+    }
     await context.close();
     console.log(`Prerendered ${pathname}`);
   }
