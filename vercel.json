@@ -257,6 +257,10 @@
       "destination": "/app-shell.html"
     },
     {
+      "source": "/afrikaans-ai-detector",
+      "destination": "/prerender/afrikaans-ai-detector/index.html"
+    },
+    {
       "source": "/zulu-ai-detector",
       "destination": "/prerender/zulu-ai-detector/index.html"
     },
