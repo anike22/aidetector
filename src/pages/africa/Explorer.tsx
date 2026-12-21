@@ -35,7 +35,7 @@ export default function Explorer(){
     <button type="button" onClick={()=>{search('');setRegion('');sort(false)}}>Reset</button></div>
     <p role="status">{items.length ? items.length+' of '+languages.length+' languages'+(region?' · '+region+' Africa':'') : 'No matches. Clear the region or try another spelling.'}</p>
     <div className="al-cards">{items.map(l=><article key={l.code}><span className={'al-status '+(l.status==='Guide only'?'al-muted':'')}>{l.status}</span>
-    <h3>{l.code==='ig' ? 'Igbo AI Detector' : l.code==='yo' ? 'Yoruba AI Detector' : l.code==='ha' ? 'Hausa AI Detector' : l.name} <small>· {l.code}</small></h3><bdi lang={l.code}>{l.native}</bdi>
+    <h3>{l.code==='ig' ? 'Igbo AI Detector' : l.code==='yo' ? 'Yoruba AI Detector' : l.code==='ha' ? 'Hausa AI Detector' : l.code==='pcm' ? 'Nigerian Pidgin AI Detector' : l.name} <small>· {l.code}</small></h3><bdi lang={l.code}>{l.native}</bdi>
     <small>{l.regions.split(' ').map(x=>x+' Africa').join(', ')} · {l.script}</small>
      {l.code==='ig' ? <>
       <p>Explore AI detection for Igbo essays, articles and other written content, including the challenges of dialects, diacritics and mixed-language writing.</p>
@@ -46,6 +46,9 @@ export default function Explorer(){
     </> : l.code==='ha' ? <>
       <p>Explore AI detection for Hausa essays, articles and assignments, including the challenges of special characters, dialects, mixed-language writing and different writing systems.</p>
       <a href="/hausa-ai-detector">Open Hausa AI Detector</a>
+    </> : l.code==='pcm' ? <>
+      <p>Explore AI detection for Nigerian Pidgin writing, social media posts, articles and conversations, including informal spelling, local expressions and mixed-language content.</p>
+      <a href="/pidgin-ai-detector">Open Pidgin AI Detector</a>
     </> : <p>{l.note}</p>}</article>)}</div></div></div>
   </section>
 }

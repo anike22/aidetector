@@ -111,7 +111,7 @@ export default function Guide(){
  <ul className="al-refs">{references.map(([by,link,title,note])=><li key={link}>{by}. <a href={link}>{title}</a>. {note}</li>)}</ul>
  <a href="/research">AI detection research</a></section>
  <h2>Related African languages</h2>
- <p><a href="/african-language-ai-detector">Explore African Language AI Detectors</a>. Compare the dotted letters in the <a href="/igbo-ai-detector">Igbo AI detector</a> guide and pitch distinctions in the <a href="/yoruba-ai-detector">Yoruba AI detector</a> guide.</p>
+ <p><a href="/african-language-ai-detector">Explore African Language AI Detectors</a>. Compare the dotted letters in the <a href="/igbo-ai-detector">Igbo AI detector</a> guide and pitch distinctions in the <a href="/yoruba-ai-detector">Yoruba AI detector</a> guide. See the <a href="/pidgin-ai-detector">Nigerian Pidgin AI detector</a> for conversational writing.</p>
  <div className="al-box"><h3>Ready to Check Your Hausa Writing?</h3><a className="al-action" href="#check">Try the Free Hausa AI Detector</a><small>Current account limits apply. Review the <a href="/terms">terms of use</a>.</small></div>
  </article>
 }
