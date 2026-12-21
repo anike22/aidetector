@@ -10,12 +10,12 @@ function Copy({value}:{value:string}){
  }}>Copy</button><small role="status">{msg}</small></span>
 }
 const categories=[...new Set(words.map(w=>w[4]))].sort();
-const alphabet=[...new Set(words.map(w=>w[0][0]))];
+const alphabet=[...new Set(words.map(w=>w[0][0].toUpperCase()))].sort();
 export function Dictionary(){
  const [query,search]=useState('');
  const [category,filter]=useState('');
  const [letter,pick]=useState('');
- const results=words.filter(([term,meaning,,,group,plural])=>(!category||group===category)&&term.startsWith(letter)&&(term+' '+meaning+' '+(plural||'')).toLowerCase().includes(query.trim().toLowerCase()));
+ const results=words.filter(([term,meaning,,,group,plural])=>(!category||group===category)&&term.toUpperCase().startsWith(letter)&&(term+' '+meaning+' '+(plural||'')).toLowerCase().includes(query.trim().toLowerCase()));
  return <section id="dictionary"><div className="al-label">Isichazi-magama · Word finder</div><h2>isiXhosa dictionary</h2>
  <p>Search in either language. Try “teacher” or “utitshala”. Some entries include class numbers, plural forms or click families. English examples give one possible reading.</p>
  <div className="pcm-controls pcm-search">

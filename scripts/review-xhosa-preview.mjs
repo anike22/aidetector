@@ -96,6 +96,7 @@ export async function reviewXhosa(page, dist, browserErrors) {
     await tick();result.category=count();
     all('.pcm-alpha button').find(b=>b.textContent==='I').click();
     await tick();result.letter=all('.pcm-list strong').map(el=>el.textContent);
+    if(!result.letter.length || result.letter.some(t=>!t.toUpperCase().startsWith('I')))throw Error('Dictionary initial filter mismatch');
     root.querySelector('.pcm-search button').click();
     await tick();result.reset=count();
     let regions=0;
