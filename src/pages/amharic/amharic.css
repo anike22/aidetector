@@ -1,0 +1,32 @@
+@font-face{font-family:AmFidel;src:url('/fonts/amharic.woff2') format('woff2');unicode-range:U+1200-139F,U+2D80-2DDF,U+AB00-AB2F;font-display:swap}
+.am-page :is(.al-guide,.al-hero,.al-links,.al-guide *,.al-hero *,#check textarea,#check [contenteditable]){font-family:AmFidel,Inter,"Noto Sans Ethiopic",Nyala,system-ui,sans-serif}
+.am-page :is([lang="am"],[lang="am"] p,[lang="am"] h3,[lang="am"] h2,#check textarea,.pcm-controls button,.pcm-list strong){line-height:1.85;letter-spacing:normal;overflow-wrap:anywhere;font-kerning:normal}
+.am-page .al-hero{background:linear-gradient(120deg,#eef3ff,#fff3d7)}
+.am-page .al-hero p{margin:6px 0}
+.am-page .al-guide :is(button,input,select,a,summary):focus-visible{outline:3px solid #25499a;outline-offset:2px}
+.am-page .pcm-map svg{max-height:340px}
+.am-page .pcm-map [role=status]{min-height:6em}
+.am-page .pcm-list>div>small{display:block}
+.am-page .pcm-controls [role=tab][lang=am]{font-size:19px;padding:5px 12px}
+.am-page .pcm-list strong{font-size:21px}
+.am-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:18px 0}
+.am-pair>div{border-radius:16px;padding:18px;border:1px solid #cbd9e7;background:#f6fafc}
+.am-read{display:flex;align-items:center;flex-wrap:wrap;gap:12px;background:#182956;border-radius:16px;color:white;padding:12px 18px;margin-bottom:12px}
+.am-read>div{flex:1 1 185px;font-size:16px}
+.am-read>b,.am-mark{display:inline-grid;place-items:center;color:#17234d;background:#ffdf90;font-size:34px;border-radius:12px;min-width:64px}
+.am-chart{overflow:auto;max-height:395px;scroll-padding-top:48px;border:1px solid #bdcddd;border-radius:12px}
+.am-chart>div{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:3px;text-align:center}
+.am-chart>div:first-child{background:#e7eff8;position:sticky;top:0;color:#192950;font-size:14px;z-index:1}
+.am-chart button{min-height:46px;border-radius:8px;background:#f3f7fa;font-size:22px;color:#152959}
+.am-chart .am-current button{background:#c8f4e8}
+.am-chart button:is([aria-pressed=true],:hover){color:white;background:#253387}
+.am-page .am-chart button:focus-visible{outline-offset:-3px;outline-color:#e98b00}
+@media(max-width:620px){
+.am-page .pcm-map svg{max-height:200px}
+.am-read{gap:8px;padding:10px}
+.am-read>div{font-size:14px;flex-basis:122px}
+.am-read>b,.am-mark{font-size:26px;min-width:42px}
+.am-chart>div:first-child{font-size:12px}
+.am-page .al-hero [lang=am]{font-size:15px}
+.am-page .pcm-trio>div{grid-template-columns:minmax(0,1fr) auto}
+}

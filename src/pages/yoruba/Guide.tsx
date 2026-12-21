@@ -160,7 +160,7 @@ export default function Guide(){
  <ul className="al-refs">{sources.map(([by,url,title,note])=><li key={url}>{by}. <a href={url}>{title}</a>. {note}</li>)}</ul>
  <a href="/research">AI detection research</a></section>
  <h2>Related African languages</h2>
- <p><a href="/african-language-ai-detector">Explore African Language AI Detectors</a> or compare how dotted vowels work in the <a href="/igbo-ai-detector">Igbo AI detector</a> guide. For hooked letters and writing direction, see the <a href="/hausa-ai-detector">Hausa AI detector</a>. Explore mixed-language messages in the <a href="/pidgin-ai-detector">Nigerian Pidgin AI detector</a> guide. · <a href="/swahili-ai-detector">Swahili AI Detector</a></p>
+ <p><a href="/african-language-ai-detector">Explore African Language AI Detectors</a> or compare how dotted vowels work in the <a href="/igbo-ai-detector">Igbo AI detector</a> guide. For hooked letters and writing direction, see the <a href="/hausa-ai-detector">Hausa AI detector</a>. Explore mixed-language messages in the <a href="/pidgin-ai-detector">Nigerian Pidgin AI detector</a> guide. · <a href="/swahili-ai-detector">Swahili AI Detector</a> · <a href="/amharic-ai-detector">Amharic AI Detector</a></p>
  <div className="al-box"><h3>Ready to Check Your Yoruba Writing?</h3>
  <a className="al-action" href="#check">Try the Free Yoruba AI Detector</a>
  <small>Access depends on your current allowance. See the <a href="/terms">terms of use</a>.</small></div>

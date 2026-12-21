@@ -257,6 +257,10 @@
       "destination": "/app-shell.html"
     },
     {
+      "source": "/amharic-ai-detector",
+      "destination": "/prerender/amharic-ai-detector/index.html"
+    },
+    {
       "source": "/swahili-ai-detector",
       "destination": "/prerender/swahili-ai-detector/index.html"
     },
