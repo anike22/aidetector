@@ -1,0 +1,19 @@
+.sw-page .al-hero{background:linear-gradient(112deg,#f6f5ff,#daf6f1)}
+.sw-page .pcm-map svg{max-height:360px}
+.sw-parts,.sw-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:8px;margin:18px 0}
+.sw-parts>div,.sw-pair>div{background:white;border-radius:12px;padding:12px;color:#13234c}
+.sw-parts>div{text-align:center;border-top:5px solid #0c7566;font-size:15px}
+.sw-parts b{display:block;font-size:26px}
+.sw-parts>div:nth-child(2){border-color:#5359aa}
+.sw-parts>div:nth-child(3){border-color:#ad6207}
+.sw-parts>div:nth-child(4){border-color:#17739a}
+.sw-parts>div:nth-child(5){border-color:#b44157}
+.sw-pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.sw-pair>div{border:1px solid #ccdae6}
+.sw-pair p{font-weight:650}
+.sw-page .pcm-map [role=status]{min-height:6em}
+.sw-page .pcm-list small{display:block}
+.sw-page .pcm-list .pcm-copy small:empty{display:none}
+.sw-page .pcm-list strong{overflow-wrap:anywhere}
+.sw-page .al-guide :is(button,summary,a,input,select):focus-visible{outline:3px solid #1548a4;outline-offset:2px}
+@media(max-width:620px){.sw-page .pcm-map svg{max-height:212px}.sw-parts>div{padding:6px}.sw-page .pcm-panel,.sw-page .pcm-map{padding:12px}}

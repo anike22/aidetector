@@ -257,6 +257,10 @@
       "destination": "/app-shell.html"
     },
     {
+      "source": "/swahili-ai-detector",
+      "destination": "/prerender/swahili-ai-detector/index.html"
+    },
+    {
       "source": "/pidgin-ai-detector",
       "destination": "/prerender/pidgin-ai-detector/index.html"
     },

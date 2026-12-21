@@ -112,7 +112,7 @@ export default function Guide(){
  <ul className="al-refs">{sources.map(([by,href,title,note])=><li key={href}>{by}. <a href={href}>{title}</a>. {note}</li>)}</ul>
  <a href="/research">AI detection research</a></section>
  <h2>Related language guides</h2>
- <p><a href="/african-language-ai-detector">Explore African Language AI Detectors</a>. For the languages used in our mixed examples, visit the <a href="/igbo-ai-detector">Igbo AI detector</a>, <a href="/yoruba-ai-detector">Yoruba AI detector</a> and <a href="/hausa-ai-detector">Hausa AI detector</a> guides.</p>
+ <p><a href="/african-language-ai-detector">Explore African Language AI Detectors</a>. For the languages used in our mixed examples, visit the <a href="/igbo-ai-detector">Igbo AI detector</a>, <a href="/yoruba-ai-detector">Yoruba AI detector</a> and <a href="/hausa-ai-detector">Hausa AI detector</a> guides. · <a href="/swahili-ai-detector">Swahili AI Detector</a></p>
  <div className="al-box"><h3>Ready to Check Your Nigerian Pidgin Writing?</h3><a className="al-action" href="#check">Try the Free Pidgin AI Detector</a><small>Current limits apply to the general checker. See the <a href="/terms">terms of use</a>.</small></div>
  </article>
 }

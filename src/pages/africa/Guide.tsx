@@ -39,7 +39,7 @@ export default function Guide(){
  <h3><a href="/hausa-ai-detector">Hausa AI detection</a></h3>
  <p>Hausa has a Latin writing tradition called Boko and an Arabic-script tradition called Ajami. The <a href="https://sites.bu.edu/nehajami/the-four-languages/hausa/">Boston University Ajami project</a> documents examples of both. A catalogue may contain a Latin transcription beside a handwritten original. Record which one you received. Transliteration involves choices about spelling and word boundaries, even when the message remains the same.</p>
  <h3>Swahili AI detection</h3>
- <p>A single Kiswahili verb can carry information about who acted, when and on whom. English may distribute that information across several words. Regional vocabulary and borrowed terms also differ between a classroom exercise and a market interview. Check a recurring verb in context before deciding whether it represents needless repetition.</p>
+ <p>A single Kiswahili verb can carry information about who acted, when and on whom. English may distribute that information across several words. Regional vocabulary and borrowed terms also differ between a classroom exercise and a market interview. Check a recurring verb in context before deciding whether it represents needless repetition. Explore the <a href="/swahili-ai-detector">Swahili AI detector</a>.</p>
  <h3>Nigerian Pidgin AI detection</h3>
  <p>A presenter may alternate between Nigerian Pidgin and English to address listeners directly, quote an official or deliver a punchline. A typist may choose one spelling for the same spoken expression throughout the transcript. That consistency tells you about the typist’s decisions. Keep the script and the broadcast transcript separate.</p>
  <h3>Amharic AI detection</h3>
