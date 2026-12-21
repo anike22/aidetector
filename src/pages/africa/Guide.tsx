@@ -36,7 +36,7 @@ export default function Guide(){
  <p>A Yoruba reader may supply missing tones from context in a chat. A teaching text can mark them much more consistently. Regional vocabulary also varies. A comparison between a chat message and a carefully edited lesson therefore mixes several differences at once. Use examples from a similar setting when asking how a writer usually expresses an idea.</p>
  <figure className="al-box"><div className="al-glyph"><span lang="yo">Yorùbá</span> → <span lang="yo">Yoruba</span> · <span lang="yo">ọ</span> → <span lang="yo">o</span></div>
  <figcaption>The first change removes tone marks. The second removes a dot that distinguishes a vowel. A search box can ignore marks for convenience while the source document retains them.</figcaption></figure>
- <h3>Hausa AI detection</h3>
+ <h3><a href="/hausa-ai-detector">Hausa AI detection</a></h3>
  <p>Hausa has a Latin writing tradition called Boko and an Arabic-script tradition called Ajami. The <a href="https://sites.bu.edu/nehajami/the-four-languages/hausa/">Boston University Ajami project</a> documents examples of both. A catalogue may contain a Latin transcription beside a handwritten original. Record which one you received. Transliteration involves choices about spelling and word boundaries, even when the message remains the same.</p>
  <h3>Swahili AI detection</h3>
  <p>A single Kiswahili verb can carry information about who acted, when and on whom. English may distribute that information across several words. Regional vocabulary and borrowed terms also differ between a classroom exercise and a market interview. Check a recurring verb in context before deciding whether it represents needless repetition.</p>

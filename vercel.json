@@ -257,6 +257,10 @@
       "destination": "/app-shell.html"
     },
     {
+      "source": "/hausa-ai-detector",
+      "destination": "/prerender/hausa-ai-detector/index.html"
+    },
+    {
       "source": "/yoruba-ai-detector",
       "destination": "/prerender/yoruba-ai-detector/index.html"
     },

@@ -1,0 +1,47 @@
+.ha-page .al-trust a{text-decoration:underline}
+.ha-page .al-hero{padding:clamp(14px,2.1vw,28px);background:linear-gradient(109deg,#eef1ff,#dff8ef)}
+.ha-page .al-hero p{font-size:16px}
+.ha-page .al-hero svg{max-width:230px}
+.ha-page .al-guide>section{margin-top:48px}
+.ha-page .al-guide>section>h2{margin-top:6px}
+.ha-controls,.ha-row,.ha-copy{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ha-row{justify-content:space-between;color:#145a50}
+.ha-controls{margin:16px 0}
+.ha-controls button,.ha-copy button{min-height:44px;background:white;color:#273078;border:1px solid #8494b9;border-radius:12px;font-size:15px;padding:7px 13px;font-weight:600}
+.ha-controls button:is(:hover,[aria-selected=true],[aria-pressed=true]),.ha-copy button:hover{color:white;background:#323992;border-color:#323992}
+.ha-copy{position:relative}
+.ha-copy small:not(:empty){position:absolute;right:0;top:100%;background:#142458;color:white;width:max-content;max-width:145px;border-radius:8px;z-index:1;padding:4px 8px}
+.ha-example,.ha-pair>div,.ha-map{padding:clamp(14px,2vw,25px);border-radius:18px;background:linear-gradient(120deg,#edf1ff,#e5f8f3)}
+.ha-example p[lang]{color:#202958;font-size:23px;font-weight:650;margin:14px 0;line-height:1.5}
+.ha-pair,.ha-letters,.ha-map{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));margin-bottom:20px}
+.ha-pair>div{background:#eef1ff;font-size:16px}
+.ha-pair>div+div{background:#e3f7f1}
+.ha-pair section{text-align:center;font-size:40px;font-weight:700;color:#1d2a63;line-height:2}
+.ha-pair section[dir=rtl]{display:grid;place-items:center;min-height:2em}
+.ha-pair small{text-align:center;font-weight:650;margin:5px 0 12px}
+.ha-letters{grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr))}
+.ha-letters>div{border-radius:16px;padding:14px;border:1px solid #c7d0e4}
+.ha-letters strong{font-size:28px}
+.ha-letters mark{background:#ddf8ed;color:#07584b;padding:2px 7px;border-radius:8px}
+.ha-letters small{margin:8px 0}
+.ha-map{padding:12px;font-size:15px;align-items:center}
+.ha-map svg{width:100%;height:auto}
+.ha-map .ha-controls{gap:5px;margin-top:0}
+.ha-map button{padding:5px 8px;font-size:14px}
+.ha-map g{cursor:pointer}
+.ha-map g:is(:hover,:focus-visible) path{stroke:#ac4200;stroke-width:4}
+.ha-map [role=status]{min-height:9em;margin:0}
+@media(max-width:620px){
+.ha-page .al-crumb{font-size:12px;padding:9px 0}
+.ha-page .al-hero p{font-size:15px;line-height:1.42}
+.ha-page .al-hero a{font-size:13px}
+.ha-controls button,.ha-copy button{padding:5px 9px;font-size:14px}
+.ha-letters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ha-letters>div{padding:10px;font-size:15px}
+.ha-letters strong{font-size:23px}
+.ha-pair>div{font-size:15px;padding:12px}
+.ha-pair section{font-size:34px;line-height:1.7}
+.ha-pair small{margin:2px 0}
+.ha-page .al-guide{padding-bottom:115px}
+}
+@media(prefers-reduced-motion:reduce){.ha-page .al-block *{transition:none!important;animation:none!important}}
