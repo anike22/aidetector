@@ -257,6 +257,10 @@
       "destination": "/app-shell.html"
     },
     {
+      "source": "/xhosa-ai-detector",
+      "destination": "/prerender/xhosa-ai-detector/index.html"
+    },
+    {
       "source": "/afrikaans-ai-detector",
       "destination": "/prerender/afrikaans-ai-detector/index.html"
     },

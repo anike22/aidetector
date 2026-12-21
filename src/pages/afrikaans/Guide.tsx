@@ -86,7 +86,7 @@ export default function Guide(){
  <p>AIDetector.cx · 21 December 2026. These materials inform the guide. The Afrikaans and Dutch examples await fluent editorial review. For an individual assignment, consult your current course rules.</p>
  <ul>{sources.map(([org,title,url,date,note])=><li key={url}><a href={url}>{title}</a> · {org} · {date}<br/>{note}</li>)}</ul></section>
  <h2>Related African language guides</h2>
- <p>Visit the <a href="/african-language-ai-detector">African language AI detector directory</a>. Compare the way words are built in <a href="/zulu-ai-detector">Zulu</a> and <a href="/swahili-ai-detector">Swahili</a>, or explore writing systems and usage in <a href="/amharic-ai-detector">Amharic</a>, <a href="/igbo-ai-detector">Igbo</a>, <a href="/yoruba-ai-detector">Yoruba</a>, <a href="/hausa-ai-detector">Hausa</a> and <a href="/pidgin-ai-detector">Nigerian Pidgin</a>.</p>
+ <p>Visit the <a href="/african-language-ai-detector">African language AI detector directory</a>. Compare singular and plural sentences in the <a href="/xhosa-ai-detector">Xhosa AI detector</a>. Compare the way words are built in <a href="/zulu-ai-detector">Zulu</a> and <a href="/swahili-ai-detector">Swahili</a>, or explore writing systems and usage in <a href="/amharic-ai-detector">Amharic</a>, <a href="/igbo-ai-detector">Igbo</a>, <a href="/yoruba-ai-detector">Yoruba</a>, <a href="/hausa-ai-detector">Hausa</a> and <a href="/pidgin-ai-detector">Nigerian Pidgin</a>.</p>
  <div className="al-box"><h3>Ready to review your draft?</h3><a href="#check" className="al-action">Check Afrikaans text for AI ↑</a></div>
  </article>
 }
