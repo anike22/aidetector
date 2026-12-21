@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+const source=readFileSync('public/chrome-extension/popup.js','utf8');
+const begin=source.indexOf('  const creditNoticeFor =');
+const end=source.indexOf('  const getApiErrorMessage =',begin);
+assert(begin>=0&&end>begin);
+class Element{constructor(){this.children=[];this.style={};this.textContent='';this.events={};}append(...nodes){this.children.push(...nodes);}replaceChildren(...nodes){this.children=nodes;}addEventListener(event,fn){this.events[event]=fn;}}
+const errorBox=new Element(),opened=[];
+const ctx=vm.createContext({document:{createElement:()=>new Element()},errorBox,resultBox:{classList:{remove(){}}},chrome:{tabs:{create:opts=>opened.push(opts.url)}}});
+vm.runInContext(source.slice(begin,end)+'\nthis.test={creditNoticeFor,showCreditNotice};',ctx);
+const {creditNoticeFor,showCreditNotice}=ctx.test;
+const daily=creditNoticeFor(403,{errorCode:'DAILY_LIMIT_REACHED',error:'Daily limit reached'});
+assert.equal(daily.title,'Daily credit limit reached');assert.match(daily.detail,/wait for your credits to reset/);
+const screenshot=creditNoticeFor(403,{error:'This feature requires an active Pro subscription. Upgrade to continue.'});
+assert(screenshot);assert.match(screenshot.detail,/daily credit limit/);
+assert(creditNoticeFor(403,{error_code:'TRIAL_EXHAUSTED'}));
+assert(creditNoticeFor(403,{errorCode:'INSUFFICIENT_CREDITS'}));
+assert.match(creditNoticeFor(403,{errorCode:'UPGRADE_REQUIRED',reset_at:new Date(Date.now()+86400000).toISOString()}).detail,/next reset/);
+assert.equal(creditNoticeFor(429,{error:'Too many requests'}),null);
+assert.equal(creditNoticeFor(403,{error:'Invalid permissions'}),null);
+assert.equal(creditNoticeFor(401,{errorCode:'UPGRADE_REQUIRED'}),null);
+assert.equal(creditNoticeFor(503,{errorCode:'DAILY_LIMIT_REACHED'}),null);
+showCreditNotice(daily);assert.equal(errorBox.children[2].textContent,'View Plans / Upgrade');errorBox.children[2].events.click();assert.equal(opened[0],'https://aidetector.cx/pricing');
+assert(source.includes("showCapacityNotice(payload);")&&source.includes("const notice = creditNoticeFor(res.status, payload);"));
+console.log('Daily credit notice, legacy Pro message, conditional reset, pricing CTA, and unrelated error handling passed.');

@@ -28,9 +28,11 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: node scripts/chrome-extension/verify-refined-package.mjs
+        env:
+          REFINED_BASE_SHA: ${{ github.event.pull_request.base.sha || github.sha }}
       - run: unzip -t dist-extension/aidetector-chrome.zip
       - uses: actions/upload-artifact@v4
         with:
-          name: aidetector-chrome-1.0.12
+          name: aidetector-chrome-refined-package
           path: dist-extension/aidetector-chrome.zip
           if-no-files-found: error
