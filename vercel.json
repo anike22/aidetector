@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "preview/xhosa-guide-20261221": false } },
   "rewrites": [
     {
       "source": "/guides/how-much-text-is-needed-for-accurate-ai-detection",
