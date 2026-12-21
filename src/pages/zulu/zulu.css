@@ -1,0 +1,30 @@
+.zu-page .al-hero{background:linear-gradient(112deg,#fff8e4,#dbf7f2)}
+.zu-page .pcm-map svg{max-height:360px}
+.zu-parts,.zu-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));gap:8px;margin:18px 0}
+.zu-parts>div,.zu-pair>div{background:white;border-radius:12px;padding:12px;color:#13234c}
+.zu-parts>div{text-align:center;border-top:5px solid #0c7566;font-size:15px}
+.zu-parts b{display:block;font-size:26px}
+.zu-parts>div:nth-child(2){border-color:#5359aa}
+.zu-parts>div:nth-child(3){border-color:#ad6207}
+.zu-parts>div:nth-child(4){border-color:#17739a}
+.zu-parts>div:nth-child(5){border-color:#b44157}
+.zu-pair{grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.zu-pair>div{border:1px solid #ccdae6}
+.zu-pair p{font-weight:650}
+.zu-page .pcm-map [role=status]{min-height:6em}
+.zu-page .pcm-list small{display:block}
+.zu-page .pcm-list .pcm-copy small:empty{display:none}
+.zu-page .pcm-list strong{overflow-wrap:anywhere}
+.zu-page .al-guide :is(button,summary,a,input,select):focus-visible{outline:3px solid #1548a4;outline-offset:2px}
+@media(max-width:620px){.zu-page .pcm-map svg{max-height:212px}.zu-parts>div{padding:6px}.zu-page .pcm-panel,.zu-page .pcm-map{padding:12px}}
+.zu-page .al-guide,.zu-page .al-hero{overflow-wrap:anywhere}
+.zu-page .pcm-controls button,.zu-page .pcm-list strong,.zu-page .pcm-row>span{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.zu-page .pcm-controls button{min-width:min(44px,100%)}
+.zu-click{display:grid;align-items:center;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:24px}
+.zu-click svg{width:100%;max-height:200px}
+.zu-click figcaption{font-size:14px;text-align:center}
+.zu-click .pcm-row{margin:6px 0}
+.zu-click small{display:block;margin-top:10px}
+.zu-click strong{font-size:21px}
+.zu-page .zu-parts>div{min-width:0}
+@media(max-width:620px){.zu-click{grid-template-columns:1fr;gap:10px}.zu-click svg{max-height:120px}.zu-page .al-guide :is(p,summary,button){scroll-margin-bottom:90px}}
