@@ -779,14 +779,16 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
                   </span>
                 </div>
                 <div className="flex gap-2 w-full sm:w-auto">
-                  {!homepage && (<Button
-                    onClick={() => navigate(`/humanizer?text=${encodeURIComponent(activeText)}`)}
-                    disabled={!activeText.trim()}
+                  <Button
+                    onClick={() => homepage
+                      ? navigate('/humanizer', { state: { homepageDetectorDraft: activeText } })
+                      : navigate(`/humanizer?text=${encodeURIComponent(activeText)}`)}
+                    disabled={!activeText.trim() || (homepage && isExtracting)}
                     variant="outline"
                     className="flex-1 sm:flex-none h-9 px-4 font-bold text-xs border-primary/20 text-primary hover:bg-primary/10 rounded-xl"
                   >
                     <UserCheck className="w-3.5 h-3.5 mr-1.5" /> Humanize
-                  </Button>)}
+                  </Button>
                   <Button
                     onClick={handleAnalyze}
                     disabled={isAnalyzing || (!content.trim() && !useSample) || isExtracting}
