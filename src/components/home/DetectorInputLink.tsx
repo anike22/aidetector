@@ -7,8 +7,18 @@ export default function DetectorInputLink(props: ComponentPropsWithoutRef<'a'>) 
       const editor = document.getElementById('detector-input');
       if (!editor) return;
       event.preventDefault();
-      editor.focus({ preventScroll: true });
-      editor.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const focusEditor = () => {
+        editor.focus({ preventScroll: true });
+        editor.scrollIntoView({ block: 'center', behavior: 'instant' });
+      };
+      const textTab = document.getElementById('home-text-tab');
+      if (textTab?.getAttribute('aria-pressed') === 'false') {
+        textTab.click();
+        textTab.scrollIntoView({ block: 'nearest', inline: 'start' });
+        requestAnimationFrame(focusEditor);
+      } else {
+        focusEditor();
+      }
     }} />
   );
 }

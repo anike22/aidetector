@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { Activity, Languages, Play, Shield, Zap } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
-import AITextDetector from '@/pages/detector/AITextDetector';
+import HomeDetectorTools from './HomeDetectorTools';
 import HeroTrustStrip from '@/components/trust/HeroTrustStrip';
 import { findBenchmarkSample } from '@/lib/benchmarkDemoSamples';
 import { Button } from '@/components/ui/button';
@@ -47,7 +47,7 @@ export default function HeroSection() {
 
         {/* Working Detector Component */}
         <div id="detector-tool">
-          <AITextDetector homepage key={sample?.text} homepageSample={sample?.text} />
+          <HomeDetectorTools key={sample?.text} homepageSample={sample?.text} />
         </div>
 
         <HeroTrustStrip />
