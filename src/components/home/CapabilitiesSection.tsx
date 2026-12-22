@@ -1,5 +1,6 @@
 import { CheckCircle2, ArrowRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import DetectorInputLink from './DetectorInputLink';
 import { Link } from 'react-router-dom';
 
 const CAPABILITIES = [
@@ -33,7 +34,7 @@ const CAPABILITIES = [
   },
   {
     label: 'Detailed reports',
-    description: 'Full analysis page with exportable results, confidence indicators, and detected language.',
+    description: 'Review confidence indicators and the detected language, then export your results.',
   },
   {
     label: 'Essay workflow integration',
@@ -71,9 +72,9 @@ export default function CapabilitiesSection() {
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
           <Button asChild>
-            <Link to="/detector">
+            <DetectorInputLink>
               Try the AI Detector Free <ArrowRight className="w-4 h-4 ml-2" />
-            </Link>
+            </DetectorInputLink>
           </Button>
           <Button asChild variant="outline">
             <Link to="/essay-studio">Explore Essay Studio</Link>

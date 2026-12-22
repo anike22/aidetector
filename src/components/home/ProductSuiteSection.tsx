@@ -9,7 +9,7 @@ const PRODUCTS = [
     title: 'AI Detector',
     href: '/detector',
     icon: Shield,
-    description: 'Dual-mode analysis with Balanced and Aggressive engines for comprehensive AI probability assessment.',
+    description: 'Compare Balanced and High-Sensitivity results for the same text.',
     cta: 'Try AI Detector',
   },
   {
