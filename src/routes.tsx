@@ -8,6 +8,7 @@ const LanguageBenchmarkOverviewPage = lazy(() => import('./pages/research/Langua
 import MainLayout from '@/components/layouts/MainLayout';
 import type { ReactNode } from 'react';
 import HomePage from './pages/HomePage';
+const KinyarwandaPage = lazy(() => import('./pages/kinyarwanda/KinyarwandaPage'));
 const SomaliPage = lazy(() => import('./pages/somali/SomaliPage'));
 const XhosaPage = lazy(() => import('./pages/xhosa/XhosaPage'));
 const AfrikaansPage = lazy(() => import('./pages/afrikaans/AfrikaansPage'));
@@ -350,6 +351,13 @@ export const routes: RouteConfig[] = [
     name: 'AI Detector Embed Widget',
     path: '/embed/widget',
     element: <EmbedWidgetPage />,
+    public: true,
+    visible: false,
+  },
+  {
+    name: 'Kinyarwanda AI Detector',
+    path: '/kinyarwanda-ai-detector',
+    element: <KinyarwandaPage />,
     public: true,
     visible: false,
   },

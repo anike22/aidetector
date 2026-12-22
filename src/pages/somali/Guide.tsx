@@ -132,6 +132,6 @@ export default function Guide(){return <article className="al-guide al-block">
 <section id="research"><h2>References and editorial review</h2><p>AIDetector.cx · 21 December 2026. The examples and translations await fluent Somali and Arabic review. These resources cover spelling, oral literature, language history and technology. They do not validate this checker.</p>
 <ul>{sources.map(([label,url])=><li key={url}><a href={url}>{label}</a></li>)}</ul></section>
 <h2>Continue exploring East African writing</h2>
-<p>Visit the <a href="/african-language-ai-detector">African language directory</a>, compare the <a href="/amharic-ai-detector">Amharic script guide</a> or explore <a href="/swahili-ai-detector">Swahili word formation</a>.</p>
+<p>Visit the <a href="/african-language-ai-detector">African language directory</a>, compare the <a href="/amharic-ai-detector">Amharic script guide</a> or explore <a href="/swahili-ai-detector">Swahili word formation</a>. Compare how vowel length appears in the <a href="/kinyarwanda-ai-detector">Kinyarwanda AI detector</a>.</p>
 <a href="#check" className="al-action">Check a Somali passage ↑</a>
 </article>}

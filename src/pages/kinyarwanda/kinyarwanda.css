@@ -1,0 +1,20 @@
+.rw-page .rw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:10px;margin:16px 0}
+.rw-page .rw-grid>div{padding:14px;border:1px solid #ccd8e6;border-radius:14px;background:#fff;color:#17234d}
+.rw-page .rw-grid small{display:block;color:#435375;font-size:14px}
+.rw-page .rw-grid strong,.rw-page .rw-big{font-size:clamp(20px,3vw,27px);font-weight:750}
+.rw-page mark{background:#ffdfa2;color:#472600;border-radius:4px}
+.rw-page .rw-grid svg{max-width:145px;margin:10px auto}
+.rw-page .pcm-map svg{max-width:360px;width:100%}
+.rw-page .pcm-controls button{min-height:40px}
+.rw-page :focus-visible{outline:3px solid #4041ac;outline-offset:3px}
+.rw-page .pcm-panel p{line-height:1.6}
+.rw-page .al-hero{background:linear-gradient(115deg,#edf2ff,#dbf6ed)}
+@media(max-width:550px){.rw-page .rw-grid{grid-template-columns:1fr}.rw-page .pcm-controls button{min-height:44px}}
+.rw-page .rw-grid>div{min-width:0}
+.rw-page .rw-grid p{font-size:18px;font-weight:650}
+.rw-page .rw-grid small{line-height:1.45}
+.rw-page .rw-contour{max-width:220px;border-radius:12px;background:#fff;margin:12px 0}
+.rw-page .rw-grid mark{display:inline;padding:0}
+.rw-page .pcm-map svg{background:#eef7ec;border-radius:16px}
+.rw-page .al-hero h1{font-size:clamp(28px,4vw,50px)}
+@media(max-width:640px){.rw-page .rw-grid{grid-template-columns:1fr}}
