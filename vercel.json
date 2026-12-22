@@ -1,5 +1,5 @@
 {
-  "git": { "deploymentEnabled": { "preview/xhosa-guide-20261221": false } },
+  "git": { "deploymentEnabled": { "preview/xhosa-guide-20261221": false, "preview/somali-guide-20261221": false } },
   "rewrites": [
     {
       "source": "/guides/how-much-text-is-needed-for-accurate-ai-detection",
@@ -256,6 +256,10 @@
     {
       "source": "/agency-unlimited",
       "destination": "/app-shell.html"
+    },
+    {
+      "source": "/somali-ai-detector",
+      "destination": "/prerender/somali-ai-detector/index.html"
     },
     {
       "source": "/xhosa-ai-detector",

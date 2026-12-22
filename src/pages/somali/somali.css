@@ -1,0 +1,22 @@
+.so-page .so-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr));gap:10px;margin:16px 0}
+.so-page .so-grid>div{padding:14px;border:1px solid #ccd8e6;border-radius:14px;background:#fff;color:#17234d}
+.so-page .so-grid small{display:block;color:#435375;font-size:14px}
+.so-page .so-grid strong,.so-page .so-big{font-size:clamp(20px,3vw,27px);font-weight:750}
+.so-page mark{background:#ffdfa2;color:#472600;border-radius:4px}
+.so-page .so-grid svg{max-width:145px;margin:10px auto}
+.so-page .pcm-map svg{max-width:360px;width:100%}
+.so-page .pcm-controls button{min-height:40px}
+.so-page :focus-visible{outline:3px solid #4041ac;outline-offset:3px}
+.so-page .pcm-panel p{line-height:1.6}
+.so-page .al-hero{background:linear-gradient(115deg,#edf2ff,#dbf6ed)}
+@media(max-width:550px){.so-page .so-grid{grid-template-columns:1fr}.so-page .pcm-controls button{min-height:44px}}
+.so-page [lang=ar]{font-family:Tahoma,Arial,sans-serif;line-height:1.95;font-size:1.3rem;unicode-bidi:isolate}
+.so-page .so-grid>div{min-width:0}
+.so-page .so-grid mark{display:inline;padding:0}
+.so-page .so-grid p{font-size:18px;font-weight:600}
+.so-page .so-map{background:#e7f6ff;border-radius:18px}
+.so-page .so-timeline{border-left:3px solid #188272;padding-left:1.3rem}
+.so-page .so-timeline b{display:block}
+.so-page .so-switch{display:flex;flex-wrap:wrap;gap:8px}
+.so-page .so-switch a{padding:8px 12px;border-radius:14px;background:#e2ebff}
+@media(max-width:650px){.so-page .so-grid{grid-template-columns:1fr}}
