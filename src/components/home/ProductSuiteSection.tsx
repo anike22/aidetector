@@ -1,3 +1,4 @@
+import DetectorInputLink from './DetectorInputLink';
 import { Shield, GraduationCap, Search, FileSearch, TextCursor, Link as LinkIcon, ArrowRight } from 'lucide-react';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -90,9 +91,11 @@ export default function ProductSuiteSection() {
                   {p.description}
                 </p>
                 <Button asChild variant="outline" className="w-full mt-auto">
-                  <Link to={p.href}>
-                    {p.cta} <ArrowRight className="w-4 h-4 ml-2" />
-                  </Link>
+                  {p.href === '/detector' ? (
+                    <DetectorInputLink>{p.cta} <ArrowRight className="w-4 h-4 ml-2" /> </DetectorInputLink>
+                  ) : (
+                    <Link to={p.href}>{p.cta} <ArrowRight className="w-4 h-4 ml-2" /></Link>
+                  )}
                 </Button>
               </div>
             </Card>

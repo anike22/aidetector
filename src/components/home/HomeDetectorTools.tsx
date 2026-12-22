@@ -61,7 +61,7 @@ export default function HomeDetectorTools({ homepageSample }: { homepageSample?:
   return (
     <>
       {/* Tab bar */}
-      <div className="border-b border-border mb-8 overflow-x-auto">
+      <div className="border-b border-border mb-3 sm:mb-8 overflow-x-auto">
         <nav className="flex gap-0 min-w-max" aria-label="Detector tools">
           {TABS.map(tab => {
             const Icon = tab.icon;

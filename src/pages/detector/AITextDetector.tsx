@@ -635,8 +635,26 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
     navigate('/ai-checker-for-bloggers');
   };
 
+  const studentGuidance = (
+    <div className="rounded-xl border border-border/70 bg-card p-2 shadow-xs">
+      <StudentModeToggle
+        isOpen={isStudentModeOpen}
+        onToggle={() => setIsStudentModeOpen(!isStudentModeOpen)}
+      />
+      {isStudentModeOpen && (
+        <div className="mt-3 pt-3 border-t border-border/50">
+          <StudentModePanel
+            balancedResult={balancedResult}
+            aggressiveResult={aggressiveResult}
+            onClose={() => setIsStudentModeOpen(false)}
+          />
+        </div>
+      )}
+    </div>
+  );
+
   return (
-    <div className="pt-6 pb-20">
+    <div className={homepage ? "pt-0 sm:pt-6 pb-20" : "pt-6 pb-20"}>
       <UpgradeModal
         open={open}
         onOpenChange={closeUpgradeModal}
@@ -709,22 +727,7 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left Column: Input and Options (sticky on desktop for long document comparison) */}
           <div className="lg:col-span-5 lg:sticky lg:top-4 flex flex-col gap-5">
-            {/* Student Mode Guidance Entry Trigger */}
-            <div className="rounded-xl border border-border/70 bg-card p-2 shadow-xs">
-              <StudentModeToggle
-                isOpen={isStudentModeOpen}
-                onToggle={() => setIsStudentModeOpen(!isStudentModeOpen)}
-              />
-              {isStudentModeOpen && (
-                <div className="mt-3 pt-3 border-t border-border/50">
-                  <StudentModePanel
-                    balancedResult={balancedResult}
-                    aggressiveResult={aggressiveResult}
-                    onClose={() => setIsStudentModeOpen(false)}
-                  />
-                </div>
-              )}
-            </div>
+            {!homepage && studentGuidance}
 
             {/* Document Content Card with Desktop Internal Scroll & Natural Mobile Page Flow */}
             <Card className="border-border/50 shadow-premium overflow-hidden flex flex-col min-h-[300px] md:h-[480px] rounded-2xl bg-card">
@@ -758,7 +761,7 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
                   id={homepage ? 'detector-input' : undefined}
                   aria-label={homepage ? 'Text to analyze' : undefined}
                   placeholder="Paste your text here (minimum 20 words) to detect AI-generated content across languages..."
-                  className="w-full h-full min-h-[180px] resize-none border-0 focus-visible:ring-0 rounded-none p-4 sm:p-5 text-sm sm:text-base leading-relaxed bg-transparent md:overflow-y-auto"
+                  className={`${homepage ? "min-h-[clamp(112px,calc(100svh-550px),180px)] sm:min-h-[180px]" : "min-h-[180px]"} w-full h-full resize-none border-0 focus-visible:ring-0 rounded-none p-4 sm:p-5 text-sm sm:text-base leading-relaxed bg-transparent md:overflow-y-auto`}
                   value={activeText}
                   onChange={(e) => { setContent(e.target.value); setUseSample(false); }}
                   disabled={isExtracting}
@@ -803,6 +806,8 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
                 </div>
               </div>
             </Card>
+
+            {homepage && studentGuidance}
 
             {/* Options */}
             <Card className="border-border/50 shadow-premium rounded-2xl bg-card p-4 sm:p-5">
