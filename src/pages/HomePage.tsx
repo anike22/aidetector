@@ -3,6 +3,7 @@ import { applicationEntity, organizationEntity } from '@/lib/trustEvidence';
 import RouteErrorBoundary from '@/components/RouteErrorBoundary';
 import { Component, lazy, Suspense, type ReactNode } from 'react';
 import MainLayout from '@/components/layouts/MainLayout';
+import HomeDetectorShortcut from '@/components/home/HomeDetectorShortcut';
 import HeroSection from '@/components/home/HeroSection';
 import HomeSEOAssistantCTA from '@/components/home/HomeSEOAssistantCTA';
 import PageMeta from '@/components/common/PageMeta';
@@ -182,6 +183,7 @@ export default function HomePage() {
             <LazySection><CTASection /></LazySection>
             <TestimonialsAndEntitySection />
           </div>
+          <HomeDetectorShortcut />
         </MainLayout>
       </RouteErrorBoundary>
     </>
