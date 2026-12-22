@@ -1,6 +1,6 @@
 import { ScanText, ArrowRight, Highlighter, AlignLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom';
+import DetectorInputLink from './DetectorInputLink';
 import { Card } from '@/components/ui/card';
 
 const FEATURES = [
@@ -8,13 +8,13 @@ const FEATURES = [
     icon: ScanText,
     title: 'Passage-by-Passage Breakdown',
     description:
-      'Rather than relying on a single document-level percentage, sentence-level AI detection highlights individual passages so you can see exactly which parts of the text look most AI-generated.',
+      'Compare each highlighted passage with the sentences around it.',
   },
   {
     icon: Highlighter,
     title: 'Mixed-Authorship Visibility',
     description:
-      'When a document mixes human and AI writing, a global score alone can be misleading. The AI sentence detector surfaces the contrast between sections, giving you better evidence for judgment.',
+      'A change in style can point to editing, quoted material or a different author. Check the context before drawing conclusions.',
   },
   {
     icon: AlignLeft,
@@ -36,7 +36,7 @@ export default function SentenceLevelSection() {
             See Which Sentences Look AI-Generated
           </h2>
           <p className="text-base md:text-lg text-muted-foreground text-pretty">
-            Document-level scores give you an overview, but sentence-level AI detection lets you inspect individual passages rather than relying exclusively on a single percentage. The full detector page shows a colour-coded breakdown of which sentences carry the strongest AI-like signals.
+            Use the colour-coded highlights above to see which sentences contribute most to the overall score.
           </p>
         </div>
 
@@ -54,9 +54,9 @@ export default function SentenceLevelSection() {
 
         <div className="text-center">
           <Button asChild>
-            <Link to="/detector">
+            <DetectorInputLink>
               Try Sentence-Level Detection <ArrowRight className="w-4 h-4 ml-2" />
-            </Link>
+            </DetectorInputLink>
           </Button>
         </div>
       </div>

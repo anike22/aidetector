@@ -5,13 +5,13 @@ const POINTS = [
     icon: Scale,
     title: 'AI Detection Is Probabilistic',
     description:
-      'Every result is an estimate of the probability that a text is AI-generated — not a definitive determination. The detector outputs a percentage, not a verdict. The same text could reasonably receive different scores under different calibration models.',
+      'The percentage estimates how closely the writing matches AI patterns. It cannot establish authorship.',
   },
   {
     icon: AlertTriangle,
     title: 'False Positives and False Negatives Are Possible',
     description:
-      'A false positive means human-written text is flagged as AI-generated. A false negative means AI-generated text is not flagged. Formal, technical, or highly edited human writing is more likely to trigger a false positive. Raw AI output that has been heavily paraphrased is more likely to produce a false negative.',
+      'A false positive flags human writing as AI. A false negative misses AI-generated writing.',
   },
   {
     icon: FileText,
@@ -35,7 +35,7 @@ const POINTS = [
     icon: GitMerge,
     title: 'Independent Detectors Can Legitimately Disagree',
     description:
-      'The Balanced and High-Sensitivity modes use different calibration thresholds. Disagreement between them is expected for borderline text — it reflects genuine uncertainty, not an error in either model. When both modes agree strongly, the evidence is stronger.',
+      'Different thresholds can produce different scores for borderline passages. Review the highlighted sentences when scores diverge.',
   },
 ];
 

@@ -1,6 +1,6 @@
 import { BotMessageSquare, ArrowRight, Info } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Link } from 'react-router-dom';
+import DetectorInputLink from './DetectorInputLink';
 
 export default function ChatGPTSection() {
   return (
@@ -28,25 +28,12 @@ export default function ChatGPTSection() {
         </figure>
         <div className="space-y-5 text-base md:text-lg text-muted-foreground leading-relaxed text-pretty">
           <p>
-            Yes — AIDetector.cx is designed to analyze patterns associated with machine-generated writing,
-            including text produced by generative systems such as <strong className="text-foreground">ChatGPT</strong>,{' '}
-            <strong className="text-foreground">Claude</strong>, and{' '}
-            <strong className="text-foreground">Gemini</strong>. Rather than matching against a database of
-            known outputs, the detector examines linguistic and statistical signals in the writing itself — things
-            like sentence structure, vocabulary distribution, and stylistic consistency — that tend to differ
-            between human and AI-generated text.
+            Yes. AIDetector.cx looks for patterns common in writing from ChatGPT, Claude and Gemini,
+            including sentence structure, word choice and consistency of style.
           </p>
           <p>
-            Because these models share broadly similar training approaches and generation mechanisms, patterns
-            learned from one model are often indicative of others. That said, AI detection is probabilistic:
-            the result is an estimate of how likely a text is AI-generated, not a definitive proof of which
-            model produced it or whether a specific individual used AI assistance.
-          </p>
-          <p>
-            Highly polished human writing, edited AI text, or content that has been substantially rewritten
-            may score differently than raw AI output. The Balanced Detector is calibrated to reduce false
-            positives for these cases; the High-Sensitivity mode applies stricter thresholds and will flag
-            more borderline text.
+            The score cannot identify which model wrote a passage. Polished human writing can
+            resemble AI output, and editing can obscure patterns in generated text.
           </p>
         </div>
 
@@ -61,9 +48,9 @@ export default function ChatGPTSection() {
 
         <div className="mt-8 text-center">
           <Button asChild>
-            <Link to="/detector">
+            <DetectorInputLink>
               Analyze Text Now <ArrowRight className="w-4 h-4 ml-2" />
-            </Link>
+            </DetectorInputLink>
           </Button>
         </div>
       </div>

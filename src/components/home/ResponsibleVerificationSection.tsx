@@ -43,7 +43,7 @@ export default function ResponsibleVerificationSection() {
             Built for Responsible AI Verification
           </h2>
           <p className="text-base md:text-lg text-muted-foreground text-pretty">
-            Our goal is to give you transparent, explainable signals — not a definitive judgment.
+            Use these signals to decide which passages need a closer look.
           </p>
         </div>
 
@@ -61,7 +61,7 @@ export default function ResponsibleVerificationSection() {
 
         <div className="p-6 rounded-2xl border border-border/60 bg-muted/30 text-center">
           <p className="text-sm md:text-base text-muted-foreground text-pretty max-w-3xl mx-auto">
-            <strong>AI detection is probabilistic and should not be used as the sole evidence</strong> for academic, employment, or disciplinary decisions. Always combine results with human judgment, context, and other evidence.
+            <strong>AI detection is probabilistic and should not be used as the sole evidence</strong> for academic, employment, or disciplinary decisions. 
           </p>
         </div>
       </div>

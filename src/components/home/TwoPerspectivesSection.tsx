@@ -12,7 +12,7 @@ export default function TwoPerspectivesSection() {
             Why Two AI Detection Modes?
           </h2>
           <p className="text-base md:text-lg text-muted-foreground text-pretty">
-            AI detection is probabilistic — it estimates how likely a text is AI-generated, not whether it proves authorship. Different detection approaches can identify different signals, which is why running two independent modes gives you a more complete picture.
+            Each mode weighs borderline writing differently. Compare the two scores to see how sensitive the result is to the detection threshold.
           </p>
         </div>
 
@@ -51,7 +51,7 @@ export default function TwoPerspectivesSection() {
         </div>
 
         <div className="mt-8 p-5 rounded-xl border border-border/60 bg-muted/30 text-sm text-muted-foreground text-center text-pretty">
-          When the two detectors disagree, that disagreement does <strong>not</strong> automatically mean mixed authorship — it often reflects borderline signals that different calibration methods weigh differently. Always use both results together with human judgment.
+          A difference between scores does <strong>not</strong> establish mixed authorship.
         </div>
 
         <div className="mt-8 text-center">
