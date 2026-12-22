@@ -71,6 +71,7 @@ export default function HomeDetectorTools({ homepageSample }: { homepageSample?:
                 key={tab.id}
                 type="button"
                 aria-pressed={isActive}
+                data-tool-label={tab.label}
                 id={tab.id === 'text' ? 'home-text-tab' : undefined}
                 onClick={() => handleTabChange(tab.id)}
                 className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
