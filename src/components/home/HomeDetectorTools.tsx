@@ -19,9 +19,9 @@ const ReportHistory = lazy(() => import('@/pages/detector/ReportHistory'));
 type TabId = 'text' | 'image' | 'video' | 'deepfake-image' | 'deepfake-video' | 'voice' | 'plagiarism' | 'hallucination' | 'citation' | 'monitor' | 'history';
 
 const TABS: { id: TabId; label: string; icon: typeof FileText; badge?: string }[] = [
-  { id: 'text', label: 'AI Text Detector', icon: FileText },
-  { id: 'image', label: 'AI Image Detector', icon: ImageIcon },
-  { id: 'video', label: 'AI Video Detector', icon: Video },
+  { id: 'text', label: 'AI Text Detector', icon: FileText, badge: 'Free' },
+  { id: 'image', label: 'AI Image Detector', icon: ImageIcon, badge: 'Free' },
+  { id: 'video', label: 'AI Video Detector', icon: Video, badge: 'Free' },
   { id: 'deepfake-image', label: 'Deepfake Image', icon: ScanFace, badge: 'Premium' },
   { id: 'deepfake-video', label: 'Deepfake Video', icon: ScanFace, badge: 'Premium' },
   { id: 'voice', label: 'AI Voice Detector', icon: Mic, badge: 'Premium' },
