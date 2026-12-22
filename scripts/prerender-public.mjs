@@ -175,7 +175,7 @@ try {
       // Social crawlers read the saved HTML, not React's later client-side head updates.
       // Explicitly serialize route-specific Open Graph and Twitter metadata into each prerender.
       const canonicalUrl = 'https://aidetector.cx' + pathname;
-      const africa = ['/african-language-ai-detector', '/igbo-ai-detector', '/yoruba-ai-detector', '/hausa-ai-detector', '/pidgin-ai-detector', '/swahili-ai-detector','/amharic-ai-detector','/zulu-ai-detector','/afrikaans-ai-detector','/xhosa-ai-detector','/somali-ai-detector','/kinyarwanda-ai-detector'].includes(pathname);
+      const africa = ['/african-language-ai-detector', '/igbo-ai-detector', '/yoruba-ai-detector', '/hausa-ai-detector', '/pidgin-ai-detector', '/swahili-ai-detector','/amharic-ai-detector','/zulu-ai-detector','/afrikaans-ai-detector','/xhosa-ai-detector','/somali-ai-detector','/luganda-ai-detector','/kinyarwanda-ai-detector'].includes(pathname);
       if (africa) {
         // A build visitor's usage is never the next reader's entitlement.
         // Strip only the two live status panels from the static detector shell.
@@ -202,7 +202,7 @@ try {
         fallback.innerHTML = '<style>.ig-example[hidden]{display:block!important}.ig-tabs,.ig-copy{display:none}</style>';
         document.head.append(fallback);
       }
-      if (['/pidgin-ai-detector','/swahili-ai-detector','/amharic-ai-detector','/zulu-ai-detector','/afrikaans-ai-detector','/xhosa-ai-detector','/somali-ai-detector','/kinyarwanda-ai-detector'].includes(pathname)) {
+      if (['/pidgin-ai-detector','/swahili-ai-detector','/amharic-ai-detector','/zulu-ai-detector','/afrikaans-ai-detector','/xhosa-ai-detector','/somali-ai-detector','/luganda-ai-detector','/kinyarwanda-ai-detector'].includes(pathname)) {
         const fallback = document.createElement('noscript');
         fallback.innerHTML = '<style>.pcm-panel[hidden]{display:block!important}.pcm-controls,.pcm-copy{display:none}</style>';
         document.head.append(fallback);
@@ -256,6 +256,10 @@ try {
     const directory = path.join(dist, 'prerender', pathname === '/' ? 'home' : pathname.slice(1));
     await mkdir(directory, {recursive:true});
     await writeFile(path.join(directory, 'index.html'), html);
+    if (pathname === '/luganda-ai-detector' && process.env.VERCEL_ENV === 'preview') {
+      const { reviewLuganda } = await import('./review-luganda-preview.mjs');
+      await reviewLuganda(page, dist, browserErrors);
+    }
     if (pathname === '/kinyarwanda-ai-detector' && process.env.VERCEL_ENV === 'preview') {
       const { reviewKinyarwanda } = await import('./review-kinyarwanda-preview.mjs');
       await reviewKinyarwanda(page, dist, browserErrors);

@@ -113,6 +113,6 @@ export default function Guide(){return <article className="al-guide al-block">
 <section id="research"><h2>Sources and editorial status</h2><p>AIDetector.cx · 21 December 2026. The teaching examples and translations await fluent review. The pronunciation sketches follow the University of Texas teaching materials. The sources below inform the guide and do not evaluate our detector.</p>
 <ul>{sources.map(([title,url])=><li key={url}><a href={url}>{title}</a></li>)}</ul></section>
 <h2>Other African language guides</h2>
-<p>Visit the <a href="/african-language-ai-detector">African language directory</a>, explore <a href="/somali-ai-detector">Somali vowel spelling</a> or compare the <a href="/amharic-ai-detector">Amharic writing system</a>.</p>
+<p>Visit the <a href="/african-language-ai-detector">African language directory</a>, explore <a href="/somali-ai-detector">Somali vowel spelling</a> or compare the <a href="/amharic-ai-detector">Amharic writing system</a>. See how letter length works in the <a href="/luganda-ai-detector">Luganda AI detector guide</a>.</p>
 <a className="al-action" href="#check">Review your Kinyarwanda text ↑</a>
 </article>}

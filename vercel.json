@@ -1,5 +1,5 @@
 {
-  "git": { "deploymentEnabled": { "preview/xhosa-guide-20261221": false, "preview/somali-guide-20261221": false, "preview/kinyarwanda-guide-20261221": false } },
+  "git": { "deploymentEnabled": { "preview/luganda-guide-20261222": false, "preview/xhosa-guide-20261221": false, "preview/somali-guide-20261221": false, "preview/kinyarwanda-guide-20261221": false } },
   "rewrites": [
     {
       "source": "/guides/how-much-text-is-needed-for-accurate-ai-detection",
@@ -256,6 +256,10 @@
     {
       "source": "/agency-unlimited",
       "destination": "/app-shell.html"
+    },
+    {
+      "source": "/luganda-ai-detector",
+      "destination": "/prerender/luganda-ai-detector/index.html"
     },
     {
       "source": "/kinyarwanda-ai-detector",
