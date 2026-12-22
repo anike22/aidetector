@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Link } from 'react-router-dom';
 import {
   FileText, Settings, Play, Sliders, ChevronDown, ChevronUp, Upload, X,
   Check, Shield, Lock, FileCheck, Code2, Building2, ArrowRight, Sparkles
@@ -30,7 +30,14 @@ export default function HumanizerInputPage() {
   const editorRef = useRef<HTMLDivElement>(null);
   const { trackToolUsage, trackCTAClick, trackEvent } = useCustomerDataPlatform();
   const { user } = useAuth();
-  const [text, setText] = useState('');
+  const location = useLocation();
+  const draft = location.state?.homepageDetectorDraft;
+  const [text, setText] = useState<string>(() => typeof draft === 'string' ? draft : '');
+  useEffect(() => {
+    if (typeof draft === 'string') {
+      navigate(location.pathname + location.search + location.hash, { replace: true, state: null });
+    }
+  }, [draft, location.pathname, location.search, location.hash, navigate]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [guestUsage, setGuestUsage] = useState<{ remaining: number; limit: number } | null>(null);

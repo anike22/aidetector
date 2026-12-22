@@ -207,7 +207,8 @@ function DetectorDiagnosticsPanel({ result }: { result: BalancedDetectorResult }
   );
 }
 
-export default function AITextDetector() {
+export default function AITextDetector({ homepage = false, homepageSample }: { homepage?: boolean; homepageSample?: string }) {
+  const [scannedDraft, setScannedDraft] = useState('');
   const navigate = useNavigate();
   const { trackToolUsage, trackEvent } = useCustomerDataPlatform();
   const { user, profile, refreshProfile } = useAuth();
@@ -226,7 +227,12 @@ export default function AITextDetector() {
   const [aggressiveError, setAggressiveError] = useState<{ message: string; canRetry: boolean } | null>(null);
   // Restore preserved draft text if returning from sign-in/pricing
   useEffect(() => {
-    const savedDraft = getPreservedDraftText(FEATURE_SLUG);
+    if (homepage && homepageSample) {
+      setContent(homepageSample);
+      document.getElementById('detector-input')?.focus();
+      return;
+    }
+    const savedDraft = getPreservedDraftText(FEATURE_SLUG) || (homepage ? getPreservedDraftText() : null);
     if (savedDraft && savedDraft.trim().length > 0) {
       setContent(savedDraft);
       setUseSample(false);
@@ -249,6 +255,7 @@ export default function AITextDetector() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    if (homepage) return;
     const params = new URLSearchParams(window.location.search);
     const initialText = params.get('text');
     if (initialText && content === '') {
@@ -316,6 +323,7 @@ export default function AITextDetector() {
     }
 
     // ── Reset all state ──────────────────────────────────────────────────────
+    if (homepage) setScannedDraft(textToAnalyze);
     setIsAnalyzing(true);
     setAnalysisError(null);
     setBalancedResult(null);
@@ -388,7 +396,7 @@ export default function AITextDetector() {
           }
           if (!user) {
             toast.error('Today’s guest check has been used. Sign in or create a free account to unlock five free checks.');
-            navigate('/login?returnTo=' + encodeURIComponent('/detector'));
+            navigate('/login?returnTo=' + encodeURIComponent(homepage ? '/' : '/detector'));
           } else {
             toast.error('You’ve used all your free checks. Choose a plan to continue.');
             navigate('/pricing');
@@ -398,7 +406,7 @@ export default function AITextDetector() {
             preserveDraftText(textToAnalyze, FEATURE_SLUG);
           }
           toast.error('Please sign in to analyze text.');
-          navigate('/login?returnTo=' + encodeURIComponent('/detector'));
+          navigate('/login?returnTo=' + encodeURIComponent(homepage ? '/' : '/detector'));
         } else {
           const message = e instanceof Error ? e.message : 'Balanced Detector analysis failed.';
           setBalancedError({ message, canRetry: true });
@@ -566,6 +574,7 @@ export default function AITextDetector() {
       toast.error(`Please keep each scan to ${maxWordsPerCheck.toLocaleString()} words or fewer.`);
       return;
     }
+    if (homepage) setScannedDraft(textToAnalyze);
     setBalancedError(null);
     setBalancedLoading(true);
     runBalancedDetector(textToAnalyze, {
@@ -592,6 +601,7 @@ export default function AITextDetector() {
       toast.error(`Please keep each scan to ${maxWordsPerCheck.toLocaleString()} words or fewer.`);
       return;
     }
+    if (homepage && !balancedResult) setScannedDraft(textToAnalyze);
     setAggressiveError(null);
     setAggressiveLoading(true);
     runAggressiveDetector(textToAnalyze)
@@ -741,6 +751,8 @@ export default function AITextDetector() {
               </CardHeader>
               <CardContent className="p-0 flex-1 relative min-h-0 flex flex-col">
                 <Textarea
+                  id={homepage ? 'detector-input' : undefined}
+                  aria-label={homepage ? 'Text to analyze' : undefined}
                   placeholder="Paste your text here (minimum 20 words) to detect AI-generated content across languages..."
                   className="w-full h-full min-h-[180px] resize-none border-0 focus-visible:ring-0 rounded-none p-4 sm:p-5 text-sm sm:text-base leading-relaxed bg-transparent md:overflow-y-auto"
                   value={activeText}
@@ -763,14 +775,14 @@ export default function AITextDetector() {
                   </span>
                 </div>
                 <div className="flex gap-2 w-full sm:w-auto">
-                  <Button
+                  {!homepage && (<Button
                     onClick={() => navigate(`/humanizer?text=${encodeURIComponent(activeText)}`)}
                     disabled={!activeText.trim()}
                     variant="outline"
                     className="flex-1 sm:flex-none h-9 px-4 font-bold text-xs border-primary/20 text-primary hover:bg-primary/10 rounded-xl"
                   >
                     <UserCheck className="w-3.5 h-3.5 mr-1.5" /> Humanize
-                  </Button>
+                  </Button>)}
                   <Button
                     onClick={handleAnalyze}
                     disabled={isAnalyzing || (!content.trim() && !useSample) || isExtracting}
@@ -826,6 +838,7 @@ export default function AITextDetector() {
             )}
             {/* Level 1 & Level 2: Dual Detector Results (Overall result, Balanced & Strict side-by-side) */}
             {(balancedLoading || aggressiveLoading || balancedResult || aggressiveResult || balancedError || aggressiveError) ? (
+              <>
               <DualDetectorResults
                 balancedResult={balancedResult}
                 balancedLoading={balancedLoading}
@@ -836,6 +849,15 @@ export default function AITextDetector() {
                 aggressiveError={aggressiveError}
                 onAggressiveRetry={handleAggressiveRetry}
               />
+              {homepage && (balancedResult || aggressiveResult) && scannedDraft && !balancedLoading && !aggressiveLoading && (
+                <Button
+                  className="w-full sm:w-fit sm:self-end gap-2"
+                  onClick={() => navigate('/humanizer', { state: { homepageDetectorDraft: scannedDraft } })}
+                >
+                  <UserCheck className="w-4 h-4" /> Humanize this text
+                </Button>
+              )}
+              </>
             ) : (
               analysisError ? (
                 <Card className="border-destructive/30 bg-destructive/5 shadow-premium h-full flex flex-col items-center justify-center py-16 px-6 rounded-2xl">
