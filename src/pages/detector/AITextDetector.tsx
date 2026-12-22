@@ -646,44 +646,48 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
         limit={limit}
       />
       <div className="max-w-7xl mx-auto space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="min-w-0">
-            <h2 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">AI Detector</h2>
-            <p className="text-muted-foreground mt-2 text-sm md:text-base">Free AI detector for ChatGPT, Claude and AI-generated text — dual engines, multilingual support and sentence-level analysis.</p>
-          </div>
-          <div className="shrink-0 flex items-center gap-3">
-            <LiveUsagePanel
-              featureSlug={FEATURE_SLUG}
-              operationCost={1}
-              operationCostLabel="1 scan"
-              currentDraftText={content}
-              compact={true}
-            />
-            <SubscriptionActions
-              plan={profile?.subscription_plan}
-              status={profile?.subscription_status}
-              planEndDate={profile?.plan_end_date}
-              onRefresh={async () => {
-                await refreshProfile();
-                await refreshEntitlement();
-                window.dispatchEvent(new CustomEvent('subscription-updated'));
-              }}
-              onManage={() => navigate('/dashboard?tab=subscription')}
-            />
-          </div>
-        </div>
+        {!homepage && (
+          <>
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div className="min-w-0">
+                <h2 className="text-2xl md:text-3xl font-extrabold text-foreground tracking-tight">AI Detector</h2>
+                <p className="text-muted-foreground mt-2 text-sm md:text-base">Free AI detector for ChatGPT, Claude and AI-generated text — dual engines, multilingual support and sentence-level analysis.</p>
+              </div>
+              <div className="shrink-0 flex items-center gap-3">
+                <LiveUsagePanel
+                  featureSlug={FEATURE_SLUG}
+                  operationCost={1}
+                  operationCostLabel="1 scan"
+                  currentDraftText={content}
+                  compact={true}
+                />
+                <SubscriptionActions
+                  plan={profile?.subscription_plan}
+                  status={profile?.subscription_status}
+                  planEndDate={profile?.plan_end_date}
+                  onRefresh={async () => {
+                    await refreshProfile();
+                    await refreshEntitlement();
+                    window.dispatchEvent(new CustomEvent('subscription-updated'));
+                  }}
+                  onManage={() => navigate('/dashboard?tab=subscription')}
+                />
+              </div>
+            </div>
 
-        {/* Live Entitlement & Usage Card */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
-          <div className="md:col-span-3">
-            <LiveUsagePanel
-              featureSlug={FEATURE_SLUG}
-              operationCost={1}
-              operationCostLabel="1 scan"
-              currentDraftText={content}
-            />
-          </div>
-        </div>
+            {/* Live Entitlement & Usage Card */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+              <div className="md:col-span-3">
+                <LiveUsagePanel
+                  featureSlug={FEATURE_SLUG}
+                  operationCost={1}
+                  operationCostLabel="1 scan"
+                  currentDraftText={content}
+                />
+              </div>
+            </div>
+          </>
+        )}
 
         {!user && guestUsage && (
           <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">

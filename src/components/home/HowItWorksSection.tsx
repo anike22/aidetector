@@ -23,7 +23,7 @@ const STEPS = [
   {
     icon: LayoutList,
     title: '4. Review Explainable Results',
-    description: 'Review AI, human and mixed probabilities, detected language, sentence-level signals and a full detailed analysis on the detector page.',
+    description: 'Review AI, human and mixed probabilities, the detected language and sentence-level signals right here on the homepage.',
   },
 ];
 
@@ -63,8 +63,8 @@ export default function HowItWorksSection() {
 
         <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
           <Button asChild size="lg">
-            <Link to="/detector">
-              Run an Analysis <ArrowRight className="w-4 h-4 ml-2" />
+            <Link to="/humanizer">
+              Humanize Your Content <ArrowRight className="w-4 h-4 ml-2" />
             </Link>
           </Button>
 

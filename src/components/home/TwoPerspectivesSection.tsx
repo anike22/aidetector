@@ -55,9 +55,9 @@ export default function TwoPerspectivesSection() {
         </div>
 
         <div className="mt-8 text-center">
-          <Button asChild>
+          <Button asChild className="h-auto max-w-full whitespace-normal py-2 text-center">
             <Link to="/detector">
-              Run Full Dual-Mode Analysis <ArrowRight className="w-4 h-4 ml-2" />
+              Run Full Dual-Mode Paper Check <ArrowRight className="w-4 h-4 ml-2" />
             </Link>
           </Button>
         </div>
