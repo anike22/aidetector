@@ -192,7 +192,6 @@ export default function SellPage() {
           <div className="flex flex-wrap justify-center gap-3">
             <Button asChild className="gap-2"><Link to="/login">Log in to your seller account <ArrowRight className="w-4 h-4" /></Link></Button>
             <Button asChild variant="outline"><Link to="/signup">Create an account</Link></Button>
-            <Button asChild variant="ghost"><Link to="/marketplace">Browse marketplace</Link></Button>
           </div>
         </section>
       </MainLayout>
@@ -374,14 +373,6 @@ export default function SellPage() {
               </Card>
             ))}
 
-            {/* View marketplace link */}
-            <div className="text-center mt-4">
-              <Link to="/marketplace">
-                <Button variant="outline" className="gap-2 border-border h-9" onClick={() => {}}>
-                  View Marketplace <ArrowRight className="w-3.5 h-3.5" />
-                </Button>
-              </Link>
-            </div>
           </div>
         ) : null}
 

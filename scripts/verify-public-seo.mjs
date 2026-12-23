@@ -30,7 +30,7 @@ assert.equal(config.trailingSlash, false, 'Canonical URLs must remove trailing s
 for (const source of ['/index.html', '/prerender/home', '/prerender/home/index.html']) {
   assert(config.redirects.some(r => r.source === source && r.destination === '/' && r.permanent === true), `Homepage alias must permanently redirect to /: ${source}`);
 }
-for (const source of ['/tools/12', '/tools/4', '/tools/2']) {
+for (const source of ['/tools/1', '/tools/2', '/tools/3', '/tools/4', '/tools/5', '/tools/8', '/tools/11', '/tools/12']) {
   assert(config.redirects.some(r => r.source === source && r.destination === '/tools' && r.permanent === true), `Broken legacy tool redirect: ${source}`);
 }
 const templateRewriteIndex = config.rewrites.findIndex(r => r.source === '/essay-studio/templates');
