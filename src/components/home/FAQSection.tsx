@@ -37,7 +37,7 @@ export const FAQ_DATA = [
   {
     question: 'Does AIDetector.cx support multiple languages?',
     answer:
-      'Yes. The detector supports 19+ languages including English, Spanish, Arabic, French, German, Portuguese, Italian, Dutch, Russian, Chinese, Japanese, Korean, and others. Each language has an explicit support status (Validated, Beta, or Experimental). Detection uses language-aware calibration rather than applying English-language assumptions across all text.',
+      'Yes. The detector checks text against 27 language profiles. Language identification can be wrong, especially for short or mixed-language passages. Some languages use general calibration settings. Treat experimental results as a starting point for review.',
   },
   {
     question: 'Can teachers detect AI-written essays?',

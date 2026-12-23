@@ -31,6 +31,14 @@ const LANGUAGES: Language[] = [
   { name: 'Turkish', code: 'tr', status: 'Beta' },
   { name: 'Indonesian', code: 'id', status: 'Beta' },
   { name: 'Vietnamese', code: 'vi', status: 'Beta' },
+  { name: 'Bengali', code: 'bn', status: 'Experimental' },
+  { name: 'Urdu', code: 'ur', status: 'Experimental' },
+  { name: 'Malay', code: 'ms', status: 'Experimental' },
+  { name: 'Thai', code: 'th', status: 'Experimental' },
+  { name: 'Swahili', code: 'sw', status: 'Experimental' },
+  { name: 'Amharic', code: 'am', status: 'Experimental' },
+  { name: 'Somali', code: 'so', status: 'Experimental' },
+  { name: 'Afrikaans', code: 'af', status: 'Experimental' },
   { name: 'Dutch', code: 'nl', status: 'Beta' },
 ];
 

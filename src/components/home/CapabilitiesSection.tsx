@@ -22,7 +22,7 @@ const CAPABILITIES = [
   },
   {
     label: 'Multilingual detection',
-    description: 'Language-aware analysis across 19+ languages with explicit calibration status per language.',
+    description: 'Language-aware analysis across 27 language profiles with explicit calibration status per language.',
   },
   {
     label: 'Sentence-level analysis',

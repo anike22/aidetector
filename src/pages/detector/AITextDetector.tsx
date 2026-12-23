@@ -754,7 +754,7 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
                   </div>
                 </CardTitle>
                 <CardDescription className="text-xs text-muted-foreground mt-1 flex flex-wrap gap-3">
-                  <span className="flex items-center gap-1"><Globe className="w-3 h-3" /> 25+ languages</span>
+                  <span className="flex items-center gap-1"><Globe className="w-3 h-3" /> {t("27 language profiles")}</span>
                   <span className="flex items-center gap-1"><Sparkles className="w-3 h-3" /> {t("Sentence-level detection")}</span>
                 </CardDescription>
               </CardHeader>

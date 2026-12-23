@@ -339,10 +339,10 @@ const catalog: Record<string,string[]> = {
   "Ejemplo",
   "Exemplo"
  ],
- "25+ languages": [
-  "Plus de 25 langues",
-  "Más de 25 idiomas",
-  "Mais de 25 idiomas"
+ "27 language profiles": [
+  "27 profils linguistiques",
+  "27 perfiles lingüísticos",
+  "27 perfis linguísticos"
  ],
  "Sentence-level detection": [
   "Analyse par phrase",
