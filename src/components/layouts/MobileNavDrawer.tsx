@@ -29,7 +29,7 @@ interface MobileNavDrawerProps {
 }
 
 const quickActions = [
-  { label: 'Detect AI', href: '/detector', icon: Search },
+  { label: 'AI Paper Checker', href: '/detector', icon: Search },
   { label: 'AI Checker for Bloggers', href: '/ai-checker-for-bloggers', icon: Sparkles },
   { label: 'SEO Assistant', href: '/seo-assistant', icon: FileSearch },
   { label: 'SEO Content Studio', href: '/content-studio', icon: FileEdit },

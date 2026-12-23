@@ -109,6 +109,7 @@ const catalog: Record<string,string[]> = {
   "Planes y precios",
   "Planos e preços"
  ],
+ "AI Paper Checker": ["Vérificateur de documents IA", "Revisor de documentos con IA", "Verificador de documentos com IA"],
  "AI Detector": [
   "Détecteur IA",
   "Detector de IA",
