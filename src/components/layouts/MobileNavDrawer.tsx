@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+import AfricanLanguageMenu from './AfricanLanguageMenu';
 import { LanguageSelector, useUI } from '@/components/LanguageSelector';
 import { useEffect, useState, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -423,20 +425,22 @@ function CollapsibleNavGroup({
                       {sub.items.map((item) => {
                         const isItemActive = active(item.href);
                         return (
-                          <Link
-                            key={item.href}
-                            to={item.href}
-                            onClick={onNavigate}
-                            aria-current={isItemActive ? 'page' : undefined}
-                            className={`flex min-h-[2.75rem] items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                              isItemActive
-                                ? 'bg-accent text-accent-foreground font-semibold'
-                                : 'text-foreground/80 hover:bg-muted hover:text-foreground'
-                            }`}
-                          >
-                            <item.icon className="h-4 w-4 shrink-0" />
-                            <span className="min-w-0 flex-1 truncate">{t(item.label)}</span>
-                          </Link>
+                          <Fragment key={item.href}>
+                            <Link
+                              to={item.href}
+                              onClick={onNavigate}
+                              aria-current={isItemActive ? 'page' : undefined}
+                              className={`flex min-h-[2.75rem] items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                                isItemActive
+                                  ? 'bg-accent text-accent-foreground font-semibold'
+                                  : 'text-foreground/80 hover:bg-muted hover:text-foreground'
+                              }`}
+                            >
+                              <item.icon className="h-4 w-4 shrink-0" />
+                              <span className="min-w-0 flex-1 truncate">{t(item.label)}</span>
+                            </Link>
+                            {group.id === 'tools' && item.href === '/plagiarism-checker' && <AfricanLanguageMenu onNavigate={onNavigate} />}
+                          </Fragment>
                         );
                       })}
                     </div>

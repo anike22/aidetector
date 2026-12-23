@@ -1,3 +1,5 @@
+import { Fragment } from 'react';
+import AfricanLanguageMenu from './AfricanLanguageMenu';
 import { useUI } from '@/components/LanguageSelector';
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
@@ -117,28 +119,31 @@ export default function Navbar() {
                                   const IconComponent = link.icon;
                                   const itemActive = isActive(link.href);
                                   return (
-                                    <DropdownMenuItem key={link.href} asChild className="cursor-pointer focus:bg-muted/60 rounded-xl p-0">
-                                      <Link
-                                        to={link.href}
-                                        className={`flex items-start gap-3 p-2.5 rounded-xl transition-colors ${
-                                          itemActive ? 'bg-primary/10 text-primary' : 'hover:bg-muted/50'
-                                        }`}
-                                      >
-                                        <div className={`mt-0.5 p-2 rounded-lg shrink-0 ${
-                                          itemActive ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary'
-                                        }`}>
-                                          <IconComponent className="w-4 h-4" />
-                                        </div>
-                                        <div className="min-w-0">
-                                          <div className={`font-semibold text-sm ${itemActive ? 'text-primary' : 'text-foreground'}`}>
-                                            {t(link.label)}
+                                    <Fragment key={link.href}>
+                                      <DropdownMenuItem asChild className="cursor-pointer focus:bg-muted/60 rounded-xl p-0">
+                                        <Link
+                                          to={link.href}
+                                          className={`flex items-start gap-3 p-2.5 rounded-xl transition-colors ${
+                                            itemActive ? 'bg-primary/10 text-primary' : 'hover:bg-muted/50'
+                                          }`}
+                                        >
+                                          <div className={`mt-0.5 p-2 rounded-lg shrink-0 ${
+                                            itemActive ? 'bg-primary text-primary-foreground' : 'bg-primary/10 text-primary'
+                                          }`}>
+                                            <IconComponent className="w-4 h-4" />
                                           </div>
-                                          <div className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
-                                            {link.desc}
+                                          <div className="min-w-0">
+                                            <div className={`font-semibold text-sm ${itemActive ? 'text-primary' : 'text-foreground'}`}>
+                                              {t(link.label)}
+                                            </div>
+                                            <div className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
+                                              {link.desc}
+                                            </div>
                                           </div>
-                                        </div>
-                                      </Link>
-                                    </DropdownMenuItem>
+                                        </Link>
+                                      </DropdownMenuItem>
+                                      {group.id === 'tools' && link.href === '/plagiarism-checker' && <AfricanLanguageMenu />}
+                                    </Fragment>
                                   );
                                 })}
                               </div>
