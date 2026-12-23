@@ -272,7 +272,7 @@ export default function AboutPage() {
                   High-throughput REST API endpoints for seamless workflow integration, alongside our transparent AI Tools Directory with multi-factor benchmarks, community reviews, and verified evidence.
                 </p>
                 <div className="pt-3 border-t border-border flex flex-wrap gap-2 text-xs">
-                  <Link to="/api-docs" className="inline-flex items-center text-primary font-medium hover:underline">
+                  <Link to="/api/docs" className="inline-flex items-center text-primary font-medium hover:underline">
                     API Documentation →
                   </Link>
                   <span className="text-muted-foreground/40">•</span>
@@ -560,7 +560,7 @@ export default function AboutPage() {
               <span>AI Tools Directory</span>
             </Link>
             <Link 
-              to="/api-docs" 
+              to="/api/docs" 
               className="p-3.5 rounded-xl border border-border bg-card hover:bg-muted hover:border-primary/30 transition-colors text-xs font-medium text-foreground flex flex-col items-center gap-1.5"
             >
               <Code2 className="w-4 h-4 text-primary" />

@@ -1260,6 +1260,31 @@
       "permanent": true
     },
     {
+      "source": "/tools/1",
+      "destination": "/tools",
+      "permanent": true
+    },
+    {
+      "source": "/tools/3",
+      "destination": "/tools",
+      "permanent": true
+    },
+    {
+      "source": "/tools/5",
+      "destination": "/tools",
+      "permanent": true
+    },
+    {
+      "source": "/tools/8",
+      "destination": "/tools",
+      "permanent": true
+    },
+    {
+      "source": "/tools/11",
+      "destination": "/tools",
+      "permanent": true
+    },
+    {
       "source": "/tools/12",
       "destination": "/tools",
       "permanent": true
