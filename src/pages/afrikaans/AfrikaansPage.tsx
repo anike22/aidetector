@@ -2,7 +2,7 @@ import {Helmet} from 'react-helmet-async';
 import MainLayout from '@/components/layouts/MainLayout';
 import PageMeta from '@/components/common/PageMeta';
 import {applicationEntity,organizationEntity} from '@/lib/trustEvidence';
-import AITextDetector from '../detector/AITextDetector';
+import MultilingualDetectorLink from '../africa/MultilingualDetectorLink';
 import Guide from './Guide';
 import {faq} from './faq';
 import '../africa/africa.css';
@@ -46,7 +46,7 @@ export default function AfrikaansPage(){
  <path d="M70 55V75H230V55M150 75V100" stroke="#22676a" strokeWidth="3" fill="none"/>
  {['skool','boek','skoolboek'].map((word,i)=><g key={word} transform={'translate('+[5,165,85][i]+' '+(i===2?92:5)+')'}>
  <rect width="130" height="53" rx="16" fill={['#99ead6','#ffdf97','#c4ccff'][i]}/><text x="65" y="34" fontSize="21">{word}</text></g>)}</svg></header>
- <section id="check" aria-label="General AI text checker"><AITextDetector/></section>
+ <section id="check" aria-label="General AI text checker"><MultilingualDetectorLink/></section>
  <div className="al-trust">Balanced and High-Sensitivity · Sentence highlights · <a href="/privacy">Privacy policy</a></div>
  <nav className="al-links" aria-label="Afrikaans guide">{links.map(([anchor,name])=><a key={anchor} href={'#'+anchor}>{name}</a>)}</nav>
  <Guide/></div></MainLayout>

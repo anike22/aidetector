@@ -2,7 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import PageMeta from '@/components/common/PageMeta';
 import MainLayout from '@/components/layouts/MainLayout';
 import { applicationEntity, organizationEntity } from '@/lib/trustEvidence';
-import AITextDetector from '../detector/AITextDetector';
+import MultilingualDetectorLink from '../africa/MultilingualDetectorLink';
 import Guide from './Guide';
 import { faq } from './faq';
 import '../africa/africa.css';
@@ -41,7 +41,7 @@ export default function HausaPage(){
  <path d="M0 68L58 10H206L264 68L206 136H58Z" fill="#272f74"/>
  <path d="M73 32H187L177 23M191 114H77L87 123" stroke="#86eed1" strokeWidth="5" fill="none" strokeLinecap="round"/>
  <text x="132" y="91" fontSize="50" fontWeight="700" fill="white" textAnchor="middle">Ɓ Ɗ Ƙ</text></svg></header>
- <section id="check" aria-label="Review Hausa writing"><AITextDetector/></section>
+ <section id="check" aria-label="Review Hausa writing"><MultilingualDetectorLink/></section>
  <div className="al-trust">Balanced and High-Sensitivity · Sentence highlights · <a href="/privacy">Privacy policy</a></div>
  <nav className="al-links" aria-label="Hausa guide">{links.map(([key,name])=><a key={key} href={'#'+key}>{name}</a>)}</nav>
  <Guide/></div></MainLayout>

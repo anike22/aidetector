@@ -2,7 +2,7 @@ import {Helmet} from 'react-helmet-async';
 import MainLayout from '@/components/layouts/MainLayout';
 import PageMeta from '@/components/common/PageMeta';
 import {applicationEntity,organizationEntity} from '@/lib/trustEvidence';
-import AITextDetector from '../detector/AITextDetector';
+import MultilingualDetectorLink from '../africa/MultilingualDetectorLink';
 import Guide from './Guide';
 import {faq} from './faq';
 import '../africa/africa.css';
@@ -43,7 +43,7 @@ export default function XhosaPage(){
  <a lang="xh" href="#xhosa">Funda isikhokelo ngesiXhosa</a> · <a href="#compare">Compare three languages</a></div>
  <svg viewBox="0 0 320 142" aria-hidden="true" fontWeight="700" fill="#17234d" lang="xh">
  {[['Umfundi','uyafunda'],['Abafundi','bayafunda']].map(([a,b],i)=><g key={a} transform={'translate(0 '+(i*73+2)+')'}><rect width="320" height="60" rx="16" fill={i?'#bceadd':'#ffdfa2'}/><text x="18" y="38" fontSize="22">{a}</text><path d="M127 31h28m-6 -6 6 6 -6 6" stroke="currentColor" fill="none" strokeWidth="2"/><text x="170" y="38" fontSize="22">{b}</text></g>)}</svg></header>
- <section id="check" aria-label="General AI text checker"><AITextDetector/></section>
+ <section id="check" aria-label="General AI text checker"><MultilingualDetectorLink/></section>
  <div className="al-trust">Balanced and High-Sensitivity · Sentence highlights · <a href="/privacy">Privacy policy</a></div>
  <nav className="al-links" aria-label="Xhosa guide">{links.map(([anchor,name])=><a key={anchor} href={'#'+anchor}>{name}</a>)}</nav>
  <Guide/></div></MainLayout>

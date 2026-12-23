@@ -177,13 +177,10 @@ try {
       const canonicalUrl = 'https://aidetector.cx' + pathname;
       const africa = ['/african-language-ai-detector', '/igbo-ai-detector', '/yoruba-ai-detector', '/hausa-ai-detector', '/pidgin-ai-detector', '/swahili-ai-detector','/amharic-ai-detector','/zulu-ai-detector','/afrikaans-ai-detector','/xhosa-ai-detector','/somali-ai-detector','/luganda-ai-detector','/kinyarwanda-ai-detector'].includes(pathname);
       if (africa) {
-        // A build visitor's usage is never the next reader's entitlement.
-        // Strip only the two live status panels from the static detector shell.
-        const form = document.querySelector('#check textarea')?.closest('.grid[class~="lg:grid-cols-12"]');
-        const usage = form?.previousElementSibling;
-        if (!usage?.classList.contains('md:grid-cols-3')) throw new Error('Review African page snapshot boundaries');
-        usage.previousElementSibling?.querySelector(':scope > .shrink-0')?.remove();
-        usage.remove();
+        const link = document.querySelector('#check a[href="/#detector-input"]');
+        if (!link || document.querySelector('#check textarea')) {
+          throw new Error('Expected a homepage detector link instead of an embedded editor');
+        }
         // Vite injects a loopback URL when loading the lazy route stylesheet.
         for (const link of document.querySelectorAll('link[rel="stylesheet"][href]')) {
           const href = new URL(link.href);
@@ -387,8 +384,18 @@ try {
       }
       return route.continue();
     });
-    await testPage.goto(origin + '/', { waitUntil: 'domcontentloaded', timeout: 45000 });
+    const checkAnchor = process.env.VERCEL_ENV === 'preview';
+    await testPage.goto(origin + (checkAnchor ? '/#detector-input' : '/'), { waitUntil: 'domcontentloaded', timeout: 45000 });
     await testPage.waitForSelector('#root [data-home-section-failed]', { state: 'attached', timeout: 15000 });
+    if (checkAnchor) {
+      await testPage.waitForFunction(() => {
+        const input = document.querySelector('textarea#detector-input');
+        const box = input?.getBoundingClientRect();
+        return input && input === document.activeElement && box.top < innerHeight && box.bottom > 0 &&
+          document.querySelector('#home-text-tab[aria-pressed="true"]');
+      }, undefined, { timeout: 15000 });
+      console.log('Verified multilingual link opens the focused homepage text editor.');
+    }
     if (!blocked) throw new Error('Did not intercept HowItWorksSection');
     await testPage.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))));
     await testPage.evaluate(() => {

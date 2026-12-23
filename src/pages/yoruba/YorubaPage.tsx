@@ -2,7 +2,7 @@ import {Helmet} from 'react-helmet-async';
 import PageMeta from '@/components/common/PageMeta';
 import MainLayout from '@/components/layouts/MainLayout';
 import {applicationEntity,organizationEntity} from '@/lib/trustEvidence';
-import AITextDetector from '../detector/AITextDetector';
+import MultilingualDetectorLink from '../africa/MultilingualDetectorLink';
 import Guide from './Guide';
 import {faq} from './faq';
 import '../africa/africa.css';
@@ -40,7 +40,7 @@ export default function YorubaPage(){
  <rect width="74" height="180" rx="24" fill={i===1?'#086656':'#353c99'}/>
  {[0,1,2].map(k=><path key={k} d={'M16 '+(28+k*25)+'h42'} stroke={i===k?'#98ffe7':'#ffffff55'} strokeWidth={i===k?7:2} strokeLinecap="round"/>)}
  <text x="37" y="149" textAnchor="middle" fontSize="50" fill="white">{v}</text></g>)}</svg></header>
- <section id="check" aria-label="Review Yoruba text"><AITextDetector/></section>
+ <section id="check" aria-label="Review Yoruba text"><MultilingualDetectorLink/></section>
  <div className="al-trust">Balanced and High-Sensitivity modes · Sentence highlights · <a href="/privacy">Privacy policy</a></div>
  <nav className="al-links" aria-label="Yoruba resources">{links.map(([id,label])=><a key={id} href={'#'+id}>{label}</a>)}</nav>
  <Guide/></div></MainLayout>

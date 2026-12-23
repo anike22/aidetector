@@ -2,7 +2,7 @@ import {Helmet} from 'react-helmet-async';
 import MainLayout from '@/components/layouts/MainLayout';
 import PageMeta from '@/components/common/PageMeta';
 import {applicationEntity,organizationEntity} from '@/lib/trustEvidence';
-import AITextDetector from '../detector/AITextDetector';
+import MultilingualDetectorLink from '../africa/MultilingualDetectorLink';
 import Guide from './Guide';
 import {faq} from './faq';
 import '../africa/africa.css';
@@ -44,7 +44,7 @@ export default function ZuluPage(){
  <svg viewBox="0 0 300 155" aria-hidden="true" textAnchor="middle" fontWeight="700" fill="#17234d">
  {['cela','qala','xoxa'].map((word,i)=><g key={word} transform={'translate('+(i*96+7)+' 7)'}>
  <rect width="90" height="137" rx="22" fill={['#99ead6','#ffdf97','#c4ccff'][i]}/><text x="45" y="75" fontSize="66">{word[0]}</text><text x="45" y="114" fontSize="19">{word}</text></g>)}</svg></header>
- <section id="check" aria-label="General AI text checker"><AITextDetector/></section>
+ <section id="check" aria-label="General AI text checker"><MultilingualDetectorLink/></section>
  <div className="al-trust">Balanced and High-Sensitivity · Sentence highlights · <a href="/privacy">Privacy policy</a></div>
  <nav className="al-links" aria-label="Zulu guide">{links.map(([anchor,name])=><a key={anchor} href={'#'+anchor}>{name}</a>)}</nav>
  <Guide/></div></MainLayout>

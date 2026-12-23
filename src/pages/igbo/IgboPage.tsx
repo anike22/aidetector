@@ -2,7 +2,7 @@ import {Helmet} from 'react-helmet-async';
 import PageMeta from '@/components/common/PageMeta';
 import MainLayout from '@/components/layouts/MainLayout';
 import {applicationEntity,organizationEntity} from '@/lib/trustEvidence';
-import AITextDetector from '../detector/AITextDetector';
+import MultilingualDetectorLink from '../africa/MultilingualDetectorLink';
 import Reading from './Reading';
 import {faq} from './faq';
 import '../africa/africa.css';
@@ -37,7 +37,7 @@ export default function IgboPage(){
  <a href="#asusu-igbo" lang="ig">Gụọ nkọwa a n’asụsụ Igbo ↓</a><a href="#examples">Explore Igbo Writing Examples ↓</a></div>
  <svg viewBox="0 0 264 174" aria-hidden="true">{['ị','ọ','ụ','ṅ'].map((ch,i)=><g key={ch} transform={'translate('+(i%2*120+12)+' '+(Math.floor(i/2)*82+6)+')'}>
  <rect width="110" height="72" rx="18" fill={i===0||i===3?'#353c99':'#086656'}/><text x="55" y="50" textAnchor="middle" fontSize="44" fontWeight="600" fill="white">{ch}</text></g>)}</svg></header>
- <section id="check" aria-label="Check Igbo writing"><AITextDetector/></section>
+ <section id="check" aria-label="Check Igbo writing"><MultilingualDetectorLink/></section>
  <nav className="al-links" aria-label="Igbo guide">{[['check','AI Detector'],['how','How It Works'],['language','Igbo Language'],['examples','Writing Examples'],['dialects','Dialects'],['accuracy','Accuracy'],['faq','FAQs'],['research','Research']].map(([id,label])=><a key={id} href={'#'+id}>{label}</a>)}</nav>
  <Reading/></div></MainLayout>
 }

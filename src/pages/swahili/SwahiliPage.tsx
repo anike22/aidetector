@@ -2,7 +2,7 @@ import {Helmet} from 'react-helmet-async';
 import MainLayout from '@/components/layouts/MainLayout';
 import PageMeta from '@/components/common/PageMeta';
 import {applicationEntity,organizationEntity} from '@/lib/trustEvidence';
-import AITextDetector from '../detector/AITextDetector';
+import MultilingualDetectorLink from '../africa/MultilingualDetectorLink';
 import Guide from './Guide';
 import {faq} from './faq';
 import '../africa/africa.css';
@@ -45,7 +45,7 @@ export default function SwahiliPage(){
  <text x="150" y="32" fontSize="25">Ninakupenda</text>
  {['Ni','na','ku','pend','a'].map((part,i)=><g key={part} transform={'translate('+(i*60)+' 54)'}><rect width="57" height="49" rx="11" fill={['#97efdb','#c6cdff','#ffe7aa','#a2dfff','#ffbaba'][i]}/><text x="28" y="31" fontSize="19">{part}</text></g>)}
  <text x="150" y="136" fontSize="20">I love you</text></svg></header>
- <section id="check" aria-label="General AI text checker"><AITextDetector/></section>
+ <section id="check" aria-label="General AI text checker"><MultilingualDetectorLink/></section>
  <div className="al-trust">Balanced and High-Sensitivity · Sentence highlights · <a href="/privacy">Privacy policy</a></div>
  <nav className="al-links" aria-label="Swahili guide">{links.map(([anchor,name])=><a key={anchor} href={'#'+anchor}>{name}</a>)}</nav>
  <Guide/></div></MainLayout>

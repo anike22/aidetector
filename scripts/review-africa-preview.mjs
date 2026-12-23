@@ -32,7 +32,7 @@ export async function reviewAfricaPreview(page, dist, browserErrors) {
       unique: ['title','h1','meta[name="description"]','link[rel="canonical"]','meta[property="og:image"]','meta[name="twitter:image"]'].every(one),
       og: document.querySelector('meta[property="og:image"]').content === document.querySelector('meta[name="twitter:image"]').content,
       canonical:document.querySelector('link[rel="canonical"]').href,
-      input: !!document.querySelector('#check textarea')
+      detectorLink: one('#check a[href="/#detector-input"]') && !document.querySelector('#check textarea')
     };
   });
   console.log('[africa-check]',JSON.stringify(check));

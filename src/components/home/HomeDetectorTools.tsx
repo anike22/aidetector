@@ -1,5 +1,5 @@
 import { useUI } from '@/components/LanguageSelector';
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { FileText, ImageIcon, Video, ScanFace, ClipboardList, TextSearch, Quote, ShieldAlert, Mic, Activity } from 'lucide-react';
 import AITextDetector from '@/pages/detector/AITextDetector';
 import { PremiumGate } from '@/pages/detector/DetectorShared';
@@ -36,6 +36,15 @@ const TABS: { id: TabId; label: string; icon: typeof FileText; badge?: string }[
 export default function HomeDetectorTools({ homepageSample }: { homepageSample?: string }) {
   const { t } = useUI();
   const [activeTab, handleTabChange] = useState<TabId>('text');
+  useEffect(() => {
+    if (window.location.hash !== '#detector-input') return;
+    const frame = requestAnimationFrame(() => {
+      const editor = document.getElementById('detector-input');
+      editor?.focus({ preventScroll: true });
+      editor?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const { profile } = useAuth();
   const { summary } = useEntitlement('text_detect_aggressive');
   const hasPremiumAccess = profile?.role === 'admin' || summary?.isPaidActive === true;

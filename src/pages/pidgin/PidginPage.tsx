@@ -2,7 +2,7 @@ import {Helmet} from 'react-helmet-async';
 import MainLayout from '@/components/layouts/MainLayout';
 import PageMeta from '@/components/common/PageMeta';
 import {applicationEntity,organizationEntity} from '@/lib/trustEvidence';
-import AITextDetector from '../detector/AITextDetector';
+import MultilingualDetectorLink from '../africa/MultilingualDetectorLink';
 import Guide from './Guide';
 import {faq} from './faq';
 import '../africa/africa.css';
@@ -40,7 +40,7 @@ export default function PidginPage(){
  <svg viewBox="0 0 260 156" aria-hidden="true"><path fill="#30388b" d="M2 24Q2 4 22 4H162Q182 4 182 24V44Q182 64 162 64H56L20 82V64Q2 64 2 44Z"/>
  <path fill="#086655" d="M61 102Q61 82 81 82H237Q257 82 257 102V123Q257 142 238 142V156L206 142H81Q61 142 61 122Z"/>
  <g textAnchor="middle" fontSize="24" fontWeight="700" fill="white"><text x="92" y="43">How far?</text><text x="159" y="121">No wahala</text></g></svg></header>
- <section id="check" aria-label="General AI text checker"><AITextDetector/></section>
+ <section id="check" aria-label="General AI text checker"><MultilingualDetectorLink/></section>
  <div className="al-trust">Balanced and High-Sensitivity · Sentence highlights · <a href="/privacy">Privacy policy</a></div>
  <nav className="al-links" aria-label="Pidgin guide">{links.map(([anchor,name])=><a key={anchor} href={'#'+anchor}>{name}</a>)}</nav>
  <Guide/></div></MainLayout>

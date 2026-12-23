@@ -2,7 +2,7 @@ import { Helmet } from 'react-helmet-async';
 import MainLayout from '@/components/layouts/MainLayout';
 import PageMeta from '@/components/common/PageMeta';
 import {applicationEntity,organizationEntity} from '@/lib/trustEvidence';
-import AITextDetector from '../detector/AITextDetector';
+import MultilingualDetectorLink from '../africa/MultilingualDetectorLink';
 import Explorer,{Atlas} from './Explorer';
 import Guide from './Guide';
 import {languages} from './languages';
@@ -37,9 +37,9 @@ export default function AfricanLanguagePage(){
  <nav aria-label="Breadcrumb" className="al-crumb"><a href="/">Home</a> / <span aria-current="page">{name}</span></nav>
  <header className="al-hero"><div><div className="al-label">Free AI Checker for African Languages</div>
  <h1>{name}</h1><p>Check an essay, article or translation in its original language. Explore how spelling, script and switches between languages can shape a result.</p>
- <a href="#check">Check Your Text for AI ↓</a> <a href="#languages">Explore African Languages ↓</a></div><Atlas/></header>
+ <a href="/#detector-input">Check Your Text for AI →</a> <a href="#languages">Explore African Languages ↓</a></div><Atlas/></header>
  <nav aria-label="On this page" className="al-links">{[['check','AI Detector'],['languages','Languages'],['how','How It Works'],['challenges','Language Challenges'],['research','Research'],['faq','FAQs']].map(([id,label])=><a href={'#'+id} key={id}>{label}</a>)}</nav>
- <section aria-label="Check your writing" id="check"><AITextDetector/></section>
+ <section aria-label="Check your writing" id="check"><MultilingualDetectorLink/></section>
  <p className="al-trust">Balanced and High-Sensitivity modes · Sentence-level insights · Guest checks within your allowance</p>
  <Explorer/><Guide/>
  </div></MainLayout>

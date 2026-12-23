@@ -2,7 +2,7 @@ import {Helmet} from 'react-helmet-async';
 import MainLayout from '@/components/layouts/MainLayout';
 import PageMeta from '@/components/common/PageMeta';
 import {applicationEntity,organizationEntity} from '@/lib/trustEvidence';
-import AITextDetector from '../detector/AITextDetector';
+import MultilingualDetectorLink from '../africa/MultilingualDetectorLink';
 import Guide from './Guide';
 import {faq} from './faq';
 import '../africa/africa.css';
@@ -43,7 +43,7 @@ export default function KinyarwandaPage(){
  <a href="#kinyarwanda" lang="rw">Soma ibisobanuro</a> · <a href="#agreement">Try the agreement exercise</a></div>
  <svg viewBox="0 0 330 154" aria-hidden="true" fill="#132849" fontWeight="700" lang="rw">
  {['Igitabo','Ibitabo'].map((word,i)=><g key={word} transform={'translate(0 '+(i*78+2)+')'}><rect width="328" height="68" rx="18" fill={i?'#aee6da':'#ffdfa2'}/><text x="18" y="43" fontSize="24">{word}</text><text x="148" y="43" fontSize="22">ni</text><text x="209" y="43" fontSize="24">{i?'byiza':'cyiza'}</text><path d="M25 51H56M211 51H242" stroke="#13554f" strokeWidth="3"/></g>)}</svg></header>
- <section id="check" aria-label="General AI text checker"><AITextDetector/></section>
+ <section id="check" aria-label="General AI text checker"><MultilingualDetectorLink/></section>
  <div className="al-trust">Balanced and High-Sensitivity · Sentence highlights · <a href="/privacy">Privacy policy</a></div>
  <nav className="al-links" aria-label="Kinyarwanda guide">{links.map(([anchor,name])=><a key={anchor} href={'#'+anchor}>{name}</a>)}</nav>
  <Guide/></div></MainLayout>

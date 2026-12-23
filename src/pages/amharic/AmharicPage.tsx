@@ -2,7 +2,7 @@ import {Helmet} from 'react-helmet-async';
 import MainLayout from '@/components/layouts/MainLayout';
 import PageMeta from '@/components/common/PageMeta';
 import {applicationEntity,organizationEntity} from '@/lib/trustEvidence';
-import AITextDetector from '../detector/AITextDetector';
+import MultilingualDetectorLink from '../africa/MultilingualDetectorLink';
 import Guide from './Guide';
 import {faq} from './faq';
 import '../africa/africa.css';
@@ -44,7 +44,7 @@ export default function AmharicPage(){
  <svg viewBox="0 0 300 155" aria-hidden="true" textAnchor="middle" fontWeight="700" fill="#17234d">
  {['ሰ','ላ','ም'].map((part,i)=><g key={part} transform={'translate('+(i*96+8)+' 12)'}><rect width="89" height="88" rx="16" fill={['#97efdb','#ffe7aa','#c6cdff'][i]}/><text lang="am" x="44" y="60" fontSize="45">{part}</text></g>)}
  <text x="150" y="135" fontSize="21">Selam · Hello</text></svg></header>
- <section id="check" aria-label="General AI text checker"><AITextDetector/></section>
+ <section id="check" aria-label="General AI text checker"><MultilingualDetectorLink/></section>
  <div className="al-trust">Balanced and High-Sensitivity · Sentence highlights · <a href="/privacy">Privacy policy</a></div>
  <nav className="al-links" aria-label="Amharic guide">{links.map(([anchor,name])=><a key={anchor} href={'#'+anchor}>{name}</a>)}</nav>
  <Guide/></div></MainLayout>

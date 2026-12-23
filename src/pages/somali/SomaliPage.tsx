@@ -2,7 +2,7 @@ import {Helmet} from 'react-helmet-async';
 import MainLayout from '@/components/layouts/MainLayout';
 import PageMeta from '@/components/common/PageMeta';
 import {applicationEntity,organizationEntity} from '@/lib/trustEvidence';
-import AITextDetector from '../detector/AITextDetector';
+import MultilingualDetectorLink from '../africa/MultilingualDetectorLink';
 import Guide from './Guide';
 import {faq} from './faq';
 import '../africa/africa.css';
@@ -45,7 +45,7 @@ export default function SomaliPage(){
  {['bur','buur'].map((word,i)=><g key={word} transform={'translate('+(i*155)+' 3)'}><rect width="146" height="134" rx="19" fill={i?'#b1e9df':'#ffe1a5'}/>
  <path d={i?'M28 56L64 16L83 36L96 25L122 56Z':'M37 39Q75 1 109 39L96 57H50Z'} fill="#fff"/><path d={i?'M28 56L64 16L83 36L96 25L122 56':'M37 39H109L96 57H50Z'} stroke="#26436a" fill="none" strokeWidth="3"/>
  <text x="73" y="91" fontWeight="700" fontSize="30" lang="so">{word}</text><text x="73" y="117" fontSize="17">{i?'hill':'flour'}</text></g>)}</svg></header>
- <section id="check" aria-label="General AI text checker"><AITextDetector/></section>
+ <section id="check" aria-label="General AI text checker"><MultilingualDetectorLink/></section>
  <div className="al-trust">Balanced and High-Sensitivity · Sentence highlights · <a href="/privacy">Privacy policy</a></div>
  <nav className="al-links" aria-label="Somali guide">{links.map(([anchor,name])=><a key={anchor} href={'#'+anchor}>{name}</a>)}</nav>
  <Guide/></div></MainLayout>
