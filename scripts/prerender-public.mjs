@@ -316,7 +316,20 @@ try {
   await Promise.all(Array.from({length:1}, async () => {
     while (next < paths.length) {
       const pathname = paths[next++];
-      try { await renderPage(pathname); } catch (error) { throw new Error(`Prerender failed for ${pathname}: ${error.message}`, {cause:error}); }
+      // Each language review opens a second page and captures multiple viewports.
+      // Isolate Chromium state between preview reviews. Never skip assertions.
+      const review = process.env.VERCEL_ENV === 'preview' && pathname.endsWith('-ai-detector');
+      if (review) await resetPrerenderBrowser();
+      try {
+        await renderPage(pathname);
+      } catch (error) {
+        if (!review || error.name !== 'TimeoutError' || !error.message.includes('page.goto:')) {
+          throw new Error(`Prerender failed for ${pathname}: ${error.message}`, {cause:error});
+        }
+        console.warn('[preview-review] Retrying navigation with fresh Chromium:', pathname);
+        await resetPrerenderBrowser();
+        await renderPage(pathname);
+      }
     }
   }));
   // Produce an independent, metadata-neutral client entry. Parse without executing scripts.
