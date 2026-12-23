@@ -1,4 +1,4 @@
-import { LanguageSelector, useUI } from '@/components/LanguageSelector';
+import { useUI } from '@/components/LanguageSelector';
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -62,7 +62,6 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 w-full">
         <div className="flex items-center justify-between gap-2 md:gap-4 min-w-0">
           {/* Logo */}
-          <div className="flex shrink-0 flex-col items-start gap-1">
           <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
             <div className="relative">
               <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full group-hover:bg-primary/30 transition-all"></div>
@@ -80,8 +79,6 @@ export default function Navbar() {
             </span>
           </Link>
 
-            <div className="hidden xl:flex"><LanguageSelector compact /></div>
-          </div>
           {/* Desktop Nav */}
           <nav className="hidden xl:flex items-center gap-1">
             {filteredNavStructure.map((group) => {
