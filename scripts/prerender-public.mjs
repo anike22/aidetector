@@ -218,7 +218,8 @@ try {
         document.head.append(fallback);
       }
       const existingOgImage = document.querySelector('meta[property="og:image"]')?.getAttribute('content')?.trim();
-      const ogImage = africa ? 'https://aidetector.cx/images' + pathname + '.webp'
+      const ogImage = pathname === '/detector' ? 'https://aidetector.cx/brand/ai-paper-checker.png'
+        : africa ? 'https://aidetector.cx/images' + pathname + '.webp'
         : pathname === '/ai-checker-for-bloggers'
         ? 'https://aidetector.cx/AI%20Checker%20For%20Bloggers.jpg'
         : pathname === '/'
