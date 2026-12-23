@@ -1,3 +1,4 @@
+import { useUI } from '@/components/LanguageSelector';
 import { lazy, Suspense, useState } from 'react';
 import { Activity, Languages, Play, Shield, Zap } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
@@ -9,6 +10,7 @@ const PromoVideoModal = lazy(() => import('@/components/promo/PromoVideoModal').
 const BADGES = ['Advanced Multilingual AI Detection', 'Dual Detection', 'Sentence Analysis', 'Explainable Results'];
 
 export default function HeroSection() {
+  const { t } = useUI();
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const location = useLocation();
   const sample = findBenchmarkSample(new URLSearchParams(location.search).get('benchmarkSample'));
@@ -22,10 +24,10 @@ export default function HeroSection() {
         {/* Compact Headline */}
         <div className="text-center max-w-3xl mx-auto mb-3 sm:mb-4">
           <h1 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-extrabold tracking-tight text-foreground leading-tight text-balance">
-            AI Detector for <span className="text-primary">ChatGPT, AI & Human-Written Content</span>
+            {t("AI Detector for")} <span className="text-primary">{t("ChatGPT, AI & Human-Written Content")}</span>
           </h1>
           <p className="mt-2 mx-auto max-w-2xl px-2 text-sm sm:text-base leading-relaxed text-muted-foreground text-balance">
-            Free AI Detector — Check your text below for ChatGPT, Claude, and Gemini patterns with instant, sentence-by-sentence accuracy.
+            {t("Free AI Detector — Check your text below for ChatGPT, Claude, and Gemini patterns with instant, sentence-by-sentence accuracy.")}
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 mt-2.5">
             <Button
@@ -33,15 +35,15 @@ export default function HeroSection() {
               size="sm"
               onClick={() => setIsVideoModalOpen(true)}
               className="h-7 sm:h-8 rounded-full border-primary/30 bg-primary/5 hover:bg-primary/10 text-primary hover:text-primary font-medium text-xs gap-1.5 shadow-sm transition-all hover:scale-[1.02]"
-              aria-label="Watch how AIDetector.cx works product video"
+              aria-label={t("Watch how it works (60s)")}
             >
               <div className="w-4 h-4 rounded-full bg-primary text-primary-foreground flex items-center justify-center">
                 <Play className="w-2.5 h-2.5 fill-current ml-0.5" />
               </div>
-              Watch how it works (60s)
+              {t("Watch how it works (60s)")}
             </Button>
             <span className="text-xs text-muted-foreground hidden sm:inline">·</span>
-            <span className="text-xs text-muted-foreground italic hidden sm:inline">“Before you trust it, check it.”</span>
+            <span className="text-xs text-muted-foreground italic hidden sm:inline">{t("“Before you trust it, check it.”")}</span>
           </div>
         </div>
 
@@ -56,11 +58,11 @@ export default function HeroSection() {
         <div className="mt-8 pt-8 border-t border-border/50 text-center max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-xs font-semibold text-primary mb-3 uppercase tracking-wide">
             <Languages className="w-3.5 h-3.5" />
-            Advanced Multilingual AI Detection
+            {t("Advanced Multilingual AI Detection")}
           </div>
 
           <p className="text-sm sm:text-base text-muted-foreground leading-relaxed text-pretty max-w-2xl mx-auto mb-4">
-            Detect AI-generated, human-written and mixed content across multiple languages with independent detection modes, sentence-level analysis and explainable results.
+            {t("Detect AI-generated, human-written and mixed content across multiple languages with independent detection modes, sentence-level analysis and explainable results.")}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-2">
@@ -69,7 +71,7 @@ export default function HeroSection() {
                 {b === 'Dual Detection' && <Shield className="w-3 h-3 text-primary" />}
                 {b === 'Sentence Analysis' && <Zap className="w-3 h-3 text-primary" />}
                 {b === 'Explainable Results' && <Activity className="w-3 h-3 text-primary" />}
-                {b}
+                {t(b)}
               </span>
             ))}
           </div>

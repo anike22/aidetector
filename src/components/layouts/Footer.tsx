@@ -1,3 +1,4 @@
+import { LanguageSelector, useUI } from '@/components/LanguageSelector';
 import { EntityPolicyLinks } from '@/components/trust/TestimonialsAndEntitySection';
 import { applicationEntity, organizationEntity } from '@/lib/trustEvidence';
 import { useState, useEffect } from 'react';
@@ -51,6 +52,7 @@ const footerColumns = [
 ];
 
 export default function Footer() {
+  const { t } = useUI();
   const { pathname } = useLocation();
   const [socialLinks, setSocialLinks] = useState<any[]>([]);
   const { isFeatureVisible: checkFeatureVisible } = useFeatureFlags();
@@ -155,7 +157,7 @@ export default function Footer() {
           {visibleColumns.map((col) => (
             <div key={col.title}>
               <h3 className="font-bold text-sm mb-5 text-foreground uppercase tracking-wider text-xs font-mono text-muted-foreground">
-                {col.title}
+                {t(col.title)}
               </h3>
               <ul className="space-y-3">
                 {col.links.map((link) => (
@@ -168,7 +170,7 @@ export default function Footer() {
                           : 'text-muted-foreground hover:text-primary font-medium'
                       }`}
                     >
-                      {link.label}
+                      {t(link.label)}
                     </Link>
                   </li>
                 ))}
@@ -177,6 +179,7 @@ export default function Footer() {
           ))}
         </div>
 
+        <div className="flex justify-center pb-5 md:justify-start"><LanguageSelector /></div>
         {/* Bottom bar */}
         <div className="border-t border-border/70 pt-8 flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-muted-foreground">
           <p className="font-medium">
@@ -184,7 +187,7 @@ export default function Footer() {
           </p>
           <div className="flex flex-wrap items-center gap-6">
             {typeof window !== 'undefined' && window.location.origin === ANALYTICS_ORIGIN && window.top === window.self && (
-              <button type="button" className="underline hover:text-primary" onClick={() => window.dispatchEvent(new Event(SETTINGS_EVENT))}>Cookie Settings</button>
+              <button type="button" className="underline hover:text-primary" onClick={() => window.dispatchEvent(new Event(SETTINGS_EVENT))}>{t("Cookie Settings")}</button>
             )}
             <span className="flex items-center gap-1.5">
               <Shield className="w-3.5 h-3.5 text-emerald-500" /> Security controls in place

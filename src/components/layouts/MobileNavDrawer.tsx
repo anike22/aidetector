@@ -1,3 +1,4 @@
+import { LanguageSelector, useUI } from '@/components/LanguageSelector';
 import { useEffect, useState, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -35,6 +36,7 @@ const quickActions = [
 ];
 
 export function MobileNavDrawer({ mobileOpen, setMobileOpen, handleSignOut }: MobileNavDrawerProps) {
+  const { t } = useUI();
   const { user, profile } = useAuth();
   const { usageStats, unreadNotifications } = useLifecycle();
   const { organizations, currentOrganization, setCurrentOrganization, refreshTeams, organizationMembers } = useTeam();
@@ -149,6 +151,7 @@ export function MobileNavDrawer({ mobileOpen, setMobileOpen, handleSignOut }: Mo
           </div>
 
           <div className="flex-1 overflow-y-auto">
+            <div className="px-4 py-3"><LanguageSelector /></div>
             {/* Profile card */}
             {user && (
               <div className="border-b border-border/50 p-4">
@@ -231,7 +234,7 @@ export function MobileNavDrawer({ mobileOpen, setMobileOpen, handleSignOut }: Mo
                     }`}
                   >
                     {link.icon && <link.icon className="h-4 w-4 shrink-0" />}
-                    <span className="min-w-0 flex-1 truncate">{link.label}</span>
+                    <span className="min-w-0 flex-1 truncate">{t(link.label)}</span>
                   </Link>
                 ))}
               </div>
@@ -250,7 +253,7 @@ export function MobileNavDrawer({ mobileOpen, setMobileOpen, handleSignOut }: Mo
                       className="flex flex-col items-start gap-2 rounded-lg border border-border bg-card p-3 text-sm font-medium text-foreground transition-colors hover:border-accent hover:bg-accent/5"
                     >
                       <action.icon className="h-4 w-4 text-accent" />
-                      <span className="leading-tight">{action.label}</span>
+                      <span className="leading-tight">{t(action.label)}</span>
                     </Link>
                   ))}
                   {!isPaid && (
@@ -327,12 +330,12 @@ export function MobileNavDrawer({ mobileOpen, setMobileOpen, handleSignOut }: Mo
                 className="w-full justify-start gap-2 font-medium"
                 onClick={() => { setMobileOpen(false); handleSignOut(); }}
               >
-                <LogOut className="h-4 w-4" /> Sign Out
+                <LogOut className="h-4 w-4" /> {t("Sign Out")}
               </Button>
             ) : (
               <div className="flex flex-col gap-2">
                 <Link to="/login" onClick={() => setMobileOpen(false)}>
-                  <Button variant="outline" className="w-full font-medium">Sign In</Button>
+                  <Button variant="outline" className="w-full font-medium">{t("Sign In")}</Button>
                 </Link>
                 <Link to="/signup" onClick={() => setMobileOpen(false)}>
                   <Button className="w-full font-medium">Get Started Free</Button>
@@ -372,6 +375,7 @@ function CollapsibleNavGroup({
   onNavigate: () => void;
   badgeCount?: number;
 }) {
+  const { t } = useUI();
   const isExpanded = expanded.has(group.id);
   const Icon = group.icon;
   const panelId = `mobile-nav-${group.id}`;
@@ -393,7 +397,7 @@ function CollapsibleNavGroup({
         }`}
       >
         <Icon className="h-4 w-4 shrink-0" />
-        <span className="min-w-0 flex-1 truncate text-left">{group.title}</span>
+        <span className="min-w-0 flex-1 truncate text-left">{t(group.title)}</span>
         <ChevronDown
           className={`h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
           aria-hidden="true"
@@ -414,7 +418,7 @@ function CollapsibleNavGroup({
                   group.subcategories.map((sub) => (
                     <div key={sub.title} className="pt-2 first:pt-0">
                       <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">
-                        {sub.title}
+                        {t(sub.title)}
                       </div>
                       {sub.items.map((item) => {
                         const isItemActive = active(item.href);
@@ -431,7 +435,7 @@ function CollapsibleNavGroup({
                             }`}
                           >
                             <item.icon className="h-4 w-4 shrink-0" />
-                            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                            <span className="min-w-0 flex-1 truncate">{t(item.label)}</span>
                           </Link>
                         );
                       })}
@@ -453,7 +457,7 @@ function CollapsibleNavGroup({
                         }`}
                       >
                         <item.icon className="h-4 w-4 shrink-0" />
-                        <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                        <span className="min-w-0 flex-1 truncate">{t(item.label)}</span>
                         {group.id === 'workspace' && item.label === 'Notifications' && badgeCount ? (
                           <span className="flex h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] font-semibold text-destructive-foreground">
                             {badgeCount > 99 ? '99+' : badgeCount}
@@ -470,7 +474,7 @@ function CollapsibleNavGroup({
                       onClick={onNavigate}
                       className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-primary hover:underline"
                     >
-                      <span>{group.viewAllLink.label}</span>
+                      <span>{t(group.viewAllLink.label)}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>

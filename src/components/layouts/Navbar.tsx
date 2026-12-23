@@ -1,3 +1,4 @@
+import { LanguageSelector, useUI } from '@/components/LanguageSelector';
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -23,6 +24,7 @@ import { LiveUsagePanel } from '@/components/common/LiveUsagePanel';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 
 export default function Navbar() {
+  const { t } = useUI();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
@@ -60,6 +62,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-3 sm:px-4 md:px-6 w-full">
         <div className="flex items-center justify-between gap-2 md:gap-4 min-w-0">
           {/* Logo */}
+          <div className="flex shrink-0 flex-col items-start gap-1">
           <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
             <div className="relative">
               <div className="absolute inset-0 bg-primary/20 blur-xl rounded-full group-hover:bg-primary/30 transition-all"></div>
@@ -77,6 +80,8 @@ export default function Navbar() {
             </span>
           </Link>
 
+            <div className="hidden xl:flex"><LanguageSelector compact /></div>
+          </div>
           {/* Desktop Nav */}
           <nav className="hidden xl:flex items-center gap-1">
             {filteredNavStructure.map((group) => {
@@ -92,7 +97,7 @@ export default function Navbar() {
                         : 'text-foreground/80 hover:text-foreground hover:bg-muted/50'
                     }`}
                   >
-                    {group.title} <ChevronDown className="w-3.5 h-3.5 opacity-60 transition-transform duration-200 group-data-[state=open]:rotate-180" />
+                    {t(group.title)} <ChevronDown className="w-3.5 h-3.5 opacity-60 transition-transform duration-200 group-data-[state=open]:rotate-180" />
                   </DropdownMenuTrigger>
                   
                   <DropdownMenuContent
@@ -108,7 +113,7 @@ export default function Navbar() {
                           {group.subcategories!.map((sub) => (
                             <div key={sub.title} className="space-y-1">
                               <div className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                                {sub.title}
+                                {t(sub.title)}
                               </div>
                               <div className="space-y-0.5">
                                 {sub.items.map((link) => {
@@ -129,7 +134,7 @@ export default function Navbar() {
                                         </div>
                                         <div className="min-w-0">
                                           <div className={`font-semibold text-sm ${itemActive ? 'text-primary' : 'text-foreground'}`}>
-                                            {link.label}
+                                            {t(link.label)}
                                           </div>
                                           <div className="text-xs text-muted-foreground line-clamp-1 mt-0.5">
                                             {link.desc}
@@ -151,7 +156,7 @@ export default function Navbar() {
                               to={group.viewAllLink.href}
                               className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
                             >
-                              {group.viewAllLink.label} <ArrowRight className="w-3.5 h-3.5" />
+                              {t(group.viewAllLink.label)} <ArrowRight className="w-3.5 h-3.5" />
                             </Link>
                           </div>
                         )}
@@ -173,7 +178,7 @@ export default function Navbar() {
                                   <IconComponent className="w-4 h-4" />
                                 </div>
                                 <div className="min-w-0">
-                                  <div className="font-semibold text-sm text-foreground">{link.label}</div>
+                                  <div className="font-semibold text-sm text-foreground">{t(link.label)}</div>
                                   <div className="text-xs text-muted-foreground mt-0.5">{link.desc}</div>
                                 </div>
                               </Link>
@@ -186,7 +191,7 @@ export default function Navbar() {
                               to={group.viewAllLink.href}
                               className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 ml-auto"
                             >
-                              {group.viewAllLink.label} <ArrowRight className="w-3.5 h-3.5" />
+                              {t(group.viewAllLink.label)} <ArrowRight className="w-3.5 h-3.5" />
                             </Link>
                           </div>
                         )}
@@ -207,7 +212,7 @@ export default function Navbar() {
                     : 'text-foreground/80 hover:text-foreground hover:bg-muted/50'
                 }`}
               >
-                {link.label}
+                {t(link.label)}
               </Link>
             ))}
 
@@ -252,7 +257,7 @@ export default function Navbar() {
                       {adminNavStructure.subcategories!.map((sub) => (
                         <div key={sub.title} className="space-y-1">
                           <div className="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                            {sub.title}
+                            {t(sub.title)}
                           </div>
                           <div className="space-y-0.5">
                             {sub.items.map((link) => {
@@ -273,7 +278,7 @@ export default function Navbar() {
                                     </div>
                                     <div className="min-w-0">
                                       <div className={`font-semibold text-xs ${itemActive ? 'text-primary' : 'text-foreground'}`}>
-                                        {link.label}
+                                        {t(link.label)}
                                       </div>
                                       <div className="text-[11px] text-muted-foreground line-clamp-1 mt-0.5">
                                         {link.desc}
@@ -576,7 +581,7 @@ export default function Navbar() {
                     className="text-destructive focus:text-destructive focus:bg-destructive/10 rounded-lg flex items-center gap-2 cursor-pointer"
                     onClick={handleSignOut}
                   >
-                    <LogOut className="w-4 h-4" /> Sign Out
+                    <LogOut className="w-4 h-4" /> {t("Sign Out")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -584,12 +589,12 @@ export default function Navbar() {
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
                 <Link to="/login">
                   <Button variant="ghost" size="sm" className="font-medium text-foreground/80 hover:text-foreground text-xs sm:text-sm px-2.5 sm:px-3 h-8 sm:h-9">
-                    Sign In
+                    {t("Sign In")}
                   </Button>
                 </Link>
                 <Link to="/signup">
                   <Button size="sm" className="font-semibold shadow-hover bg-primary hover:bg-primary/90 text-primary-foreground rounded-full text-xs sm:text-sm px-3 sm:px-4 h-8 sm:h-9">
-                    Start Free
+                    {t("Start Free")}
                   </Button>
                 </Link>
               </div>

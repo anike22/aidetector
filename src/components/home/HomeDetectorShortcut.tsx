@@ -1,9 +1,11 @@
+import { useUI } from '@/components/LanguageSelector';
 import { useEffect, useState } from 'react';
 import { Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import DetectorInputLink from './DetectorInputLink';
 
 export default function HomeDetectorShortcut() {
+  const { t } = useUI();
   const [visible, setVisible] = useState(false);
 
   const [tool, setTool] = useState('AI Text Detector');
@@ -54,15 +56,15 @@ export default function HomeDetectorShortcut() {
         <Button asChild className="w-full h-12 gap-2 font-semibold px-2 text-sm">
           <DetectorInputLink>
             <Shield className="h-4 w-4" aria-hidden="true" />
-            Detect AI Content Free
+            {t("Detect AI Content Free")}
           </DetectorInputLink>
         </Button>
         ) : (
           <Button type="button" onClick={returnToTool}
             className="w-full min-h-12 h-auto gap-2 font-semibold px-2 text-sm whitespace-normal">
             <Shield className="h-4 w-4 shrink-0" aria-hidden="true" />
-            {tool === 'AI Image Detector' ? 'Detect AI Images Free' :
-              tool === 'AI Video Detector' ? 'Detect AI Videos Free' : 'Back to ' + tool}
+            {tool === 'AI Image Detector' ? t('Detect AI Images Free') :
+              tool === 'AI Video Detector' ? t('Detect AI Videos Free') : t('Back to') + ' ' + t(tool)}
           </Button>
         )}
       </div>

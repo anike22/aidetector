@@ -1,3 +1,4 @@
+import { useUI } from '@/components/LanguageSelector';
 import { lazy, Suspense, useState } from 'react';
 import { FileText, ImageIcon, Video, ScanFace, ClipboardList, TextSearch, Quote, ShieldAlert, Mic, Activity } from 'lucide-react';
 import AITextDetector from '@/pages/detector/AITextDetector';
@@ -33,6 +34,7 @@ const TABS: { id: TabId; label: string; icon: typeof FileText; badge?: string }[
 ];
 
 export default function HomeDetectorTools({ homepageSample }: { homepageSample?: string }) {
+  const { t } = useUI();
   const [activeTab, handleTabChange] = useState<TabId>('text');
   const { profile } = useAuth();
   const { summary } = useEntitlement('text_detect_aggressive');
@@ -81,10 +83,10 @@ export default function HomeDetectorTools({ homepageSample }: { homepageSample?:
                 }`}
               >
                 <Icon className="w-4 h-4" />
-                {tab.label}
+                {t(tab.label)}
                 {tab.badge && (
                   <span className="text-[10px] font-semibold bg-primary/10 text-primary px-1.5 py-0.5 rounded-full leading-none">
-                    {tab.badge}
+                    {t(tab.badge)}
                   </span>
                 )}
               </button>

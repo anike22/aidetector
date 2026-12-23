@@ -1,3 +1,4 @@
+import { useUI } from '@/components/LanguageSelector';
 import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import ReviewPromptBanner from '@/components/trust/ReviewPromptBanner';
 import React, { useState, useRef, useEffect } from 'react';
@@ -208,6 +209,7 @@ function DetectorDiagnosticsPanel({ result }: { result: BalancedDetectorResult }
 }
 
 export default function AITextDetector({ homepage = false, homepageSample }: { homepage?: boolean; homepageSample?: string }) {
+  const { t } = useUI();
   const [scannedDraft, setScannedDraft] = useState('');
   const navigate = useNavigate();
   const { trackToolUsage, trackEvent } = useCustomerDataPlatform();
@@ -733,7 +735,7 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
             <Card className="border-border/50 shadow-premium overflow-hidden flex flex-col min-h-[300px] md:h-[480px] rounded-2xl bg-card">
               <CardHeader className="bg-muted/20 border-b border-border/50 py-3.5 px-4 sm:px-5">
                 <CardTitle className="text-sm font-bold text-foreground flex items-center justify-between">
-                  <span className="flex items-center gap-2"><FileText className="w-4 h-4 text-primary" /> Document Content</span>
+                  <span className="flex items-center gap-2"><FileText className="w-4 h-4 text-primary" /> {t("Document Content")}</span>
                   <div className="flex gap-2">
                     <input
                       type="file"
@@ -744,23 +746,23 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
                       onChange={handleFileUpload}
                     />
                     <Button type="button" variant="outline" size="sm" className="h-7 rounded-lg text-xs font-semibold px-2.5" onClick={() => fileInputRef.current?.click()} disabled={isExtracting}>
-                      <Upload className="w-3 h-3 mr-1" /> Upload
+                      <Upload className="w-3 h-3 mr-1" /> {t("Upload")}
                     </Button>
                     <Button type="button" variant="ghost" size="sm" className="h-7 rounded-lg text-xs font-semibold text-muted-foreground px-2" onClick={() => { setContent(''); setUseSample(true); }}>
-                      Try Sample
+                      {t("Try Sample")}
                     </Button>
                   </div>
                 </CardTitle>
                 <CardDescription className="text-xs text-muted-foreground mt-1 flex flex-wrap gap-3">
                   <span className="flex items-center gap-1"><Globe className="w-3 h-3" /> 25+ languages</span>
-                  <span className="flex items-center gap-1"><Sparkles className="w-3 h-3" /> Sentence-level detection</span>
+                  <span className="flex items-center gap-1"><Sparkles className="w-3 h-3" /> {t("Sentence-level detection")}</span>
                 </CardDescription>
               </CardHeader>
               <CardContent className="p-0 flex-1 relative min-h-0 flex flex-col">
                 <Textarea
                   id={homepage ? 'detector-input' : undefined}
                   aria-label={homepage ? 'Text to analyze' : undefined}
-                  placeholder="Paste your text here (minimum 20 words) to detect AI-generated content across languages..."
+                  placeholder={t("Paste your text here (minimum 20 words) to detect AI-generated content across languages...")}
                   className={`${homepage ? "min-h-[clamp(112px,calc(100svh-550px),180px)] sm:min-h-[180px]" : "min-h-[180px]"} w-full h-full resize-none border-0 focus-visible:ring-0 rounded-none p-4 sm:p-5 text-sm sm:text-base leading-relaxed bg-transparent md:overflow-y-auto`}
                   value={activeText}
                   onChange={(e) => { setContent(e.target.value); setUseSample(false); }}
@@ -778,7 +780,7 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
               <div className="p-3.5 sm:p-4 bg-muted/20 border-t border-border/50 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span className={`text-xs font-bold px-2.5 py-1 rounded-md border ${wordCount < 50 ? 'border-warning/50 bg-warning/10 text-warning' : 'border-border/50 bg-background text-muted-foreground'}`}>
-                    {wordCount.toLocaleString()} / {maxWordsPerCheck.toLocaleString()} words
+                    {wordCount.toLocaleString()} / {maxWordsPerCheck.toLocaleString()} {t("words")}
                   </span>
                 </div>
                 <div className="flex gap-2 w-full sm:w-auto">
@@ -790,7 +792,7 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
                     variant="outline"
                     className="flex-1 sm:flex-none h-9 px-4 font-bold text-xs border-primary/20 text-primary hover:bg-primary/10 rounded-xl"
                   >
-                    <UserCheck className="w-3.5 h-3.5 mr-1.5" /> Humanize
+                    <UserCheck className="w-3.5 h-3.5 mr-1.5" /> {t("Humanize")}
                   </Button>
                   <Button
                     onClick={handleAnalyze}
@@ -798,9 +800,9 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
                     className="flex-1 sm:flex-none h-9 px-5 bg-primary text-primary-foreground font-bold text-xs rounded-xl shadow-hover transition-all"
                   >
                     {isAnalyzing ? (
-                      <><RefreshCw className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Analyzing...</>
+                      <><RefreshCw className="w-3.5 h-3.5 mr-1.5 animate-spin" /> {t("Analyzing...")}</>
                     ) : (
-                      <><Shield className="w-3.5 h-3.5 mr-1.5" /> Detect AI</>
+                      <><Shield className="w-3.5 h-3.5 mr-1.5" /> {t("Detect AI")}</>
                     )}
                   </Button>
                 </div>
@@ -865,7 +867,7 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
                   className="w-full sm:w-fit sm:self-end gap-2"
                   onClick={() => navigate('/humanizer', { state: { homepageDetectorDraft: scannedDraft } })}
                 >
-                  <UserCheck className="w-4 h-4" /> Humanize this text
+                  <UserCheck className="w-4 h-4" /> {t("Humanize this text")}
                 </Button>
               )}
               </>
