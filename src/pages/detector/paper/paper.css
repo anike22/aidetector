@@ -1,0 +1,447 @@
+.paper {
+  color: #132b49;
+  background: linear-gradient(#f0f6ff, white 960px);
+  overflow-wrap: anywhere;
+  --ink: #154fc4;
+  --edge: #d5e0ef;
+}
+.paperWrap {
+  width: min(1170px, 94%);
+  margin: auto;
+  padding: 18px 0 70px;
+}
+.paper :where(a) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.paper :focus-visible {
+  outline: 3px solid #175beb !important;
+  outline-offset: 2px;
+}
+.paper :is(section, textarea) {
+  scroll-margin-top: 100px;
+}
+.paperPath {
+  font-size: 14px;
+  color: #48617b;
+}
+.paperHero {
+  text-align: center;
+  margin: 16px auto 24px;
+}
+.paperHero h1 {
+  font-size: clamp(26px, 3vw, 43px);
+  line-height: 1.13;
+  letter-spacing: -0.04em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.paperHero p {
+  max-width: 810px;
+  margin: 12px auto;
+  color: #425a73;
+  line-height: 1.55;
+}
+.paperBar,
+.paperCounts,
+.paperActions,
+.paperSubmit,
+.paperGuide nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.paperBar {
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 650;
+}
+.paperBar button,
+.paperActions button,
+.paperCounts button,
+.paperIntro button,
+.paper select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-weight: 650;
+  color: var(--ink);
+  border-radius: 10px;
+}
+.paper select {
+  background: white;
+  border: 1px solid var(--edge);
+  max-width: 100%;
+}
+.paper button:disabled {
+  cursor: default;
+}
+.paperBar button:hover,
+.paperActions button:hover,
+.paperIntro button:hover,
+.paperCounts button:hover {
+  background: #e5efff;
+}
+.paperUsage:has(> div:empty) {
+  display: none;
+}
+.paperTool > div:last-child > * + * {
+  margin-top: 12px !important;
+}
+.paperColumns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.paperLeft,
+.paperRight {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.paperLeft > div:first-child {
+  order: 3;
+}
+.paperEditor,
+.paperBlank,
+.paperIntro {
+  background: white;
+  border-radius: 19px;
+  border: 1px solid var(--edge);
+  box-shadow: 0 10px 34px #1637710c;
+  min-width: 0;
+}
+.paperEditor {
+  padding: 16px;
+}
+.paperActions {
+  font-size: 15px;
+}
+.paperActions button:first-child {
+  background: #edf4ff;
+}
+.paperActions button + input + button {
+  border: 1px solid #b6caed;
+}
+.paperEditor p,
+.paperCounts,
+.paperBlank small {
+  color: #475f77;
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 10px 0;
+}
+.paperEditor [role='alert'] {
+  color: #a42626;
+}
+.paperEditor textarea {
+  border: 1px solid #cad8e9;
+  border-radius: 12px;
+  background: #fbfdff;
+  min-height: 220px;
+  resize: vertical;
+  padding: 16px;
+  line-height: 1.65;
+  font-size: 16px;
+  color: #172940;
+}
+.paperEditor textarea::placeholder {
+  color: #536980;
+}
+.paperCounts {
+  margin: 0;
+  border-bottom: 1px solid var(--edge);
+}
+.paperCounts span {
+  margin-right: auto;
+}
+.paperSubmit button {
+  min-height: 48px;
+  font-size: 15px;
+  flex: auto;
+}
+.paperSubmit button:last-child {
+  background: #1554ce;
+  color: white;
+  opacity: 1;
+}
+.paperSubmit button:last-child:disabled {
+  background: #526e99;
+}
+.paperBlank,
+.paperIntro {
+  padding: clamp(16px, 2vw, 30px);
+  line-height: 1.6;
+}
+.paperBlank {
+  background: linear-gradient(140deg, #fff, #f4f8ff);
+}
+.paperBlank svg {
+  color: var(--ink);
+  flex: none;
+}
+.paperBlank h2,
+.paperIntro h2 {
+  font-size: 24px;
+  letter-spacing: -0.03em;
+  font-weight: 750;
+  margin: 10px 0;
+}
+.paperBlank p,
+.paperBlank span,
+.paperIntro p {
+  color: #445971;
+  margin: 8px 0;
+  font-size: 15px;
+}
+.paperBlank > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  border-bottom: 1px solid var(--edge);
+  padding: 7px 0;
+}
+.paperBlank b,
+.paperBlank small,
+.paperBlank a {
+  display: block;
+}
+.paperBlank b {
+  color: #142f51;
+}
+.paperBlank a {
+  margin-top: 20px;
+  font-weight: 650;
+}
+.paperColumns:has(.paperIntro) {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.paperGuide {
+  max-width: 840px;
+  margin: 52px auto;
+  color: #304961;
+  line-height: 1.78;
+  font-size: 17px;
+}
+.paperGuide nav {
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 650;
+}
+.paperGuide section {
+  border-top: 1px solid var(--edge);
+  margin-top: 34px;
+  padding-top: 34px;
+}
+.paperGuide h2,
+.paperGuide h3 {
+  font-weight: 750;
+  color: #132b49;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  font-size: clamp(24px, 3vw, 34px);
+  text-wrap: balance;
+}
+.paperGuide h3 {
+  margin-top: 24px;
+  font-size: 21px;
+}
+.paperGuide p {
+  margin: 16px 0;
+}
+.paperGuide figure {
+  background: #f3f7ff;
+  padding: clamp(12px, 3vw, 28px);
+  border-radius: 16px;
+}
+.paperGuide figcaption {
+  font-size: 14px;
+  color: #154aa4;
+  font-weight: 650;
+}
+.paper mark {
+  background: #ffecaf;
+  color: #492e00;
+  padding: 2px;
+}
+.paperGuide table {
+  width: 100%;
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 22px 0;
+  text-align: left;
+}
+.paperGuide th,
+.paperGuide td {
+  padding: 14px;
+  vertical-align: top;
+  border-bottom: 1px solid var(--edge);
+}
+.paperGuide thead {
+  background: #18395e;
+  color: white;
+}
+.paperFlow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  counter-reset: stage;
+  margin: 20px 0;
+}
+.paperFlow li {
+  background: #edf4ff;
+  color: #143968;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 650;
+  padding: 14px;
+  border-radius: 12px;
+}
+.paperFlow li:before {
+  counter-increment: stage;
+  content: counter(stage, decimal-leading-zero);
+  display: block;
+  color: var(--ink);
+  margin-bottom: 12px;
+}
+.paperGuide summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 16px 0;
+  color: #163559;
+}
+.paperGuide details {
+  border-bottom: 1px solid var(--edge);
+}
+@media (max-width: 1099px) {
+  .paperColumns,
+  .paperColumns:has(.paperIntro) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .paperHero {
+    text-align: left;
+    margin: 12px 0;
+  }
+  .paperHero p {
+    font-size: 15px;
+  }
+  .paperBar,
+  .paperActions {
+    font-size: 13px;
+    gap: 4px;
+  }
+  .paperBar label {
+    font-size: 0;
+  }
+  .paperBar select {
+    font-size: 13px;
+    width: 145px;
+  }
+  .paperBar button,
+  .paperActions button {
+    padding: 5px;
+  }
+  .paperEditor {
+    padding: 10px;
+  }
+  .paperEditor textarea {
+    min-height: 172px;
+  }
+  .paperGuide table,
+  .paperGuide tbody,
+  .paperGuide tr,
+  .paperGuide td,
+  .paperGuide th {
+    display: block;
+  }
+  .paperGuide thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .paperGuide tbody th {
+    background: #eaf1fc;
+  }
+  .paperGuide td:before {
+    content: attr(data-label);
+    font-weight: 700;
+    display: block;
+    color: #12499d;
+  }
+  .paperGuide td,
+  .paperGuide th {
+    padding: 10px;
+  }
+  .paperGuide nav a {
+    padding: 10px 4px;
+  }
+  .paperRight :where(div, span) {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .paperRight :where(button) {
+    white-space: normal;
+    height: auto;
+    min-height: 44px;
+  }
+  .paperSubmit button {
+    padding: 8px;
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+.paperAllowance {
+  font-size: 13px;
+  color: #365777;
+  margin-top: 6px !important;
+}
+@media (max-width: 640px) {
+  .paperSubmit {
+    padding-right: 52px;
+  }
+  .paperSubmit button {
+    flex: 1 1 110px;
+  }
+  .paperSubmit button:last-child {
+    order: -1;
+  }
+  .paperCounts button {
+    padding: 4px 6px;
+  }
+  .paperCounts {
+    gap: 4px;
+  }
+}
+@media (max-width: 380px) {
+  .paperHero h1 {
+    font-size: 24px;
+  }
+  .paperHero p {
+    font-size: 14px;
+  }
+  .paperEditor textarea {
+    min-height: 140px;
+  }
+  .paperCounts span {
+    width: 100%;
+  }
+  .paperSubmit button {
+    flex-basis: 100%;
+  }
+}
