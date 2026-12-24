@@ -904,7 +904,7 @@ export const WhatsAppCompressionAIDetectionPage: React.FC = () => {
                     </p>
                   </div>
                   <div className="space-y-2 pt-2">
-                    <Link to="/ai-video-detector?subtab=compare" className="block">
+                    <Link to="/ai-video-detector#compare" className="block">
                       <Button variant="outline" className="w-full text-xs font-semibold gap-2">
                         Compare Two Videos <ArrowRight className="w-4 h-4" />
                       </Button>
