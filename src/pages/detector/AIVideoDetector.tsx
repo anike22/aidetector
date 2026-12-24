@@ -1,7 +1,7 @@
 // ─── AI Video Detector (Phase 1 + Phase 2 Multimodal Forensics) ──────────────
 
 import { useState, useRef, useEffect } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -89,7 +89,13 @@ export default function AIVideoDetector() {
   const { open, featureName, trigger, remaining, limit, openUpgradeModal, closeUpgradeModal } = useUpgradeModal();
 
   const [searchParams, setSearchParams] = useSearchParams();
-  const subtabParam = searchParams.get('subtab') as 'scanner' | 'comparator' | 'live_call' | 'batch' | null;
+  const { hash } = useLocation();
+  const requestedTab = searchParams.get('subtab');
+  const subtabParam = requestedTab === 'compare' || (!requestedTab && hash === '#compare')
+    ? 'comparator'
+    : requestedTab === 'comparator' || requestedTab === 'live_call' || requestedTab === 'batch'
+      ? requestedTab
+      : 'scanner';
 
   const [activeTab, setActiveTab] = useState<'scanner' | 'comparator' | 'live_call' | 'batch'>(
     subtabParam || 'scanner'
