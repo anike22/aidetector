@@ -1,3 +1,4 @@
+importScripts('auth-session.js');
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
     id: "detect-ai",
@@ -25,8 +26,6 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "openTool") {
     openExtensionPopup(request.text, request.tool, sender.tab);
-  } else if (request.action === "sync_token") {
-    chrome.storage.local.set({ sb_token: request.token });
   } else if (request.action === "openDetectPopup") {
     chrome.storage.local.set({ 
       pendingDetection: { text: request.text, url: request.url, title: request.title } 
