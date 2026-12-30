@@ -1,3 +1,4 @@
+import BalancedPreview from './BalancedPreview';
 import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import ReviewPromptBanner from '@/components/trust/ReviewPromptBanner';
 import React, { useState, useRef, useEffect } from 'react';
@@ -218,6 +219,7 @@ export default function AITextDetector() {
   const [content, setContent] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   // ── Dual detector state ─────────────────────────────────────────────────────
+  const [previewInput,setPreviewInput]=useState("");
   const [balancedResult, setBalancedResult] = useState<BalancedDetectorResult | null>(null);
   const [balancedLoading, setBalancedLoading] = useState(false);
   const [balancedError, setBalancedError] = useState<{ message: string; canRetry: boolean } | null>(null);
@@ -345,6 +347,7 @@ export default function AITextDetector() {
     // ── Handle balanced result ────────────────────────────────────────────────
     balancedPromise
       .then(async (bResult) => {
+        setPreviewInput(textToAnalyze);
         setBalancedResult(bResult);
         reviewPrompt.recordSuccessfulScan();
         setBalancedLoading(false);
@@ -578,6 +581,7 @@ export default function AITextDetector() {
       onGuestUsage: !user ? setGuestUsage : undefined,
     })
       .then((bResult) => {
+        setPreviewInput(textToAnalyze);
         setBalancedResult(bResult);
         reviewPrompt.recordSuccessfulScan();
         setBalancedLoading(false);
@@ -784,6 +788,7 @@ export default function AITextDetector() {
             )}
             <div role="status" className="sr-only">{balancedLoading || aggressiveLoading ? 'Checking paper…' : balancedError || aggressiveError || analysisError ? 'Check the errors below.' : result ? 'Analysis ready' : ''}</div>
             {balancedResult && <ReportIntro result={balancedResult} name={submitted.name} changed={submitted.text!==activeText} download={handleDownloadReport}/>}
+            {balancedResult && !balancedLoading && previewInput && <BalancedPreview text={previewInput} />}
             {/* Level 1 & Level 2: Dual Detector Results (Overall result, Balanced & Strict side-by-side) */}
             {(balancedLoading || aggressiveLoading || balancedResult || aggressiveResult || balancedError || aggressiveError) ? (
               <DualDetectorResults

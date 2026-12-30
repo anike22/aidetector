@@ -1,3 +1,4 @@
+import BalancedPreview from './BalancedPreview';
 import { useUI } from '@/components/LanguageSelector';
 import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import ReviewPromptBanner from '@/components/trust/ReviewPromptBanner';
@@ -221,6 +222,7 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
   const [content, setContent] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   // ── Dual detector state ─────────────────────────────────────────────────────
+  const [previewInput,setPreviewInput]=useState("");
   const [balancedResult, setBalancedResult] = useState<BalancedDetectorResult | null>(null);
   const [balancedLoading, setBalancedLoading] = useState(false);
   const [balancedError, setBalancedError] = useState<{ message: string; canRetry: boolean } | null>(null);
@@ -351,6 +353,7 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
     // ── Handle balanced result ────────────────────────────────────────────────
     balancedPromise
       .then(async (bResult) => {
+        setPreviewInput(textToAnalyze);
         setBalancedResult(bResult);
         reviewPrompt.recordSuccessfulScan();
         setBalancedLoading(false);
@@ -585,6 +588,7 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
       onGuestUsage: !user ? setGuestUsage : undefined,
     })
       .then((bResult) => {
+        setPreviewInput(textToAnalyze);
         setBalancedResult(bResult);
         reviewPrompt.recordSuccessfulScan();
         setBalancedLoading(false);
@@ -849,6 +853,7 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
             {balancedResult && reviewPrompt.visible && (
               <ReviewPromptBanner headingId={reviewPrompt.headingId} onSnooze={reviewPrompt.snooze} onOpen={reviewPrompt.markOpened} />
             )}
+            {homepage && balancedResult && !balancedLoading && previewInput && <BalancedPreview text={previewInput} />}
             {/* Level 1 & Level 2: Dual Detector Results (Overall result, Balanced & Strict side-by-side) */}
             {(balancedLoading || aggressiveLoading || balancedResult || aggressiveResult || balancedError || aggressiveError) ? (
               <>
