@@ -1,8 +1,3 @@
-// Balanced Detector Service — thin adapter over the main detector Edge Function.
-// Calibrated for balanced accuracy and reduced false positives.
-// DO NOT alter detection logic here — all logic lives in the Edge Function and
-// the underlying detectorApi.ts / engine pipeline.
-
 import { analyzeText, AnalysisError, type AnalyzeTextOptions } from './detectorApi';
 import type { AdvancedTextAnalysisResult } from './types';
 
@@ -46,7 +41,13 @@ export async function runBalancedDetector(
   text: string,
   options: BalancedDetectorOptions = {}
 ): Promise<BalancedDetectorResult> {
-  const full = await analyzeText(text, options);
+  if (text.trim().split(/\s+/u).length < 50 || text.length > 100000) {
+    throw new AnalysisError('Balanced needs at least 50 words and at most 100,000 characters.', 'VALIDATION_ERROR');
+  }
+  const full = await analyzeText(text, options, async (input, settings) => {
+    const { analyzeBalancedV2 } = await import('./balancedV2');
+    return analyzeBalancedV2(input, settings);
+  });
 
   return {
     ai: full.overall.aiProbability,

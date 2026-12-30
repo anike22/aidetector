@@ -43,7 +43,8 @@ function cryptoKey(): string {
 
 export async function analyzeText(
   text: string,
-  options: AnalyzeTextOptions = {}
+  options: AnalyzeTextOptions = {},
+  analyze: typeof analyzeAdvancedText = analyzeAdvancedText
 ): Promise<AdvancedTextAnalysisResult> {
   const startTime = performance.now();
   if (!text || typeof text !== 'string' || text.trim().length === 0) {
@@ -98,7 +99,7 @@ export async function analyzeText(
   // 2. High-Precision Full Detection Analysis
   let result: AdvancedTextAnalysisResult;
   try {
-    result = await analyzeAdvancedText(text, {
+    result = await analyze(text, {
       contentType: options.contentType || 'auto',
       languageHint: options.languageHint,
       sentenceLevel: options.sentenceLevel !== false,

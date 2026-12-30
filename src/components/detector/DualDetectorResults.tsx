@@ -105,12 +105,12 @@ function RiskBadge({ risk }: { risk: string }) {
   );
 }
 
-function ScoreBar({ label, value, color }: { label: string; value: number; color: string }) {
+function ScoreBar({ label, value, color, display }: { label: string; value: number; color: string; display?: string }) {
   return (
     <div>
       <div className="flex justify-between text-xs mb-1 font-semibold">
         <span className="text-muted-foreground">{label}</span>
-        <span className="text-foreground">{value}%</span>
+        <span className="text-foreground">{display ?? value}%</span>
       </div>
       <div className="w-full bg-muted rounded-full h-1.5">
         <div className={`h-1.5 rounded-full transition-all duration-700`} style={{ width: `${Math.max(1, value)}%`, backgroundColor: color }} />
@@ -209,6 +209,7 @@ function EngineErrorCard({
 // ─── Balanced Detector card (primary, visually dominant) ──────────────────────
 
 function BalancedResultCard({ result }: { result: BalancedDetectorResult }) {
+  const show = (v:number) => v===100?'>99':v===0?'<1':String(v);
   const cardBorder =
     result.verdict === 'likely-ai' || result.verdict === 'mostly-ai-human-edited'
       ? 'border-destructive/30 bg-destructive/5'
@@ -230,7 +231,7 @@ function BalancedResultCard({ result }: { result: BalancedDetectorResult }) {
                 </Badge>
               </div>
               <CardDescription className="text-xs text-muted-foreground mt-1 line-clamp-2">
-                Calibrated for balanced accuracy and reduced false positives.
+                AI evidence score. This does not measure the share of AI-written text.
               </CardDescription>
             </div>
           </div>
@@ -242,14 +243,14 @@ function BalancedResultCard({ result }: { result: BalancedDetectorResult }) {
             <div className="relative shrink-0">
               <ScoreGauge value={result.ai} color={gaugeColor(result.ai)} />
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-xl sm:text-2xl font-black text-foreground leading-none">{result.ai}%</span>
+                <span className="text-xl sm:text-2xl font-black text-foreground leading-none">{show(result.ai)}%</span>
                 <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wide mt-0.5">AI</span>
               </div>
             </div>
             <div className="flex-1 min-w-0 space-y-2.5">
-              <ScoreBar label="AI" value={result.ai} color={gaugeColor(result.ai)} />
-              <ScoreBar label="Human" value={result.human} color="hsl(var(--success))" />
-              <ScoreBar label="Mixed" value={result.mixed} color="hsl(var(--warning))" />
+              <ScoreBar label="AI" display={show(result.ai)} value={result.ai} color={gaugeColor(result.ai)} />
+              <ScoreBar label="Human" display={show(result.human)} value={result.human} color="hsl(var(--success))" />
+              <span className="text-xs text-muted-foreground">Mixed · Not estimated</span>
             </div>
           </div>
 
@@ -286,7 +287,7 @@ function BalancedResultCard({ result }: { result: BalancedDetectorResult }) {
           <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground pt-1 border-t border-border/40">
             <span className="flex items-center gap-1">
               <Activity className="w-3 h-3 text-primary shrink-0" />
-              <span>Confidence:</span>
+              <span>Model margin:</span>
               <span className="font-semibold text-foreground">{result.confidence}% ({result.confidenceLevel})</span>
             </span>
             <span className="flex items-center gap-1">
@@ -450,7 +451,7 @@ export default function DualDetectorResults({
       <div>
         <h2 className="text-base sm:text-lg font-extrabold text-foreground tracking-tight">AI Detection Results</h2>
         <p className="text-xs text-muted-foreground mt-0.5 text-pretty">
-          Your text was analyzed by two independent detection engines. The Balanced Detector provides the calibrated primary verdict. The High-Sensitivity Analysis is a stricter secondary screen with a higher false-positive risk, not a more accurate detector.
+          Your text was analyzed by two independent detection engines. The Balanced Detector provides the primary verdict. The High-Sensitivity Analysis is a stricter secondary screen with a higher false-positive risk, not a more accurate detector.
         </p>
       </div>
 
@@ -461,7 +462,7 @@ export default function DualDetectorResults({
           {balancedLoading && (
             <EngineLoadingCard
               label="Running Balanced Detector…"
-              description="Calibrated multi-layer analysis in progress."
+              description="Balanced analysis in progress."
             />
           )}
           {balancedError && !balancedLoading && (

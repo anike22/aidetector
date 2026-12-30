@@ -1,4 +1,3 @@
-import BalancedPreview from './BalancedPreview';
 import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import ReviewPromptBanner from '@/components/trust/ReviewPromptBanner';
 import React, { useState, useRef, useEffect } from 'react';
@@ -219,7 +218,6 @@ export default function AITextDetector() {
   const [content, setContent] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   // ── Dual detector state ─────────────────────────────────────────────────────
-  const [previewInput,setPreviewInput]=useState("");
   const [balancedResult, setBalancedResult] = useState<BalancedDetectorResult | null>(null);
   const [balancedLoading, setBalancedLoading] = useState(false);
   const [balancedError, setBalancedError] = useState<{ message: string; canRetry: boolean } | null>(null);
@@ -347,7 +345,6 @@ export default function AITextDetector() {
     // ── Handle balanced result ────────────────────────────────────────────────
     balancedPromise
       .then(async (bResult) => {
-        setPreviewInput(textToAnalyze);
         setBalancedResult(bResult);
         reviewPrompt.recordSuccessfulScan();
         setBalancedLoading(false);
@@ -504,8 +501,8 @@ export default function AITextDetector() {
     const summary = [
       `AIDetector.cx Analysis — ${balancedResult.analyzedAt}`,
       `Verdict: ${balancedResult.verdict.replace(/-/g, ' ')}`,
-      `AI: ${balancedResult.ai}% | Human: ${balancedResult.human}% | Mixed: ${balancedResult.mixed}%`,
-      `Confidence: ${balancedResult.confidence}% (${balancedResult.confidenceLevel})`,
+      `AI: ${balancedResult.ai}% | Human: ${balancedResult.human}% | Mixed: not estimated`,
+      `Model margin: ${balancedResult.confidence}% (${balancedResult.confidenceLevel})`,
       `Language: ${balancedResult.language}`,
       `Content type: ${balancedResult.full.contentType}`,
       '',
@@ -581,7 +578,6 @@ export default function AITextDetector() {
       onGuestUsage: !user ? setGuestUsage : undefined,
     })
       .then((bResult) => {
-        setPreviewInput(textToAnalyze);
         setBalancedResult(bResult);
         reviewPrompt.recordSuccessfulScan();
         setBalancedLoading(false);
@@ -788,7 +784,6 @@ export default function AITextDetector() {
             )}
             <div role="status" className="sr-only">{balancedLoading || aggressiveLoading ? 'Checking paper…' : balancedError || aggressiveError || analysisError ? 'Check the errors below.' : result ? 'Analysis ready' : ''}</div>
             {balancedResult && <ReportIntro result={balancedResult} name={submitted.name} changed={submitted.text!==activeText} download={handleDownloadReport}/>}
-            {balancedResult && !balancedLoading && previewInput && <BalancedPreview text={previewInput} />}
             {/* Level 1 & Level 2: Dual Detector Results (Overall result, Balanced & Strict side-by-side) */}
             {(balancedLoading || aggressiveLoading || balancedResult || aggressiveResult || balancedError || aggressiveError) ? (
               <DualDetectorResults
@@ -991,7 +986,7 @@ export default function AITextDetector() {
                         <Bot className="w-4 h-4 text-warning" /> Humanization Signal
                       </div>
                       <div>
-                        <div className="text-sm sm:text-base font-black text-warning">{result.humanization.detected ? `${result.humanization.confidence}%` : 'None'}</div>
+                        <div className="text-sm sm:text-base font-black text-warning">{result.humanization.detected ? `${result.humanization.confidence}%` : 'Not assessed'}</div>
                         <div className="text-xs text-muted-foreground mt-2 line-clamp-2">
                           {result.humanization.explanation}
                         </div>
@@ -1047,7 +1042,7 @@ export default function AITextDetector() {
                         <div key={i} className={`p-3 rounded-xl text-xs sm:text-sm ${passageClass(h.verdict)}`}>
                           <div className="flex items-center justify-between mb-1">
                             <Badge variant="outline" className="text-[10px] uppercase">{h.verdict.replace(/-/g, ' ')}</Badge>
-                            <span className="text-xs opacity-70">{h.confidence}% confidence</span>
+                            <span className="text-xs opacity-70">{h.confidence}% model margin</span>
                           </div>
                           <p className="line-clamp-3">{h.text}</p>
                         </div>
@@ -1186,7 +1181,7 @@ export default function AITextDetector() {
                                   <div className="grid grid-cols-3 gap-1 text-xs text-center pt-1">
                                     <div><div className="font-bold">{s.aiProbability}%</div><div className="text-background/60">AI</div></div>
                                     <div><div className="font-bold">{s.humanProbability}%</div><div className="text-background/60">Human</div></div>
-                                    <div><div className="font-bold">{s.mixedProbability}%</div><div className="text-background/60">Mixed</div></div>
+                                    <div><div className="font-bold">—</div><div className="text-background/60">Mixed</div></div>
                                   </div>
                                 </div>
                               </TooltipContent>
