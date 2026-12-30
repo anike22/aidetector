@@ -2,7 +2,7 @@ import { useUI } from '@/components/LanguageSelector';
 import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import ReviewPromptBanner from '@/components/trust/ReviewPromptBanner';
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -37,13 +37,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { trackLifecycleEvent } from '@/lib/trackLifecycleEvent';
 import { trackBehaviorEvent } from '@/lib/personalizationApi';
 import { useEntitlement } from '@/hooks/useEntitlement';
-import { GUEST_TEXT_DETECTOR_MAX_WORDS, REGISTERED_TEXT_DETECTOR_MAX_WORDS } from '@/lib/textDetectorLimits';
-import { useUpgradeModal } from '@/hooks/useUpgradeModal';
+import { TEXT_CHECK_CHARACTERS, TEXT_LIMIT_MESSAGE, textCharacters, textTooLong } from '@/lib/textDetectorLimits';
 import { supabase } from '@/db/supabase';
-import UsageBadge from '@/components/common/UsageBadge';
-import UpgradeModal from '@/components/common/UpgradeModal';
-import { LiveUsagePanel } from '@/components/common/LiveUsagePanel';
-import { getPreservedDraftText, clearPreservedDraftText, preserveDraftText } from '@/lib/visitorId';
+import { getPreservedDraftText, clearPreservedDraftText } from '@/lib/visitorId';
 import { SubscriptionActions } from './SubscriptionActions';
 
 const SAMPLE_TEXT = `Artificial intelligence has revolutionized the way businesses operate in the modern era. The implementation of machine learning algorithms enables companies to process vast amounts of data with unprecedented efficiency. Furthermore, natural language processing capabilities allow for automated content generation that is indistinguishable from human writing. Organizations leveraging these technologies experience substantial improvements in productivity metrics and operational cost reduction. The utilization of AI-powered tools represents a paradigm shift in how enterprises approach problem-solving and decision-making processes.`;
@@ -214,10 +210,8 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
   const navigate = useNavigate();
   const { trackToolUsage, trackEvent } = useCustomerDataPlatform();
   const { user, profile, refreshProfile } = useAuth();
-  const maxWordsPerCheck = user ? REGISTERED_TEXT_DETECTOR_MAX_WORDS : GUEST_TEXT_DETECTOR_MAX_WORDS;
-  const { summary, entitlement, refresh: refreshEntitlement } = useEntitlement(FEATURE_SLUG);
+  const { summary, refresh: refreshEntitlement } = useEntitlement(FEATURE_SLUG);
   const reviewPrompt = useReviewPrompt(user?.id, !user || summary?.plan === 'free');
-  const { open, featureName, trigger, remaining, limit, openUpgradeModal, closeUpgradeModal } = useUpgradeModal();
   const [content, setContent] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   // ── Dual detector state ─────────────────────────────────────────────────────
@@ -251,7 +245,6 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
   const [explanationMode, setExplanationMode] = useState<'simple' | 'technical'>('simple');
   const [sentenceFilter, setSentenceFilter] = useState<'all' | Verdict>('all');
   const [analysisError, setAnalysisError] = useState<{ message: string; code?: string; canRetry: boolean } | null>(null);
-  const [guestUsage, setGuestUsage] = useState<{ remaining: number; limit: number } | null>(null);
   const [isStudentModeOpen, setIsStudentModeOpen] = useState(false);
   const [isSentenceAnalysisExpanded, setIsSentenceAnalysisExpanded] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -319,8 +312,8 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
       toast.error('Please enter at least 20 words.');
       return;
     }
-    if (requestedWordCount > maxWordsPerCheck) {
-      toast.error(`Please keep each scan to ${maxWordsPerCheck.toLocaleString()} words or fewer.`);
+    if (textTooLong(textToAnalyze)) {
+      toast.error(TEXT_LIMIT_MESSAGE);
       return;
     }
 
@@ -341,8 +334,6 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
     const balancedPromise = runBalancedDetector(textToAnalyze, {
       contentType,
       languageHint: languageHint === 'auto' ? undefined : languageHint,
-      onGuestUsage: !user ? setGuestUsage : undefined,
-      engineCount: 2,
     });
 
     // MeDo Aggressive scoring is independent of the Balanced result.
@@ -392,28 +383,9 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
       })
       .catch((e) => {
         setBalancedLoading(false);
-        if (e instanceof AnalysisError && e.code === 'UPGRADE_REQUIRED') {
-          if (textToAnalyze) {
-            preserveDraftText(textToAnalyze, FEATURE_SLUG);
-          }
-          if (!user) {
-            toast.error('Today’s guest check has been used. Sign in or create a free account to unlock five free checks.');
-            navigate('/login?returnTo=' + encodeURIComponent(homepage ? '/' : '/detector'));
-          } else {
-            toast.error('You’ve used all your free checks. Choose a plan to continue.');
-            navigate('/pricing');
-          }
-        } else if (e instanceof AnalysisError && e.code === 'AUTH_REQUIRED') {
-          if (textToAnalyze) {
-            preserveDraftText(textToAnalyze, FEATURE_SLUG);
-          }
-          toast.error('Please sign in to analyze text.');
-          navigate('/login?returnTo=' + encodeURIComponent(homepage ? '/' : '/detector'));
-        } else {
-          const message = e instanceof Error ? e.message : 'Balanced Detector analysis failed.';
-          setBalancedError({ message, canRetry: true });
-          setAnalysisError({ message, code: e instanceof AnalysisError ? e.code : 'API_ERROR', canRetry: true });
-        }
+        const message = e instanceof Error ? e.message : 'Balanced Detector analysis failed.';
+        setBalancedError({ message, canRetry: true });
+        setAnalysisError({ message, code: e instanceof AnalysisError ? e.code : 'API_ERROR', canRetry: true });
         // Analytics: balanced failure
         trackBehaviorEvent({
           event_type: 'detector_failure',
@@ -557,6 +529,8 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
 
   const activeText = useSample && !content ? SAMPLE_TEXT : content;
   const wordCount = (activeText.match(/\S+/g) || []).length;
+  const charCount = textCharacters(activeText);
+  const overLimit = charCount > TEXT_CHECK_CHARACTERS;
   const result = balancedResult?.full;
 
   const stats = result
@@ -572,8 +546,8 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
   const handleBalancedRetry = () => {
     const textToAnalyze = content || (useSample ? SAMPLE_TEXT : '');
     if (!textToAnalyze.trim()) return;
-    if ((textToAnalyze.match(/\S+/g) || []).length > maxWordsPerCheck) {
-      toast.error(`Please keep each scan to ${maxWordsPerCheck.toLocaleString()} words or fewer.`);
+    if (textTooLong(textToAnalyze)) {
+      toast.error(TEXT_LIMIT_MESSAGE);
       return;
     }
     if (homepage) setScannedDraft(textToAnalyze);
@@ -582,7 +556,6 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
     runBalancedDetector(textToAnalyze, {
       contentType,
       languageHint: languageHint === 'auto' ? undefined : languageHint,
-      onGuestUsage: !user ? setGuestUsage : undefined,
     })
       .then((bResult) => {
         setBalancedResult(bResult);
@@ -599,8 +572,8 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
   const handleAggressiveRetry = () => {
     const textToAnalyze = content || (useSample ? SAMPLE_TEXT : '');
     if (!textToAnalyze.trim()) return;
-    if ((textToAnalyze.match(/\S+/g) || []).length > maxWordsPerCheck) {
-      toast.error(`Please keep each scan to ${maxWordsPerCheck.toLocaleString()} words or fewer.`);
+    if (textTooLong(textToAnalyze)) {
+      toast.error(TEXT_LIMIT_MESSAGE);
       return;
     }
     if (homepage && !balancedResult) setScannedDraft(textToAnalyze);
@@ -657,14 +630,6 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
 
   return (
     <div className={homepage ? "pt-0 sm:pt-6 pb-20" : "pt-6 pb-20"}>
-      <UpgradeModal
-        open={open}
-        onOpenChange={closeUpgradeModal}
-        featureName={featureName}
-        trigger={trigger}
-        remaining={remaining}
-        limit={limit}
-      />
       <div className="max-w-7xl mx-auto space-y-6">
         {!homepage && (
           <>
@@ -674,13 +639,6 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
                 <p className="text-muted-foreground mt-2 text-sm md:text-base">Free AI detector for ChatGPT, Claude and AI-generated text — dual engines, multilingual support and sentence-level analysis.</p>
               </div>
               <div className="shrink-0 flex items-center gap-3">
-                <LiveUsagePanel
-                  featureSlug={FEATURE_SLUG}
-                  operationCost={1}
-                  operationCostLabel="1 scan"
-                  currentDraftText={content}
-                  compact={true}
-                />
                 <SubscriptionActions
                   plan={profile?.subscription_plan}
                   status={profile?.subscription_status}
@@ -695,36 +653,9 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
               </div>
             </div>
 
-            {/* Live Entitlement & Usage Card */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
-              <div className="md:col-span-3">
-                <LiveUsagePanel
-                  featureSlug={FEATURE_SLUG}
-                  operationCost={1}
-                  operationCostLabel="1 scan"
-                  currentDraftText={content}
-                />
-              </div>
-            </div>
           </>
         )}
 
-        {!user && guestUsage && (
-          <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
-            <div className="flex-1 min-w-0">
-              <p className="text-sm text-foreground">
-                <span className="font-semibold">Free trial:</span>{' '}
-                {guestUsage.remaining} of {guestUsage.limit} daily scans remaining.
-                {guestUsage.remaining === 0 && ' Sign up to unlock more.'}
-              </p>
-            </div>
-            <div className="shrink-0">
-              <Button asChild variant="outline" size="sm" className="h-8 rounded-lg text-xs font-semibold">
-                <Link to="/signup?redirect=/detector">Sign up free</Link>
-              </Button>
-            </div>
-          </div>
-        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left Column: Input and Options (sticky on desktop for long document comparison) */}
@@ -762,7 +693,7 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
                 <Textarea
                   id={homepage ? 'detector-input' : undefined}
                   aria-label={homepage ? 'Text to analyze' : undefined}
-                  placeholder={t("Paste your text here (minimum 20 words) to detect AI-generated content across languages...")}
+                  placeholder={t("Paste your text here (50 words for Balanced, 20 for High-Sensitivity) to detect AI-generated content across languages...")}
                   className={`${homepage ? "min-h-[clamp(112px,calc(100svh-550px),180px)] sm:min-h-[180px]" : "min-h-[180px]"} w-full h-full resize-none border-0 focus-visible:ring-0 rounded-none p-4 sm:p-5 text-sm sm:text-base leading-relaxed bg-transparent md:overflow-y-auto`}
                   value={activeText}
                   onChange={(e) => { setContent(e.target.value); setUseSample(false); }}
@@ -779,8 +710,8 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
               </CardContent>
               <div className="p-3.5 sm:p-4 bg-muted/20 border-t border-border/50 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <span className={`text-xs font-bold px-2.5 py-1 rounded-md border ${wordCount < 50 ? 'border-warning/50 bg-warning/10 text-warning' : 'border-border/50 bg-background text-muted-foreground'}`}>
-                    {wordCount.toLocaleString()} / {maxWordsPerCheck.toLocaleString()} {t("words")}
+                  <span className={`text-xs font-bold px-2.5 py-1 rounded-md border ${overLimit || wordCount < 50 ? 'border-warning/50 bg-warning/10 text-warning' : 'border-border/50 bg-background text-muted-foreground'}`}>
+                    {charCount.toLocaleString("en-US")} / 20,000 characters · {wordCount.toLocaleString()} words
                   </span>
                 </div>
                 <div className="flex gap-2 w-full sm:w-auto">
@@ -796,7 +727,7 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
                   </Button>
                   <Button
                     onClick={handleAnalyze}
-                    disabled={isAnalyzing || (!content.trim() && !useSample) || isExtracting}
+                    disabled={overLimit || isAnalyzing || (!content.trim() && !useSample) || isExtracting}
                     className="flex-1 sm:flex-none h-9 px-5 bg-primary text-primary-foreground font-bold text-xs rounded-xl shadow-hover transition-all"
                   >
                     {isAnalyzing ? (
@@ -811,6 +742,7 @@ export default function AITextDetector({ homepage = false, homepageSample }: { h
 
             {homepage && studentGuidance}
 
+            {overLimit && <p role="alert" className="text-sm text-destructive">{TEXT_LIMIT_MESSAGE}</p>}
             {/* Options */}
             <Card className="border-border/50 shadow-premium rounded-2xl bg-card p-4 sm:p-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

@@ -227,7 +227,7 @@ export function MobileNavDrawer({ mobileOpen, setMobileOpen, handleSignOut }: Mo
                 {directLinks.map((link) => (
                   <Link
                     key={link.href}
-                    to={link.href}
+                    to={location.pathname === '/' && link.href === '/detector' ? '#detector-input' : link.href}
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
                       isRouteActive(link.href)
@@ -250,7 +250,7 @@ export function MobileNavDrawer({ mobileOpen, setMobileOpen, handleSignOut }: Mo
                   {quickActions.map((action) => (
                     <Link
                       key={action.label}
-                      to={action.href}
+                      to={location.pathname === '/' && action.href === '/detector' ? '#detector-input' : action.href}
                       onClick={() => setMobileOpen(false)}
                       className="flex flex-col items-start gap-2 rounded-lg border border-border bg-card p-3 text-sm font-medium text-foreground transition-colors hover:border-accent hover:bg-accent/5"
                     >
@@ -378,6 +378,7 @@ function CollapsibleNavGroup({
   badgeCount?: number;
 }) {
   const { t } = useUI();
+  const location = useLocation();
   const isExpanded = expanded.has(group.id);
   const Icon = group.icon;
   const panelId = `mobile-nav-${group.id}`;
@@ -427,7 +428,7 @@ function CollapsibleNavGroup({
                         return (
                           <Fragment key={item.href}>
                             <Link
-                              to={item.href}
+                              to={location.pathname === '/' && item.href === '/detector' ? '#detector-input' : item.href}
                               onClick={onNavigate}
                               aria-current={isItemActive ? 'page' : undefined}
                               className={`flex min-h-[2.75rem] items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
@@ -451,7 +452,7 @@ function CollapsibleNavGroup({
                     return (
                       <Link
                         key={item.href}
-                        to={item.href}
+                        to={location.pathname === '/' && item.href === '/detector' ? '#detector-input' : item.href}
                         onClick={onNavigate}
                         aria-current={isItemActive ? 'page' : undefined}
                         className={`flex min-h-[2.75rem] items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
@@ -474,7 +475,7 @@ function CollapsibleNavGroup({
                 {group.viewAllLink && (
                   <div className="pt-2 border-t border-border/40 mt-1">
                     <Link
-                      to={group.viewAllLink.href}
+                      to={location.pathname === '/' && group.viewAllLink.href === '/detector' ? '#detector-input' : group.viewAllLink.href}
                       onClick={onNavigate}
                       className="flex items-center justify-between px-3 py-2 text-xs font-semibold text-primary hover:underline"
                     >

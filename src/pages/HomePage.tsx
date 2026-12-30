@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import TestimonialsAndEntitySection from '@/components/trust/TestimonialsAndEntitySection';
 import { applicationEntity, organizationEntity } from '@/lib/trustEvidence';
 import RouteErrorBoundary from '@/components/RouteErrorBoundary';
@@ -126,6 +128,18 @@ const SCHEMAS = [
 
 export default function HomePage() {
   const { user } = useAuth();
+  const location = useLocation();
+  useEffect(() => {
+    if (location.hash !== '#detector-input') return;
+    const tab = document.getElementById('home-text-tab');
+    if (tab?.getAttribute('aria-pressed') === 'false') tab.click();
+    const frame = requestAnimationFrame(() => {
+      const input = document.getElementById('detector-input');
+      input?.focus({ preventScroll: true });
+      input?.scrollIntoView({ block: 'center' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.hash, location.key]);
 
   return (
     <>

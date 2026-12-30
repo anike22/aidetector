@@ -163,7 +163,7 @@ export default function Footer() {
                 {col.links.map((link) => (
                   <li key={link.href + link.label}>
                     <Link
-                      to={link.href}
+                      to={pathname === '/' && link.href === '/detector' ? '#detector-input' : link.href}
                       className={`text-sm transition-colors ${
                         link.isHighlight
                           ? 'text-primary font-semibold hover:underline flex items-center gap-1.5'

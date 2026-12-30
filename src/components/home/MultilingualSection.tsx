@@ -113,7 +113,7 @@ export default function MultilingualSection() {
 
         <div className="mt-10 text-center">
           <Button asChild variant="outline">
-            <Link to="/detector">Try Multilingual AI Detection</Link>
+            <Link to="#detector-input">Try Multilingual AI Detection</Link>
           </Button>
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { textTooLong, TEXT_LIMIT_MESSAGE } from '../textDetectorLimits';
 import type {AdvancedTextAnalysisResult, AnalysisOptions, SentenceVerdict, ParagraphVerdict, Verdict} from './types';
 import {analyzeLanguage} from './languageLayer';
 import {analyzeLinguistic, splitSentences} from './linguisticLayer';
@@ -17,7 +18,8 @@ function classify(text:string) {
 export async function analyzeBalancedV2(text:string, options:AnalysisOptions={}):Promise<AdvancedTextAnalysisResult>{
   const clean=normalize(text);
   const wordCount=clean.split(' ').length;
-  if(wordCount<50||text.length>100000)throw Error('Balanced needs at least 50 words and at most 100,000 characters.');
+  if(textTooLong(text))throw Error(TEXT_LIMIT_MESSAGE);
+  if(wordCount<50)throw Error('Balanced needs at least 50 words.');
   const doc=classify(clean);
   const language=analyzeLanguage(text.trim(),options.languageHint);
   const code=language.primary?.code||'en';

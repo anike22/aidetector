@@ -1,7 +1,7 @@
 import { useReviewPrompt } from '@/hooks/useReviewPrompt';
 import ReviewPromptBanner from '@/components/trust/ReviewPromptBanner';
 import React, { useState, useRef, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -36,13 +36,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { trackLifecycleEvent } from '@/lib/trackLifecycleEvent';
 import { trackBehaviorEvent } from '@/lib/personalizationApi';
 import { useEntitlement } from '@/hooks/useEntitlement';
-import { GUEST_TEXT_DETECTOR_MAX_WORDS, REGISTERED_TEXT_DETECTOR_MAX_WORDS } from '@/lib/textDetectorLimits';
-import { useUpgradeModal } from '@/hooks/useUpgradeModal';
+import { TEXT_CHECK_CHARACTERS, TEXT_LIMIT_MESSAGE, textCharacters, textTooLong } from '@/lib/textDetectorLimits';
 import { supabase } from '@/db/supabase';
-import UsageBadge from '@/components/common/UsageBadge';
-import UpgradeModal from '@/components/common/UpgradeModal';
-import { LiveUsagePanel } from '@/components/common/LiveUsagePanel';
-import { getPreservedDraftText, clearPreservedDraftText, preserveDraftText } from '@/lib/visitorId';
+import { getPreservedDraftText, clearPreservedDraftText } from '@/lib/visitorId';
 import { SubscriptionActions } from './SubscriptionActions';
 
 const SAMPLE_TEXT = `Artificial intelligence has revolutionized the way businesses operate in the modern era. The implementation of machine learning algorithms enables companies to process vast amounts of data with unprecedented efficiency. Furthermore, natural language processing capabilities allow for automated content generation that is indistinguishable from human writing. Organizations leveraging these technologies experience substantial improvements in productivity metrics and operational cost reduction. The utilization of AI-powered tools represents a paradigm shift in how enterprises approach problem-solving and decision-making processes.`;
@@ -211,10 +207,8 @@ export default function AITextDetector() {
   const navigate = useNavigate();
   const { trackToolUsage, trackEvent } = useCustomerDataPlatform();
   const { user, profile, refreshProfile } = useAuth();
-  const maxWordsPerCheck = user ? REGISTERED_TEXT_DETECTOR_MAX_WORDS : GUEST_TEXT_DETECTOR_MAX_WORDS;
-  const { summary, entitlement, refresh: refreshEntitlement } = useEntitlement(FEATURE_SLUG);
+  const { summary, refresh: refreshEntitlement } = useEntitlement(FEATURE_SLUG);
   const reviewPrompt = useReviewPrompt(user?.id, !user || summary?.plan === 'free');
-  const { open, featureName, trigger, remaining, limit, openUpgradeModal, closeUpgradeModal } = useUpgradeModal();
   const [content, setContent] = useState('');
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   // ── Dual detector state ─────────────────────────────────────────────────────
@@ -243,7 +237,6 @@ export default function AITextDetector() {
   const [explanationMode, setExplanationMode] = useState<'simple' | 'technical'>('simple');
   const [sentenceFilter, setSentenceFilter] = useState<'all' | Verdict>('all');
   const [analysisError, setAnalysisError] = useState<{ message: string; code?: string; canRetry: boolean } | null>(null);
-  const [guestUsage, setGuestUsage] = useState<{ remaining: number; limit: number } | null>(null);
   const [isStudentModeOpen, setIsStudentModeOpen] = useState(false);
   const [isSentenceAnalysisExpanded, setIsSentenceAnalysisExpanded] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -313,8 +306,8 @@ export default function AITextDetector() {
       toast.error('Please enter at least 20 words.');
       return;
     }
-    if (requestedWordCount > maxWordsPerCheck) {
-      toast.error(`Please keep each scan to ${maxWordsPerCheck.toLocaleString()} words or fewer.`);
+    if (textTooLong(textToAnalyze)) {
+      toast.error(TEXT_LIMIT_MESSAGE);
       return;
     }
 
@@ -335,8 +328,6 @@ export default function AITextDetector() {
     const balancedPromise = runBalancedDetector(textToAnalyze, {
       contentType,
       languageHint: languageHint === 'auto' ? undefined : languageHint,
-      onGuestUsage: !user ? setGuestUsage : undefined,
-      engineCount: 2,
     });
 
     // MeDo Aggressive scoring is independent of the Balanced result.
@@ -386,28 +377,9 @@ export default function AITextDetector() {
       })
       .catch((e) => {
         setBalancedLoading(false);
-        if (e instanceof AnalysisError && e.code === 'UPGRADE_REQUIRED') {
-          if (textToAnalyze) {
-            preserveDraftText(textToAnalyze, FEATURE_SLUG);
-          }
-          if (!user) {
-            toast.error('Today’s guest check has been used. Sign in or create a free account to unlock five free checks.');
-            navigate('/login?returnTo=' + encodeURIComponent('/detector'));
-          } else {
-            toast.error('You’ve used all your free checks. Choose a plan to continue.');
-            navigate('/pricing');
-          }
-        } else if (e instanceof AnalysisError && e.code === 'AUTH_REQUIRED') {
-          if (textToAnalyze) {
-            preserveDraftText(textToAnalyze, FEATURE_SLUG);
-          }
-          toast.error('Please sign in to analyze text.');
-          navigate('/login?returnTo=' + encodeURIComponent('/detector'));
-        } else {
-          const message = e instanceof Error ? e.message : 'Balanced Detector analysis failed.';
-          setBalancedError({ message, canRetry: true });
-          setAnalysisError({ message, code: e instanceof AnalysisError ? e.code : 'API_ERROR', canRetry: true });
-        }
+        const message = e instanceof Error ? e.message : 'Balanced Detector analysis failed.';
+        setBalancedError({ message, canRetry: true });
+        setAnalysisError({ message, code: e instanceof AnalysisError ? e.code : 'API_ERROR', canRetry: true });
         // Analytics: balanced failure
         trackBehaviorEvent({
           event_type: 'detector_failure',
@@ -551,6 +523,8 @@ export default function AITextDetector() {
 
   const activeText = useSample && !content ? SAMPLE_TEXT : content;
   const wordCount = (activeText.match(/\S+/g) || []).length;
+  const charCount = textCharacters(activeText);
+  const overLimit = charCount > TEXT_CHECK_CHARACTERS;
   const result = balancedResult?.full;
 
   const stats = result
@@ -566,8 +540,8 @@ export default function AITextDetector() {
   const handleBalancedRetry = () => {
     const textToAnalyze = content || (useSample ? SAMPLE_TEXT : '');
     if (!textToAnalyze.trim()) return;
-    if ((textToAnalyze.match(/\S+/g) || []).length > maxWordsPerCheck) {
-      toast.error(`Please keep each scan to ${maxWordsPerCheck.toLocaleString()} words or fewer.`);
+    if (textTooLong(textToAnalyze)) {
+      toast.error(TEXT_LIMIT_MESSAGE);
       return;
     }
     setBalancedError(null);
@@ -575,7 +549,6 @@ export default function AITextDetector() {
     runBalancedDetector(textToAnalyze, {
       contentType,
       languageHint: languageHint === 'auto' ? undefined : languageHint,
-      onGuestUsage: !user ? setGuestUsage : undefined,
     })
       .then((bResult) => {
         setBalancedResult(bResult);
@@ -592,8 +565,8 @@ export default function AITextDetector() {
   const handleAggressiveRetry = () => {
     const textToAnalyze = content || (useSample ? SAMPLE_TEXT : '');
     if (!textToAnalyze.trim()) return;
-    if ((textToAnalyze.match(/\S+/g) || []).length > maxWordsPerCheck) {
-      toast.error(`Please keep each scan to ${maxWordsPerCheck.toLocaleString()} words or fewer.`);
+    if (textTooLong(textToAnalyze)) {
+      toast.error(TEXT_LIMIT_MESSAGE);
       return;
     }
     setAggressiveError(null);
@@ -631,14 +604,6 @@ export default function AITextDetector() {
 
   return (
     <div className="paperTool">
-      <UpgradeModal
-        open={open}
-        onOpenChange={closeUpgradeModal}
-        featureName={featureName}
-        trigger={trigger}
-        remaining={remaining}
-        limit={limit}
-      />
       <div className="max-w-7xl mx-auto space-y-6">
         {user && <div className="paperUsage">
           <div>
@@ -655,24 +620,6 @@ export default function AITextDetector() {
             />
           </div>
         </div>}
-        {!user && !guestUsage && <div className="paperAllowance">{typeof summary?.trialChecksRemaining === "number" ? summary.trialChecksRemaining + " free daily checks remaining" : "Guest access · Up to 3 daily checks"} · Resets every 24 hours</div>}
-        {user && <LiveUsagePanel featureSlug={FEATURE_SLUG} operationCost={1} operationCostLabel="1 scan" currentDraftText={content} />}
-        {!user && guestUsage && (
-          <div className="mb-6 flex flex-col sm:flex-row sm:items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
-            <div className="flex-1 min-w-0">
-              <p className="text-sm text-foreground">
-                <span className="font-semibold">Free trial:</span>{' '}
-                {guestUsage.remaining} of {guestUsage.limit} daily scans remaining.
-                {guestUsage.remaining === 0 && ' Sign up to unlock more.'}
-              </p>
-            </div>
-            <div className="shrink-0">
-              <Button asChild variant="outline" size="sm" className="h-8 rounded-lg text-xs font-semibold">
-                <Link to="/signup?redirect=/detector">Sign up free</Link>
-              </Button>
-            </div>
-          </div>
-        )}
 
         <div className="paperColumns">
           {/* Left Column: Input and Options (sticky on desktop for long document comparison) */}
@@ -716,11 +663,11 @@ export default function AITextDetector() {
                 )}
               </div>
               <div className="paperCounts">
-                <span id="paperCount">{wordCount.toLocaleString()} / {maxWordsPerCheck.toLocaleString()} words · {activeText.length.toLocaleString()} characters</span>
+                <span id="paperCount">{charCount.toLocaleString("en-US")} / 20,000 characters · {wordCount.toLocaleString()} words</span>
                 <button disabled={isExtracting||isAnalyzing} onClick={()=>{setContent('');setUseSample(true);setFilesLabel('');setUploadError('')}}>Try sample</button>
                 <button disabled={isExtracting||isAnalyzing} onClick={()=>{setContent('');setUseSample(false);setFilesLabel('');setUploadError('')}}>Clear</button>
               </div>
-              <p role="status">{isExtracting?'Reading document…':wordCount>maxWordsPerCheck?'Shorten your selection before checking.':wordCount<20?'Minimum 20 words':'Check your text before submitting.'}</p>
+              <p role="status">{isExtracting?'Reading document…':overLimit?'Shorten your selection before checking.':wordCount<50?'50 words for Balanced, 20 for High-Sensitivity':'Check your text before submitting.'}</p>
               <div className="paperSubmit">
                   <Button
                     onClick={() => navigate(`/humanizer?text=${encodeURIComponent(activeText)}`)}
@@ -732,7 +679,7 @@ export default function AITextDetector() {
                   </Button>
                   <Button
                     onClick={handleAnalyze}
-                    disabled={isAnalyzing || (!content.trim() && !useSample) || isExtracting}
+                    disabled={overLimit || isAnalyzing || (!content.trim() && !useSample) || isExtracting}
                     className="flex-1 sm:flex-none h-9 px-5 bg-primary text-primary-foreground font-bold text-xs rounded-xl shadow-hover transition-all"
                   >
                     {isAnalyzing ? (
@@ -744,6 +691,7 @@ export default function AITextDetector() {
               </div>
             </div>
 
+            {overLimit && <p role="alert" className="text-sm text-destructive">{TEXT_LIMIT_MESSAGE}</p>}
             {/* Options */}
             <Card className="border-border/50 shadow-premium rounded-2xl bg-card p-4 sm:p-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

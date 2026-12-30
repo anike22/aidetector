@@ -108,6 +108,7 @@ export function LiveUsagePanel({
     ? creditsBalance < operationCost
     : !hasTrialRemaining && creditsBalance < operationCost;
 
+  if (!isPaid && !summary?.isUnlimited) return null;
   if (hideGuestUsage && !isAuthenticated) return null;
 
   if (summary?.isUnlimited) {

@@ -96,7 +96,7 @@ export function PersonalizedHome() {
                         </div>
                         {rec.context_path ? (
                           <Button size="sm" asChild>
-                            <Link to={rec.context_path}>{rec.title} <ArrowRight className="h-3 w-3 ml-1" /></Link>
+                            <Link to={rec.context_path === '/detector' ? '#detector-input' : rec.context_path}>{rec.title} <ArrowRight className="h-3 w-3 ml-1" /></Link>
                           </Button>
                         ) : null}
                       </div>
@@ -129,7 +129,7 @@ export function PersonalizedHome() {
         )}
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">
-          <QuickAction to="/detector" icon={Bot} label="AI Detector" />
+          <QuickAction to="#detector-input" icon={Bot} label="AI Detector" />
           <QuickAction to="/humanizer" icon={Wand2} label="Humanizer" />
           <QuickAction to="/plagiarism-checker" icon={FileSearch} label="Plagiarism" />
           <QuickAction to="/insights" icon={BarChart3} label="Insights" />

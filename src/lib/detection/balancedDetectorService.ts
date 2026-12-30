@@ -41,8 +41,8 @@ export async function runBalancedDetector(
   text: string,
   options: BalancedDetectorOptions = {}
 ): Promise<BalancedDetectorResult> {
-  if (text.trim().split(/\s+/u).length < 50 || text.length > 100000) {
-    throw new AnalysisError('Balanced needs at least 50 words and at most 100,000 characters.', 'VALIDATION_ERROR');
+  if (text.trim().split(/\s+/u).length < 50) {
+    throw new AnalysisError('Balanced needs at least 50 words.', 'VALIDATION_ERROR');
   }
   const full = await analyzeText(text, options, async (input, settings) => {
     const { analyzeBalancedV2 } = await import('./balancedV2');

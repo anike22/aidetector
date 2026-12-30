@@ -122,7 +122,7 @@ export default function Navbar() {
                                     <Fragment key={link.href}>
                                       <DropdownMenuItem asChild className="cursor-pointer focus:bg-muted/60 rounded-xl p-0">
                                         <Link
-                                          to={link.href}
+                                          to={location.pathname === '/' && link.href === '/detector' ? '#detector-input' : link.href}
                                           className={`flex items-start gap-3 p-2.5 rounded-xl transition-colors ${
                                             itemActive ? 'bg-primary/10 text-primary' : 'hover:bg-muted/50'
                                           }`}
@@ -155,7 +155,7 @@ export default function Navbar() {
                           <div className="pt-2 border-t border-border/50 flex items-center justify-between px-2">
                             <span className="text-xs text-muted-foreground">Explore the complete collection</span>
                             <Link
-                              to={group.viewAllLink.href}
+                              to={location.pathname === '/' && group.viewAllLink.href === '/detector' ? '#detector-input' : group.viewAllLink.href}
                               className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
                             >
                               {t(group.viewAllLink.label)} <ArrowRight className="w-3.5 h-3.5" />
@@ -171,7 +171,7 @@ export default function Navbar() {
                           return (
                             <DropdownMenuItem key={link.href} asChild className="cursor-pointer focus:bg-muted/60 rounded-xl">
                               <Link
-                                to={link.href}
+                                to={location.pathname === '/' && link.href === '/detector' ? '#detector-input' : link.href}
                                 className={`flex items-start gap-3 p-2.5 rounded-xl transition-colors ${
                                   itemActive ? 'bg-primary/10 text-primary' : 'hover:bg-muted/50'
                                 }`}
@@ -190,7 +190,7 @@ export default function Navbar() {
                         {group.viewAllLink && (
                           <div className="pt-2 border-t border-border/50 flex items-center justify-between px-2 mt-1">
                             <Link
-                              to={group.viewAllLink.href}
+                              to={location.pathname === '/' && group.viewAllLink.href === '/detector' ? '#detector-input' : group.viewAllLink.href}
                               className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 ml-auto"
                             >
                               {t(group.viewAllLink.label)} <ArrowRight className="w-3.5 h-3.5" />
@@ -207,7 +207,7 @@ export default function Navbar() {
             {directLinks.map(link => (
               <Link
                 key={link.href}
-                to={link.href}
+                to={location.pathname === '/' && link.href === '/detector' ? '#detector-input' : link.href}
                 className={`px-2.5 py-2 text-sm font-medium rounded-md transition-colors ${
                   isActive(link.href)
                     ? 'text-primary bg-primary/10 font-semibold'
@@ -268,7 +268,7 @@ export default function Navbar() {
                               return (
                                 <DropdownMenuItem key={link.href} asChild className="cursor-pointer focus:bg-muted/60 rounded-xl p-0">
                                   <Link
-                                    to={link.href}
+                                    to={location.pathname === '/' && link.href === '/detector' ? '#detector-input' : link.href}
                                     className={`flex items-start gap-3 p-2 rounded-xl transition-colors ${
                                       itemActive ? 'bg-primary/10 text-primary' : 'hover:bg-muted/50'
                                     }`}
@@ -302,7 +302,9 @@ export default function Navbar() {
 
           {/* Actions & Dynamic Indicator */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-            <LiveUsagePanel compact={true} />
+            {location.pathname === '/' ? (
+                <Link to="#detector-input" className="text-center text-xs font-bold leading-tight text-primary sm:text-sm">AI Detector Free Forever</Link>
+              ) : <LiveUsagePanel compact={true} />}
             {user && <NotificationBell />}
             {user ? (
               <DropdownMenu>

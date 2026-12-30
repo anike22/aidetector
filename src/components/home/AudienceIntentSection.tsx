@@ -11,7 +11,7 @@ const AUDIENCES = [
     description:
       'Check how your essays, assignments and research drafts read before submission. Understanding where your writing sits on the AI-to-human spectrum can help you identify sections that may benefit from a more personal voice or additional development.',
     cta: 'Check an Essay',
-    href: '/detector',
+    href: '#detector-input',
   },
   {
     icon: Users,
@@ -20,7 +20,7 @@ const AUDIENCES = [
     description:
       'Review writing patterns as one input alongside assignment context, classroom observation, and your institution\'s academic integrity policies. Detector results indicate probability, not proof — they should not be used as standalone evidence of misconduct.',
     cta: 'Explore Educator Use',
-    href: '/detector',
+    href: '#detector-input',
   },
   {
     icon: PenTool,
@@ -29,7 +29,7 @@ const AUDIENCES = [
     description:
       'Verify AI-assisted and mixed-authorship content before publication. Run drafts through the AI writing detector to understand where human and AI contributions intersect and make informed editorial decisions.',
     cta: 'Detect AI Writing',
-    href: '/detector',
+    href: '#detector-input',
   },
   {
     icon: BarChart3,
@@ -38,7 +38,7 @@ const AUDIENCES = [
     description:
       'Audit content pipelines for AI-generated text to maintain editorial quality and consistency. Pair detection with the SEO Assistant to review content for both AI signals and search optimisation in a single workflow.',
     cta: 'Review Content',
-    href: '/detector',
+    href: '#detector-input',
   },
   {
     icon: Microscope,
@@ -47,7 +47,7 @@ const AUDIENCES = [
     description:
       'Investigate AI-assisted writing patterns across sample sets. Use dual-mode results and sentence-level signals as one data point in broader studies on AI writing behaviour, disclosure, and detection methodology.',
     cta: 'Start Analyzing',
-    href: '/detector',
+    href: '#detector-input',
   },
   {
     icon: Building2,

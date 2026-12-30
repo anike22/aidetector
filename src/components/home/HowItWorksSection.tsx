@@ -63,7 +63,7 @@ export default function HowItWorksSection() {
 
         <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
           <Button asChild size="lg">
-            <Link to="/detector">
+            <Link to="#detector-input">
               Run an Analysis <ArrowRight className="w-4 h-4 ml-2" />
             </Link>
           </Button>

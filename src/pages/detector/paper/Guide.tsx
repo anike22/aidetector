@@ -7,7 +7,7 @@ const questions = [
   ],
   [
     'Is the AI paper checker free?',
-    'Yes. Within the guest allowance, a successful Balanced check includes the on-screen report and a JSON download. Guests can check up to 1,200 words at once. Signed-in checks have a 20,000-word ceiling and remain subject to account limits.',
+    'Yes. AI text detection is free forever, with unlimited checks of up to 20,000 characters each. A successful Balanced check includes the on-screen report and a JSON download.',
   ],
   [
     'How can I check my paper for AI-generated writing?',
@@ -27,7 +27,7 @@ const questions = [
   ],
   [
     'How do I generate an AI detection report?',
-    'Check a passage of at least 20 words. A successful Balanced analysis opens the report automatically. If one mode fails, distinguish its error message from the completed result. A missing score has no numerical meaning.',
+    'Check a passage of at least 50 words for both modes. A successful Balanced analysis opens the report automatically. If one mode fails, distinguish its error message from the completed result. A missing score has no numerical meaning.',
   ],
   [
     'Can I download my AI detection report as a PDF?',
@@ -67,7 +67,7 @@ const questions = [
   ],
   [
     'How much text is needed for a useful analysis?',
-    'The editor requires 20 words. For review, use several connected paragraphs when possible. A short caption, heading or definition provides very little evidence about how someone normally writes.',
+    'High-Sensitivity needs 20 words and Balanced needs 50. For review, use several connected paragraphs when possible. A short caption, heading or definition provides very little evidence about how someone normally writes.',
   ],
   [
     'Can teachers use AI paper checkers?',
@@ -359,10 +359,7 @@ export function Guide() {
           ]}
         />
         <p>
-          Each file has its own size limit. The word ceiling applies to the combined editor content,
-          including file labels. Guests can check up to 1,200 words per submission and registered users
-          up to 20,000, subject to their remaining allowance. A small file can still contain more words
-          than the editor accepts.
+          Each file has its own size limit. The 20,000-character limit applies to the combined editor content, including file labels, spaces and line breaks.
         </p>
         <h3>When the extracted text looks wrong</h3>
         <p>

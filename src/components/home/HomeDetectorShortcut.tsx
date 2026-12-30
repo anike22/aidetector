@@ -56,7 +56,7 @@ export default function HomeDetectorShortcut() {
         <Button asChild className="w-full h-12 gap-2 font-semibold px-2 text-sm">
           <DetectorInputLink>
             <Shield className="h-4 w-4" aria-hidden="true" />
-            {t("Detect AI Content Free")}
+            {t("Try AI Detector Free")}
           </DetectorInputLink>
         </Button>
         ) : (

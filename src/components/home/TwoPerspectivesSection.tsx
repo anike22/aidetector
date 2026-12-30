@@ -56,7 +56,7 @@ export default function TwoPerspectivesSection() {
 
         <div className="mt-8 text-center">
           <Button asChild className="h-auto max-w-full whitespace-normal py-2 text-center">
-            <Link to="/detector">
+            <Link to="#detector-input">
               Run Full Dual-Mode Paper Check <ArrowRight className="w-4 h-4 ml-2" />
             </Link>
           </Button>
