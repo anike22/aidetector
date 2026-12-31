@@ -21,13 +21,13 @@ import {
 } from 'lucide-react';
 
 // ─── preserved download / auth logic — DO NOT CHANGE ─────────────────────────
-const PLUGIN_URL = 'https://hzjnrmxwzkeaodvusszx.supabase.co/storage/v1/object/public/plugins/aidetector-wp.zip?v=2.4.5';
+const PLUGIN_URL = '/downloads/aidetector-cx-v3.0.0.6.zip';
 
 // ─── constants ────────────────────────────────────────────────────────────────
 const META_STATS = [
   { label: 'WordPress Compatibility', value: '6.0+', sub: 'Up to WP 6.8' },
   { label: 'PHP Compatibility', value: '7.4+', sub: 'Tested on PHP 8.3' },
-  { label: 'Version', value: '2.4.5', sub: 'Released May 2025' },
+  { label: 'Version', value: '3.0.0.6', sub: 'SEO & Content Studio' },
   { label: 'Active Installs', value: '25K+', sub: 'Latest update May 2025' },
 ];
 
@@ -66,7 +66,7 @@ const PUBLISHING_TEAMS = [
 ];
 
 const INSTALL_STEPS = [
-  { step: '01', icon: Download, title: 'Download the Plugin', desc: 'Click "Download Plugin" to get the latest v2.4.5 ZIP file with updated API support.' },
+  { step: '01', icon: Download, title: 'Download the Plugin', desc: 'Click "Download Plugin" to get the latest v3.0.0.6 ZIP file with local AI detection.' },
   { step: '02', icon: Package, title: 'Upload ZIP', desc: 'Go to WordPress Admin → Plugins → Add New → Upload Plugin. Select the ZIP and click Install Now.' },
   { step: '03', icon: Sparkles, title: 'Activate', desc: 'Click Activate Plugin. You\'ll see the AIDetector.cx entry in your WordPress admin menu.' },
   { step: '04', icon: Key, title: 'Connect Account', desc: 'Go to Settings → AIDetector.cx, paste your API key from your dashboard, and save.' },
@@ -115,7 +115,7 @@ const FAQS: { q: string; a: string }[] = [
   { q: 'How do I connect my AIDetector.cx account to the plugin?', a: 'Go to Settings → AIDetector.cx in your WordPress admin, paste your API key from your AIDetector.cx dashboard, and click Save.' },
   { q: 'Where do I get my API key?', a: 'Log in to AIDetector.cx, go to Dashboard → API, and copy your key. Free accounts get a limited quota; Pro accounts get unlimited API access.' },
   { q: 'Can I bulk scan all posts at once?', a: 'Yes. Go to Posts → All Posts, select posts, and choose "Scan with AI Detector" from the Bulk Actions dropdown.' },
-  { q: 'Is there a scheduled scan feature?', a: 'Yes. You can configure automatic scheduled scans (daily, weekly) for all new or updated content from the plugin settings.' },
+  { q: 'Is there a scheduled scan feature?', a: 'Yes. You can configure weekly SEO analysis for up to 50 unscored published posts from the plugin settings.' },
   { q: 'What is the editorial review threshold?', a: 'A configurable AI probability percentage. Posts exceeding the threshold are flagged "Pending AI Review" and cannot be published until manually cleared by an Editor.' },
   { q: 'Which user roles can use the AI detection features?', a: 'Configurable per-role. By default, Editors and Administrators see full detection results; Authors see a simplified score; Contributors see no results.' },
   { q: 'Does the plugin work on WordPress Multisite?', a: 'Yes. Activate network-wide from the Network Admin → Plugins page. Each site has its own settings; the Network Admin has a centralized report.' },
@@ -138,12 +138,12 @@ const FAQS: { q: string; a: string }[] = [
   { q: 'Can I export detection reports?', a: 'Yes. Export detection history as CSV from the Dashboard Reports page. API access allows full programmatic data retrieval.' },
   { q: 'What does the plagiarism check inside WordPress do?', a: 'It submits the post content to the plagiarism API and returns a similarity score with source matches, visible in the editor sidebar.' },
   { q: 'Is there an enterprise license?', a: 'Yes. Enterprise licenses cover unlimited sites, priority support, a dedicated account manager, custom SLA, and SAML SSO. Contact sales@aidetector.cx.' },
-  { q: 'What is the difference between Free and Pro for the plugin?', a: 'Free: 50 detections/month, basic humanizer. Pro: unlimited detections, all 4 humanizer modes, bulk scanning, scheduled detection, dashboard reports, API access.' },
+  { q: 'What is the difference between Free and Pro for the plugin?', a: 'Text detection is free for 50 words to 20,000 characters per check. Humanizer and connected SEO analysis use your account plan and may consume credits.' },
   { q: 'Can I use the plugin without an internet connection?', a: 'No. Detection and humanization require connectivity to the AIDetector.cx API. Admin UI and stored history are accessible offline.' },
   { q: 'Does the plugin conflict with security plugins like Wordfence?', a: 'No known conflicts. The plugin uses only standard WordPress REST API routes and post meta. Wordfence, iThemes Security, and Sucuri have been tested.' },
   { q: 'How do I update the plugin?', a: 'Updates appear in WordPress Admin → Dashboard → Updates like any other plugin. Automatic background updates can be enabled in plugin settings.' },
   { q: 'How do I get support?', a: 'Open a ticket at support@aidetector.cx, post on the community forum, or use the Help button inside the plugin\'s settings page.' },
-  { q: 'Is there a free trial of the Pro plan?', a: 'Yes. Start with the free plan (50 detections/month) or activate a 7-day Pro trial from your AIDetector.cx dashboard — no credit card required.' },
+  { q: 'Is there a free trial of the Pro plan?', a: 'Yes. Start with the free plan (unlimited local text checks) or activate a 7-day Pro trial from your AIDetector.cx dashboard — no credit card required.' },
   { q: 'Can the plugin send Slack or email notifications when content is flagged?', a: 'Email notifications are built-in. Slack notifications are available via the plugin\'s webhook settings or using the aidetector_after_detect hook.' },
 ];
 
@@ -168,7 +168,7 @@ const WP_SCHEMAS = [
     description: 'AI Detector WordPress Plugin — detect, humanize, and scan content from inside the WordPress editor.',
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
     aggregateRating: { '@type': 'AggregateRating', ratingValue: '4.9', reviewCount: '1200' },
-    softwareVersion: '2.4.5',
+    softwareVersion: '3.0.0.6',
     url: 'https://aidetector.cx/wordpress-plugin',
   },
   {
@@ -203,9 +203,14 @@ export default function WordPressPluginPage() {
   const handleDownload = async () => {
     setDownloading(true);
     setTimeout(() => {
-      window.open(PLUGIN_URL, '_blank');
+      const link = document.createElement('a');
+      link.href = PLUGIN_URL;
+      link.download = 'aidetector-cx-v3.0.0.6.zip';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
       setDownloading(false);
-      toast.success('Plugin downloaded successfully!');
+      toast.success('Plugin download requested.');
       trackToolUsage('plugin', { action: 'plugin_downloaded', page: '/wordpress-plugin' });
       trackLifecycleEvent('plugin_installed', { page: '/wordpress-plugin' });
       trackLifecycleEvent('plugin_use', { page: '/wordpress-plugin' });
