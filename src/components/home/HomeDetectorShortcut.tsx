@@ -51,9 +51,9 @@ export default function HomeDetectorShortcut() {
   }
   return (
     <div className="md:hidden" style={{ height: 'calc(5rem + env(safe-area-inset-bottom))' }}>
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 backdrop-blur pl-4 pr-20 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className={textMode ? "fixed left-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-30 max-w-[calc(100%_-_6rem)]" : "fixed inset-x-0 bottom-0 z-30 border-t border-border bg-background/95 backdrop-blur pl-4 pr-20 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]"}>
         {textMode ? (
-        <Button asChild className="w-full h-12 gap-2 font-semibold px-2 text-sm">
+        <Button asChild className="w-fit max-w-full min-h-11 h-auto gap-1.5 font-semibold px-3 py-2 text-sm whitespace-normal shadow-md">
           <DetectorInputLink>
             <Shield className="h-4 w-4" aria-hidden="true" />
             {t("Try AI Detector Free")}
