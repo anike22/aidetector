@@ -960,6 +960,7 @@ export default function AITextDetector() {
                                 className={`flex-1 rounded-sm transition-all hover:opacity-80 ${
                                   p.verdict === 'likely-ai' || p.verdict === 'mostly-ai-human-edited'
                                     ? 'bg-destructive'
+                                    : p.verdict === 'inconclusive' ? 'bg-muted-foreground/40'
                                     : p.verdict === 'mixed'
                                     ? 'bg-warning'
                                     : 'bg-success'
@@ -968,7 +969,7 @@ export default function AITextDetector() {
                               />
                             </TooltipTrigger>
                             <TooltipContent className="bg-foreground text-background font-semibold border-none text-xs">
-                              Paragraph {i + 1}: {p.verdict.replace(/-/g, ' ')} ({p.aiProbability}% AI)
+                              Paragraph {i + 1}: {p.verdict.replace(/-/g, ' ')}{p.verdict !== 'inconclusive' && ` (${p.aiProbability}% AI evidence)`}
                             </TooltipContent>
                           </Tooltip>
                         </TooltipProvider>
@@ -1098,6 +1099,7 @@ export default function AITextDetector() {
                             className="h-7 rounded-md border border-border bg-background px-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
                           >
                             <option value="all">All sentences ({result.sentences.length})</option>
+                            <option value="inconclusive">Inconclusive ({result.sentences.filter(s => s.verdict === 'inconclusive').length})</option>
                             <option value="likely-human">Likely human ({result.sentences.filter(s => s.verdict === 'likely-human').length})</option>
                             <option value="mixed">Mixed ({result.sentences.filter(s => s.verdict === 'mixed').length})</option>
                             <option value="likely-ai">Likely AI ({result.sentences.filter(s => s.verdict === 'likely-ai').length})</option>
@@ -1126,11 +1128,11 @@ export default function AITextDetector() {
                                   <div className="text-xs text-background/80 leading-relaxed font-medium">
                                     {s.explanation}
                                   </div>
-                                  <div className="grid grid-cols-3 gap-1 text-xs text-center pt-1">
+                                  {s.verdict !== 'inconclusive' && <div className="grid grid-cols-3 gap-1 text-xs text-center pt-1">
                                     <div><div className="font-bold">{s.aiProbability}%</div><div className="text-background/60">AI</div></div>
                                     <div><div className="font-bold">{s.humanProbability}%</div><div className="text-background/60">Human</div></div>
                                     <div><div className="font-bold">—</div><div className="text-background/60">Mixed</div></div>
-                                  </div>
+                                  </div>}
                                 </div>
                               </TooltipContent>
                             </Tooltip>

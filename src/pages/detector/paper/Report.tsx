@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { vocabularyChanges } from '@/lib/detection/reviewCues';
 import { FileSearch, ListChecks, ChartNoAxesColumn, Download } from 'lucide-react';
 import type { BalancedDetectorResult } from '@/lib/detection/balancedDetectorService';
 
@@ -97,6 +98,7 @@ export function ReportIntro({
 
 type Row = { text: string; verdict: string; aiProbability: number };
 export function Reader({ rows, original }: { rows: Row[]; original: string }) {
+  const changes = useMemo(() => vocabularyChanges(rows), [rows]);
   const [filter, setFilter] = useState('all');
   const [index, setIndex] = useState(0);
   const [plain, setPlain] = useState(false);
@@ -109,7 +111,7 @@ export function Reader({ rows, original }: { rows: Row[]; original: string }) {
       <h2>AI sentence analyzer</h2>
       <p>
         Balanced mode · Each label describes a pattern in the writing. Read the surrounding passage
-        before drawing conclusions.
+        before drawing conclusions. An isolated AI sentence may go undetected.
       </p>
       <button aria-pressed={plain} onClick={() => setPlain(!plain)}>
         {plain ? 'Show highlights' : 'View submitted text'}
@@ -118,6 +120,18 @@ export function Reader({ rows, original }: { rows: Row[]; original: string }) {
         <p style={{ whiteSpace: 'pre-wrap' }}>{original}</p>
       ) : (
         <>
+          {changes.length > 0 && (
+            <details>
+              <summary>Review vocabulary changes</summary>
+              <p>These sentences introduce unusually many words used nowhere else in the document.
+                A change of topic can explain this. These links do not affect the AI score.</p>
+              {changes.map(i => (
+                <button type="button" key={i} onClick={() => { setFilter('all'); setIndex(i); }}>
+                  Sentence {i + 1}
+                </button>
+              ))}
+            </details>
+          )}
           <label>
             Filter{' '}
             <select
@@ -139,9 +153,9 @@ export function Reader({ rows, original }: { rows: Row[]; original: string }) {
             {row ? (
               <>
                 <p>
-                  Sentence {row.n} · {row.verdict.replace(/-/g, ' ')} · {row.aiProbability}% AI
+                  Sentence {row.n} · {row.verdict.replace(/-/g, ' ')}{row.verdict !== 'inconclusive' && ` · ${row.aiProbability}% AI evidence`}
                 </p>
-                <mark>{row.text}</mark>
+                {row.verdict === 'likely-ai' ? <mark>{row.text}</mark> : <p>{row.text}</p>}
               </>
             ) : (
               'No sentences available.'
