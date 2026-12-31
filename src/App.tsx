@@ -36,10 +36,10 @@ function LifecycleUI() {
 const App = () => {
   return (
     <Router>
-      <GoogleAnalytics />
       <AuthProvider>
         <LeadCaptureProvider>
           <CustomerDataPlatformProvider>
+            <GoogleAnalytics />
             <LifecycleProvider>
               <AutomationProvider>
                 <PersonalizationProvider>

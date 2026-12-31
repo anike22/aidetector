@@ -1,3 +1,4 @@
+import { publicAction } from '@/lib/publicAnalytics';
 import {
   createContext,
   useCallback,
@@ -26,6 +27,7 @@ interface CustomerDataPlatformContextType {
   customerProfile: CustomerProfile | null;
   loading: boolean;
   isTrackingEnabled: boolean;
+  allowsPublicAnalytics: boolean;
   isMarketingEnabled: boolean;
   trackEvent: (event: { event_type: CDPEventType; page?: string; metadata?: Record<string, unknown> }) => void;
   trackToolUsage: (tool: string, metadata?: Record<string, unknown>) => void;
@@ -92,6 +94,7 @@ export function CustomerDataPlatformProvider({ children }: { children: ReactNode
   const trackEvent = useCallback(
     (event: { event_type: CDPEventType; page?: string; metadata?: Record<string, unknown> }) => {
       if (customerProfile?.gdpr_opt_out_tracking) return;
+      publicAction(event.event_type, event.metadata?.event_name);
       void trackCDPEvent({
         event_type: event.event_type,
         page: event.page ?? window.location.pathname,
@@ -158,6 +161,7 @@ export function CustomerDataPlatformProvider({ children }: { children: ReactNode
         customerProfile,
         loading,
         isTrackingEnabled,
+        allowsPublicAnalytics: isTrackingEnabled && consents.tracking !== false,
         isMarketingEnabled,
         trackEvent,
         trackToolUsage,

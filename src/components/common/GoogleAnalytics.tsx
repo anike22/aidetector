@@ -1,6 +1,7 @@
+import { useCustomerDataPlatform } from '@/contexts/CustomerDataPlatformContext';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ANALYTICS_ORIGIN, CONSENT_KEY, GA_ID, SETTINGS_EVENT, eligibleAnalyticsPage, safeReferrer } from '@/lib/publicAnalytics';
+import { ANALYTICS_ORIGIN, CONSENT_KEY, GA_ID, SETTINGS_EVENT, eligibleAnalyticsPage, safeReferrer, observePublicPage, detectorTab } from '@/lib/publicAnalytics';
 
 type Consent = 'granted' | 'denied' | null;
 type AnalyticsWindow = Window & {
@@ -31,6 +32,8 @@ function PublicAnalytics() {
   const { pathname, search, hash } = useLocation();
   const [consent, setConsent] = useState<Consent>(readConsent);
   const [open, setOpen] = useState(false);
+  const { allowsPublicAnalytics, loading } = useCustomerDataPlatform();
+  const checked = useRef(false);
   const previous = useRef('');
   const configured = useRef(false);
   const eligible = eligibleAnalyticsPage(window.location.origin, pathname, search, hash, window.top === window.self);
@@ -48,16 +51,25 @@ function PublicAnalytics() {
     };
   }, []);
 
+  const tab = detectorTab(pathname, search);
+  const allowed = consent === 'granted' && allowsPublicAnalytics && (checked.current || !loading);
+  useLayoutEffect(() => {
+    if (!loading) checked.current = true;
+  }, [loading]);
+
   useLayoutEffect(() => {
     const w = window as AnalyticsWindow;
-    if (consent !== 'granted' || !eligible) {
+    if (!allowed || !eligible) {
       w[disableKey] = true;
       previous.current = '';
-      if (consent === 'denied') clearAnalyticsCookies();
+      if (consent === 'denied' || !allowsPublicAnalytics) {
+        if (configured.current) w.gtag?.('consent', 'update', consentDefaults);
+        clearAnalyticsCookies();
+      }
       return;
     }
     w[disableKey] = false;
-    const referrer = previous.current || safeReferrer(document.referrer);
+    const referrer = previous.current === eligible ? '' : previous.current || safeReferrer(document.referrer);
     const params = { page_location: eligible, page_referrer: referrer, page_title: pathname };
     if (!configured.current) {
       w.dataLayer = w.dataLayer || [];
@@ -69,18 +81,45 @@ function PublicAnalytics() {
         send_page_view: false, allow_google_signals: false, allow_ad_personalization_signals: false,
         cookie_expires: 31536000, cookie_update: false, cookie_flags: 'SameSite=Lax;Secure', ...params,
       });
+      configured.current = true;
+    } else {
+      w.gtag?.('consent', 'update', { ...consentDefaults, analytics_storage: 'granted' });
+    }
+    w.gtag?.('set', params);
+    const loadTag = () => {
+      if (w[disableKey] || document.getElementById('aidetector-ga4')) return;
       const script = document.createElement('script');
       script.id = 'aidetector-ga4';
       script.async = true;
       script.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+      script.referrerPolicy = 'origin';
+      script.onerror = () => script.remove();
       document.head.appendChild(script);
-      configured.current = true;
-    }
+    };
+    loadTag();
+    window.addEventListener('online', loadTag);
+    const send: Parameters<typeof observePublicPage>[0] = (name, fields) => {
+      if (w[disableKey] || window.location.pathname !== pathname) return;
+      w.gtag?.('event', name, { ...params, ...fields, send_to: GA_ID });
+    };
     if (previous.current !== eligible) {
-      w.gtag?.('event', 'page_view', { ...params, send_to: GA_ID });
+      send('page_view');
       previous.current = eligible;
     }
-  }, [consent, eligible, pathname]);
+    const stop = observePublicPage(send);
+    return () => {
+      stop();
+      window.removeEventListener('online', loadTag);
+      w[disableKey] = true;
+    };
+  }, [allowed, allowsPublicAnalytics, consent, eligible, pathname]);
+
+  useLayoutEffect(() => {
+    if (!allowed || !eligible || !tab) return;
+    (window as AnalyticsWindow).gtag?.('event', 'detector_tab_view', {
+      detector_tab: tab, page_location: eligible, page_title: pathname, send_to: GA_ID,
+    });
+  }, [allowed, eligible, tab, pathname]);
 
   function choose(value: Exclude<Consent, null>) {
     if (value === 'denied') {
@@ -94,9 +133,9 @@ function PublicAnalytics() {
 
   if (!open && (consent !== null || !eligible)) return null;
   return (
-    <aside aria-label="Optional analytics preferences" className="fixed bottom-4 left-4 right-4 z-[60] max-w-sm rounded-xl border border-border bg-card p-4 text-card-foreground shadow-lg sm:right-auto">
+    <aside data-ga-ignore="" aria-label="Optional analytics preferences" className="fixed bottom-4 left-4 right-4 z-[60] max-w-sm rounded-xl border border-border bg-card p-4 text-card-foreground shadow-lg sm:right-auto">
       <p className="text-sm font-semibold">Optional analytics cookies</p>
-      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Help us understand visits to public pages using Google Analytics. Optional analytics are off unless you allow them. Your choice does not affect access to the tools. <a href="/cookies" className="underline">Cookie policy</a>.</p>
+      <p className="mt-1 text-xs leading-relaxed text-muted-foreground">Help us measure public page visits, clicks and tool use with Google Analytics. We exclude your submitted content. Optional analytics are off unless you allow them. Your choice does not affect access to the tools. <a href="/cookies" className="underline">Cookie policy</a>.</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={() => choose('denied')} className="flex-1 rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-muted">Reject analytics</button>
         <button type="button" onClick={() => choose('granted')} className="flex-1 rounded-md border border-border px-3 py-2 text-xs font-medium hover:bg-muted">Allow analytics</button>
