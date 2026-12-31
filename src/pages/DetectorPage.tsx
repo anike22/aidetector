@@ -105,7 +105,8 @@ export default function DetectorPage({ defaultTab }: { defaultTab?: TabId }) {
             <h1>Free AI Paper Checker &amp; AI Analyzer for Documents and PDFs</h1>
             <p>
               Check essays, assignments, research papers and documents for AI-generated writing. Analyze
-              individual sentences, compare detection modes and review a detailed AI detection report.
+              individual sentences, compare detection modes and review a detailed AI detection report. For a quick text check, use the{' '}
+              <Link className="font-semibold text-primary underline underline-offset-4" to="/#detector-input">AI Detector</Link> on our homepage.
             </p>
           </header>
           <section id="detector-tool" aria-label="Document tools">
