@@ -1,0 +1,28 @@
+.paper-ai-passage,
+.paper-mixed-passage {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 0.2rem;
+}
+.paper-ai-passage {
+  background-color: #fecaca;
+  color: #7f1d1d;
+  box-shadow: inset 0 -2px #dc2626;
+}
+.paper-ai-passage:hover {
+  background-color: #fca5a5;
+}
+.paper-mixed-passage {
+  background-color: #fef3c7;
+  color: #78350f;
+  box-shadow: inset 0 -2px #d97706;
+}
+.dark .paper-ai-passage {
+  background-color: #7f1d1d;
+  color: #fee2e2;
+  box-shadow: inset 0 -2px #f87171;
+}
+.dark .paper-mixed-passage {
+  background-color: #78350f;
+  color: #fef3c7;
+}

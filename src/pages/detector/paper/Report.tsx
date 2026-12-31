@@ -1,3 +1,4 @@
+import './passages.css';
 import { useMemo, useState } from 'react';
 import { vocabularyChanges } from '@/lib/detection/reviewCues';
 import { FileSearch, ListChecks, ChartNoAxesColumn, Download } from 'lucide-react';
@@ -155,7 +156,7 @@ export function Reader({ rows, original }: { rows: Row[]; original: string }) {
                 <p>
                   Sentence {row.n} · {row.verdict.replace(/-/g, ' ')}{row.verdict !== 'inconclusive' && ` · ${row.aiProbability}% AI evidence`}
                 </p>
-                {row.verdict === 'likely-ai' ? <mark>{row.text}</mark> : <p>{row.text}</p>}
+                {row.verdict === 'likely-ai' ? <mark className="paper-ai-passage">{row.text}</mark> : <p>{row.text}</p>}
               </>
             ) : (
               'No sentences available.'

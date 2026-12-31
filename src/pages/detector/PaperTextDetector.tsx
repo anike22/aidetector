@@ -138,16 +138,13 @@ function RiskBadge({ level }: { level: string }) {
 
 function passageClass(verdict: Verdict): string {
   switch (verdict) {
-    case 'likely-human':
-    case 'mostly-human-ai-assisted':
-      return 'bg-success/10 hover:bg-success/20 text-success-foreground border border-success/20';
+    case 'likely-ai':
+      return 'paper-ai-passage';
     case 'mixed':
     case 'mostly-ai-human-edited':
-      return 'bg-warning/15 hover:bg-warning/30 text-warning-foreground border border-warning/30';
-    case 'likely-ai':
-      return 'bg-destructive/15 hover:bg-destructive/30 text-destructive-foreground border border-destructive/30';
+      return 'paper-mixed-passage';
     default:
-      return 'bg-muted/30 hover:bg-muted/50 border border-border/50';
+      return 'text-inherit hover:underline';
   }
 }
 
@@ -1087,9 +1084,9 @@ export default function AITextDetector() {
                       {/* Filter & Legend */}
                       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-border/40 text-xs font-semibold text-muted-foreground">
                         <div className="flex flex-wrap items-center gap-3">
-                          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-success/80"></span> Human</span>
+                          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm border border-current"></span> Human or inconclusive</span>
                           <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-warning/80"></span> Mixed</span>
-                          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-destructive/80"></span> AI</span>
+                          <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-red-600"></span> Likely AI</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-muted-foreground">Filter:</span>
@@ -1115,7 +1112,7 @@ export default function AITextDetector() {
                             .map((s, i) => (
                             <Tooltip key={i}>
                               <TooltipTrigger asChild>
-                                <span className={`cursor-pointer transition-colors duration-200 rounded px-1 mx-[1px] ${passageClass(s.verdict)}`}>
+                                <span className={`cursor-pointer transition-colors duration-200 rounded ${passageClass(s.verdict)}`} data-verdict={s.verdict}>
                                   {s.text}{' '}
                                 </span>
                               </TooltipTrigger>
