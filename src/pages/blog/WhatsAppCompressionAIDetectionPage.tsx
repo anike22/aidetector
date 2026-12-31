@@ -128,7 +128,7 @@ export const WhatsAppCompressionAIDetectionPage: React.FC = () => {
         '@type': 'ListItem',
         position: 2,
         name: 'Research & Studies',
-        item: 'https://aidetector.cx/content-hub',
+        item: 'https://aidetector.cx/research',
       },
       {
         '@type': 'ListItem',

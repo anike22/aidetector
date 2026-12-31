@@ -476,7 +476,7 @@ export const routes: RouteConfig[] = [
   {
     name: 'AI Video Detector',
     path: '/video-detector',
-    element: <AIVideoDetectorPage />,
+    element: <Navigate to="/ai-video-detector" replace />,
     public: true,
     errorElement: <RouteErrorBoundary />,
   },

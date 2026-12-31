@@ -139,7 +139,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Is there an AI video detection API?',
-    a: 'Yes. AIDetector.cx provides a REST API supporting asynchronous video job submission, presigned URLs, webhook notifications, and JSON forensic reports. Explore documentation at /api-platform.',
+    a: 'Yes. AIDetector.cx provides a REST API supporting asynchronous video job submission, presigned URLs, webhook notifications, and JSON forensic reports. Explore documentation at /api/docs.',
   },
   {
     q: 'Are uploaded videos stored?',

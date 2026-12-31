@@ -452,9 +452,9 @@ for (const pathname of ['/research', '/studies/authentic-video-false-positives']
   await readFile(path.join('dist', rewrite.destination), 'utf8');
 }
 
-assert(urls.includes('https://aidetector.cx/video-detector'), 'Video detector direct URL missing from sitemap');
-assert(config.rewrites.some(r => r.source === '/video-detector' && r.destination === '/prerender/video-detector/index.html'), 'Video detector must have a direct prerender rewrite');
-assert(!config.redirects?.some(r => r.source === '/video-detector'), 'Video detector must not redirect');
+assert(!urls.includes('https://aidetector.cx/video-detector'), 'Legacy video URL must stay out of the sitemap');
+assert(!config.rewrites.some(r => r.source === '/video-detector'), 'Legacy video URL must not be prerendered');
+assert(config.redirects?.some(r => r.source === '/video-detector' && r.destination === '/ai-video-detector' && r.permanent === true), 'Legacy video URL must redirect permanently to the AI video detector');
 assert(urls.includes('https://aidetector.cx/sell'), 'Public seller entry missing from sitemap');
 assert(config.rewrites.some(r => r.source === '/sell' && r.destination === '/prerender/sell/index.html'), 'Seller entry must have a direct prerender rewrite');
 console.log(`Verified initial HTML, canonicals and rewrites for ${urls.length} public pages.`);

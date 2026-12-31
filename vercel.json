@@ -926,10 +926,6 @@
       "destination": "/app-shell.html"
     },
     {
-      "source": "/video-detector",
-      "destination": "/prerender/video-detector/index.html"
-    },
-    {
       "source": "/webhooks",
       "destination": "/app-shell.html"
     },
@@ -949,6 +945,11 @@
   "buildCommand": "npm run build:production",
   "outputDirectory": "dist",
   "redirects": [
+    {
+      "source": "/video-detector",
+      "destination": "/ai-video-detector",
+      "permanent": true
+    },
     {
       "source": "/blog/how-our-ai-detector-works",
       "destination": "/guides/how-ai-detection-works",
