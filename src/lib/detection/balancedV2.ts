@@ -1,3 +1,6 @@
+import {relative,intercept} from './relativeWeights';
+import {intercept as schoolBias,relative as schoolWeights} from './schoolWeights';
+import {formScore,lexicalSupport} from './lexicalSupport';
 import {trees,treeBias} from './rankWeights';
 import {studentLogit} from './student';
 
@@ -255,12 +258,23 @@ export async function analyzeBalancedV2(text:string, options:AnalysisOptions={})
       if (student < 0.5 && essayEvidence<0.5 && target>0.6 && brief<2.5) target=0.5;
       else if (genre> -1.5 && student>1 && essayEvidence>0 && essay>0 && target<=0.6) target=0.65;
     }
+    // Only reconcile in the short essay domain. Conflicting evidence can
+    // abstain but cannot reverse an AI verdict directly to likely human.
+    if (genre > -1.5) {
+      const academic=lexicalSupport(clean,'academic');
+      if (academic < -0.5 && brief<2.5 && target>0.6) target=0.5;
+      else if ((academic>0.5 && essay>0.25 || academic> -0.5 && essay>1.5 && essayEvidence>0.5) && target<=0.6) target=0.65;
+    }
+    // Seek agreement between morphology and essay evidence. Do not
+    // override a positive score that was reduced after a conflict.
+    if (genre > -1.5 && shortScore<=0.6 && target<=0.6 && essay>0.25 &&
+        studentLogit(clean)> -0.5 && formScore(clean)>0.6) target=0.65;
     raw=shortScore+weight*(target-shortScore);
     doc=evidence(raw,raw>=0.4&&raw<=0.6);
   }
   // A lone outlier must be both extreme and clearly separated from other
   // sentences. Weaker candidates keep the original local assessment.
-  if (pool && pool.weight===1 && doc.verdict==='likely-human') {
+  if (code==='en' && wordCount>=90 && doc.verdict==='likely-human') {
     const features=contextFeatures(spans.map(span=>normalize(span.text)));
     // Longer texts have a larger reference vocabulary. Gradually restore
     // the previous context model above the training window length.
@@ -271,15 +285,44 @@ export async function analyzeBalancedV2(text:string, options:AnalysisOptions={})
       const combined=0.4*latest+0.6*rankMargin(row);
       return combined+priorWeight*(prior-combined);
     };
-    const ranked=features.flatMap((row,index)=>row
-      ? [{index,value:logit(row),local:row[0]}] : [])
-      .sort((a,b)=>b.value-a.value);
-    if (ranked.length>=8) {
+    // Bound the contribution of the sentence classifier. Keep the
+    // document result independent and require separation from the runner-up.
+    // The contrast fit uses long excerpts. Keep the earlier ranker on
+    // short papers and phase in lexical evidence over 200 words.
+    const scale=Math.min(1,Math.max(0,(wordCount-400)/200));
+    const candidates=features.flatMap((row,index)=>{
+      if (!row) return [];
+      const text=normalize(spans[index].text);
+      const lexical=lexicalSupport(text,'sentence');
+      const academic=lexicalSupport(text,'academic');
+      const support=scale*0.8*Math.max(-3,Math.min(3,lexical));
+      const vector=row.concat(lexical,academic);
+      // Never infer insertions from total document length.
+      vector[23]=0;
+      return [{index,value:logit(row)+support,local:row[0]+support,vector}];
+    });
+    if (candidates.length>=4) {
+      const mean=candidates[0].vector.map((_,k)=>candidates.reduce((a,c)=>a+c.vector[k],0)/candidates.length);
+      const ranked=candidates.map(c=>{
+        const width=c.vector.length;
+        const margin=c.vector.reduce((s,x,k)=>s+x*relative[k]+(x-mean[k])*relative[k+width],intercept);
+        const studentMargin=c.vector.reduce((s,x,k)=>s+x*schoolWeights[k]+(x-mean[k])*schoolWeights[k+width],schoolBias);
+        return {...c,margin,studentMargin};
+      }).sort((a,b)=>b.margin-a.margin);
       const best=ranked[0];
-      const gap=best.value-ranked[1].value;
-      const sentence=sentences[best.index];
-      if (best.value>=2.7 && gap>=1 && best.local>=0.5) {
-        Object.assign(sentence,evidence(Math.min(0.78,0.61+0.04*(best.value-2.7))),{
+      const prior=candidates.sort((a,b)=>b.value-a.value);
+      const threshold=2.7+1.4*scale;
+      const strongPrior=pool && pool.weight===1 && candidates.length>=8 &&
+        prior[0].value>=threshold && prior[0].value-prior[1].value>=1 && prior[0].local>=0.5;
+      const distinct=scale===1 && candidates.length>=8 && best.margin>=1.2 && best.margin-ranked[1].margin>=0.8;
+      const school=ranked.slice().sort((a,b)=>b.studentMargin-a.studentMargin);
+      const lead=school[0];
+      const short=wordCount<500 && lead.studentMargin>=0 && lead.studentMargin+lead.vector[38]>=0.75 &&
+        lead.studentMargin-school[1].studentMargin>=2.5 && lead.vector[38]>0;
+      const selected=strongPrior ? prior[0] : distinct ? best : short ? lead : null;
+      if (selected) {
+        const strength=strongPrior ? selected.value-threshold : distinct ? best.margin-1.2 : lead.studentMargin;
+        Object.assign(sentences[selected.index],evidence(Math.min(0.78,0.61+0.04*strength)),{
           explanation:'Sentence patterns and vocabulary differ sharply from surrounding prose. Check the source before drawing conclusions.'});
       }
     }
@@ -351,6 +394,6 @@ export async function analyzeBalancedV2(text:string, options:AnalysisOptions={})
         : shortEnglish ? 'Balanced checks the passage and its later words, with extra checks on short excerpts. Sentence highlights are assessed separately.'
         : wordCount > 200 && code === 'en' ? 'Balanced gradually shifts to overlapping passages with equal weight per word. Local labels require additional support.' : 'Standard uses the unrounded document score above 0.5. Highlights are assessed separately.',
       factors:sentences.length?[{label:flagged+' of '+sentences.length+' sentence contexts flagged',impact:'moderate',direction:flagged===sentences.length?'ai':'mixed'}]:[]},
-    limitations:limits,scanDate,metadata:{detectorVersion:'BIE-V2',modelVersion:'BIE-V2.9-preview',classifierVersion:CLASSIFIER_VERSION,languagePipelineVersion:'lang-v3',calibrationVersion:'uncalibrated',requestId:crypto.randomUUID(),contentType,inputLength:text.length,wordCount,languageCode:code,analyzedAt:scanDate}
+    limitations:limits,scanDate,metadata:{detectorVersion:'BIE-V2',modelVersion:'BIE-V2.11-preview',classifierVersion:CLASSIFIER_VERSION,languagePipelineVersion:'lang-v3',calibrationVersion:'uncalibrated',requestId:crypto.randomUUID(),contentType,inputLength:text.length,wordCount,languageCode:code,analyzedAt:scanDate}
   };
 }
