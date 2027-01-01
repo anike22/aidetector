@@ -55,7 +55,7 @@ export async function analyzeBalancedV2(text:string, options:AnalysisOptions={})
   if(wordCount<50)throw Error('Balanced needs at least 50 words.');
   const language=analyzeLanguage(text.trim(),options.languageHint);
   const code=language.primary?.code||'en';
-  const doc=await documentEvidence(words, code);
+  let doc=await documentEvidence(words, code);
   const linguistic=analyzeLinguistic(text.trim());
   const stats=analyzeStatistical(text.trim(),code);
   const spans:{text:string;start:number;end:number;words:number;block:number}[]=[];
@@ -71,6 +71,7 @@ export async function analyzeBalancedV2(text:string, options:AnalysisOptions={})
   // Use a second, sentence-specific signal. Never classify a tiny fragment.
   const sentences:SentenceVerdict[]=[];
   let offset = 0;
+  const localAIScores: number[] = [];
   const contextCache = new Map<number, number>();
   for (const span of spans) {
     const {text: part, start, end, words: size} = span;
@@ -89,6 +90,7 @@ export async function analyzeBalancedV2(text:string, options:AnalysisOptions={})
       const direct = await classifyWithClassifier(normalize(part), code);
       if (direct.available) {
         const {ai, human} = direct.classProbabilities;
+        localAIScores.push(ai);
         const strong = ai >= 0.6 && context >= 0.65;
         const humanSignal = human >= 0.6 && context <= 0.35;
         local = evidence((ai + context)/2, !strong && !humanSignal);
@@ -102,6 +104,28 @@ export async function analyzeBalancedV2(text:string, options:AnalysisOptions={})
       }
     }
     sentences.push({text:part,start,end,...local,languageCode:code,explanation});
+  }
+  // Check whether the AI label depends on punctuation. Keep letters in
+  // every alphabet, numbers, sentence endings and the original display text.
+  let reviewed = false;
+  if (code === 'en' && wordCount <= 250 && doc.verdict === 'likely-ai'
+      && localAIScores.length >= 2 && localAIScores.every(ai => ai < 0.6)) {
+    const plain = normalize(clean.replace(/[–—]/gu, ' ')
+      .replace(/(?![.!?])\p{P}/gu, ''));
+    const plainAI = plain !== clean ? score(plain) : 1;
+    if (plainAI <= 0.4) {
+      // Only the previous Balanced ensemble can corroborate this reversal.
+      // Never consult High-Sensitivity or change the sentence highlights.
+      const {analyzeAdvancedText} = await import('./engine');
+      const prior = (await analyzeAdvancedText(text, options)).overall;
+      if (prior.verdict === 'likely-human' && prior.humanProbability >= 70) {
+        // Normalize the directional classes because the ensemble includes mixed.
+        const priorAI = prior.aiProbability / (prior.aiProbability + prior.humanProbability);
+        const combined = (score(clean) + plainAI + priorAI) / 3;
+        doc = evidence(combined, combined >= 0.5);
+        reviewed = true;
+      }
+    }
   }
   const paragraphs:ParagraphVerdict[]=[];
   for(let i=0;i<spans.length;){
@@ -131,8 +155,9 @@ export async function analyzeBalancedV2(text:string, options:AnalysisOptions={})
     humanization:{detected:false,confidence:0,signals:[],explanation:'Balanced V2 does not independently classify humanization.'},
     linguisticProfile:linguistic.profile,statisticalProfile:stats.profile,warnings:[...language.warnings,...stats.warnings],
     explanation:{simple:'Balanced AI evidence score: '+doc.aiProbability+'%. '+flagged+' of '+sentences.length+' sentences have strong local AI evidence.',
-      technical:wordCount > 250 && code === 'en' ? 'Balanced pools overlapping sections and checks agreement with the internal classifier where available.' : 'Standard uses the unrounded document score above 0.5. Highlights are assessed separately.',
+      technical:reviewed ? 'The verdict changed when punctuation was simplified. Balanced combined both scores with the earlier ensemble. Interpret this result cautiously.'
+        : wordCount > 250 && code === 'en' ? 'Balanced pools overlapping sections and checks agreement with the internal classifier where available.' : 'Standard uses the unrounded document score above 0.5. Highlights are assessed separately.',
       factors:sentences.length?[{label:flagged+' of '+sentences.length+' sentence contexts flagged',impact:'moderate',direction:flagged===sentences.length?'ai':'mixed'}]:[]},
-    limitations:limits,scanDate,metadata:{detectorVersion:'BIE-V2',modelVersion:'BIE-V2.1',classifierVersion:CLASSIFIER_VERSION,languagePipelineVersion:'lang-v3',calibrationVersion:'uncalibrated',requestId:crypto.randomUUID(),contentType,inputLength:text.length,wordCount,languageCode:code,analyzedAt:scanDate}
+    limitations:limits,scanDate,metadata:{detectorVersion:'BIE-V2',modelVersion:'BIE-V2.2-preview',classifierVersion:CLASSIFIER_VERSION,languagePipelineVersion:'lang-v3',calibrationVersion:'uncalibrated',requestId:crypto.randomUUID(),contentType,inputLength:text.length,wordCount,languageCode:code,analyzedAt:scanDate}
   };
 }
